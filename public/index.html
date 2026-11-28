@@ -46,7 +46,6 @@
 
     .hidden { display: none !important; }
 
-    /* Buttons & Inputs */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -100,7 +99,6 @@
     }
     .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
 
-    /* 5 nút trả lời */
     .ans-btn-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -145,7 +143,7 @@
     .pill-hard { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
     .pill-easy { background: rgba(34, 197, 94, 0.2); color: #86efac; }
 
-    /* ================= MÀN HÌNH NHẬP TÊN (KHÔNG CẦN TẠO ACC) ================= */
+    /* AUTH SCREEN */
     #authScreen {
       min-height: 100dvh;
       display: flex;
@@ -193,7 +191,7 @@
       margin-bottom: 14px;
     }
 
-    /* ================= LOBBY SCREEN ================= */
+    /* LOBBY SCREEN */
     #lobbyScreen {
       max-width: 980px;
       margin: 0 auto;
@@ -247,7 +245,7 @@
       gap: 10px;
     }
 
-    /* ================= ROOM SCREEN (GIỮ NGUYÊN PC) ================= */
+    /* ROOM SCREEN (PC) */
     #roomScreen {
       height: 100dvh;
       max-width: 960px;
@@ -319,7 +317,6 @@
     .secret-blurred { filter: blur(7px); user-select: none; }
     .mobile-only-hint { display: none; }
 
-    /* KHUNG CHAT CỐ ĐỊNH GIỐNG FACEBOOK MESSENGER */
     .chat-shell {
       flex: 1;
       min-height: 0;
@@ -539,153 +536,50 @@
       align-items: center;
     }
 
-    /* ================= TỐI ƯU RIÊNG CHO ĐIỆN THOẠI (MAXIMIZE KHUNG CHAT) ================= */
+    /* TỐI ƯU ĐIỆN THOẠI */
     @media (max-width: 700px) {
-      #roomScreen {
-        padding: 4px 5px;
-        gap: 4px;
-      }
-
-      .room-header {
-        padding: 5px 8px;
-        border-radius: 10px;
-      }
+      #roomScreen { padding: 4px 5px; gap: 4px; }
+      .room-header { padding: 5px 8px; border-radius: 10px; }
       #roomTitle { font-size: 13px !important; }
       #roomBadges .pill { padding: 1px 6px; font-size: 10px; }
 
-      .room-info-strip {
-        grid-template-columns: 1fr 1fr;
-        gap: 5px;
-      }
-      .info-card {
-        padding: 6px 8px;
-        border-radius: 10px;
-        cursor: pointer;
-      }
-      .info-mini-label {
-        font-size: 9.5px;
-        letter-spacing: 0.3px;
-      }
-      .info-main-text {
-        font-size: 12.5px;
-        line-height: 1.25;
-        margin-top: 2px;
-      }
-      .info-sub-text {
-        font-size: 11px;
-        line-height: 1.3;
-      }
-      .mobile-only-hint {
-        display: inline;
-        font-size: 10px;
-        opacity: 0.8;
-      }
-      .topic-desc-mobile-hide {
-        display: none;
-      }
+      .room-info-strip { grid-template-columns: 1fr 1fr; gap: 5px; }
+      .info-card { padding: 6px 8px; border-radius: 10px; cursor: pointer; }
+      .info-mini-label { font-size: 9.5px; letter-spacing: 0.3px; }
+      .info-main-text { font-size: 12.5px; line-height: 1.25; margin-top: 2px; }
+      .info-sub-text { font-size: 11px; line-height: 1.3; }
+      .mobile-only-hint { display: inline; font-size: 10px; opacity: 0.8; }
+      .topic-desc-mobile-hide { display: none; }
 
-      .chat-shell {
-        border-radius: 12px;
-      }
-      .chat-subheader {
-        padding: 5px 8px;
-        font-size: 11px;
-      }
-      .chat-messages {
-        padding: 10px 8px;
-        gap: 9px;
-      }
-      .msg-row {
-        max-width: 92%;
-        gap: 6px;
-      }
-      .msg-av {
-        width: 26px;
-        height: 26px;
-        font-size: 14px;
-      }
-      .msg-bubble {
-        padding: 8px 12px;
-        font-size: 13.5px;
-      }
-      .reply-chip {
-        padding: 4px 8px;
-        font-size: 11.5px;
-      }
-      .judge-banner {
-        padding: 6px 10px;
-        font-size: 12px;
-      }
+      .chat-shell { border-radius: 12px; }
+      .chat-subheader { padding: 5px 8px; font-size: 11px; }
+      .chat-messages { padding: 10px 8px; gap: 9px; }
+      .msg-row { max-width: 92%; gap: 6px; }
+      .msg-av { width: 26px; height: 26px; font-size: 14px; }
+      .msg-bubble { padding: 8px 12px; font-size: 13.5px; }
+      .reply-chip { padding: 4px 8px; font-size: 11.5px; }
+      .judge-banner { padding: 6px 10px; font-size: 12px; }
 
-      .chat-composer {
-        padding: 6px 8px;
-      }
-      .composer-tabs {
-        gap: 4px;
-        margin-bottom: 5px;
-      }
-      .composer-tab {
-        padding: 5px 6px;
-        font-size: 11.5px;
-        border-radius: 8px;
-      }
-      .quick-strip {
-        padding-bottom: 4px;
-        margin-bottom: 4px;
-        gap: 5px;
-      }
-      .chip {
-        padding: 3px 8px;
-        font-size: 11px;
-      }
-      .input-row {
-        gap: 6px;
-      }
-      .input-row input {
-        padding: 8px 10px;
-        font-size: 13.5px;
-        border-radius: 10px;
-      }
-      .input-row .btn {
-        padding: 8px 12px;
-        font-size: 13px;
-        border-radius: 10px;
-      }
+      .chat-composer { padding: 6px 8px; }
+      .composer-tabs { gap: 4px; margin-bottom: 5px; }
+      .composer-tab { padding: 5px 6px; font-size: 11.5px; border-radius: 8px; }
+      .quick-strip { padding-bottom: 4px; margin-bottom: 4px; gap: 5px; }
+      .chip { padding: 3px 8px; font-size: 11px; }
+      .input-row { gap: 6px; }
+      .input-row input { padding: 8px 10px; font-size: 13.5px; border-radius: 10px; }
+      .input-row .btn { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
 
-      .ans-prompt-label {
-        font-size: 11px !important;
-        margin-bottom: 4px !important;
-      }
-      .ans-note-wrap {
-        margin-bottom: 5px !important;
-      }
-      .ans-note-wrap input {
-        padding: 6px 9px !important;
-        font-size: 12px !important;
-      }
-      .ans-btn-row {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-      }
-      .ans-btn-row .btn {
-        padding: 7px 4px;
-        font-size: 11.5px;
-        border-radius: 9px;
-      }
-      .guess-hint-line {
-        font-size: 10.5px !important;
-        margin-bottom: 4px !important;
-      }
+      .ans-prompt-label { font-size: 11px !important; margin-bottom: 4px !important; }
+      .ans-note-wrap { margin-bottom: 5px !important; }
+      .ans-note-wrap input { padding: 6px 9px !important; font-size: 12px !important; }
+      .ans-btn-row { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+      .ans-btn-row .btn { padding: 7px 4px; font-size: 11.5px; border-radius: 9px; }
+      .guess-hint-line { font-size: 10.5px !important; margin-bottom: 4px !important; }
 
-      #chatBubble {
-        width: 50px;
-        height: 50px;
-        right: 10px;
-        bottom: 66px;
-      }
+      #chatBubble { width: 50px; height: 50px; right: 10px; bottom: 66px; }
     }
 
-    /* ================= BONG BÓNG "CHAT" KÉO THẢ ================= */
+    /* BONG BÓNG "CHAT" KÉO THẢ */
     #chatBubble {
       position: fixed;
       right: 18px;
@@ -707,12 +601,7 @@
       color: #fff;
     }
     #chatBubble:active { cursor: grabbing; transform: scale(0.95); }
-    .bubble-label {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      margin-top: -1px;
-    }
+    .bubble-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; margin-top: -1px; }
     .bubble-unread {
       position: absolute;
       top: -3px;
@@ -759,11 +648,7 @@
       font-size: 13.5px;
       font-weight: 800;
     }
-    .drawer-tabs {
-      display: flex;
-      gap: 6px;
-      padding: 8px 12px 0;
-    }
+    .drawer-tabs { display: flex; gap: 6px; padding: 8px 12px 0; }
     .drawer-tab {
       flex: 1;
       padding: 7px 8px;
@@ -869,14 +754,14 @@
         <div>
           <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px;">Chủ đề (Quản trò AI chọn không trùng)</label>
           <select id="lobbyTopicPref">
-            <option value="anime">🎌 Nhân Vật Anime / Manga (</option>
-            <option value="vn_food">🍜 Các Món Ăn Việt Nam </option>
             <option value="hot_drama">🔥 Ưu tiên Nghệ sĩ / Drama Hot VN &amp; Thế giới</option>
             <option value="vn_showbiz">🇻🇳 Showbiz &amp; Drama Việt Nam</option>
             <option value="global_star">🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
+            <option value="anime">🎌 Nhân Vật Anime / Manga (55+ thẻ)</option>
+            <option value="vn_food">🍜 Các Món Ăn Việt Nam (55+ thẻ)</option>
             <option value="car_brands">🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
             <option value="history">📜 Nhân Vật Lịch Sử</option>
-            <option value="anime_game">🎌 Nhân Vật Anime / Siêu Anh Hùng / Game</option>
+            <option value="anime_game">🎮 Siêu Anh Hùng &amp; Game</option>
             <option value="random">🎲 Ngẫu Nhiên Đủ Mọi Chủ Đề (Người &amp; Vật)</option>
           </select>
         </div>
@@ -935,7 +820,7 @@
     </div>
   </div>
 
-  <!-- ================= BONG BÓNG "CHAT" KÉO THẢ (CÓ Ở CẢ SẢNH & PHÒNG) ================= -->
+  <!-- ================= BONG BÓNG "CHAT" KÉO THẢ ================= -->
   <div id="chatBubble" class="hidden" title="Kéo để di chuyển • Bấm để mở Chat">
     <span style="font-size:19px; line-height:1;">💬</span>
     <span class="bubble-label">Chat</span>
@@ -971,7 +856,30 @@
   </div>
 
   <script>
-    const socket = io();
+    const socket = io({ reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 4000 });
+    const SESSION_STORAGE_KEY = 'lala_session_v6';
+
+    function getOrCreateSessionId() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || '{}');
+        if (saved.sessionId) return saved.sessionId;
+      } catch (e) {}
+      return 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function saveSessionLocal(userObj) {
+      try {
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj));
+      } catch (e) {}
+    }
+
+    function loadSessionLocal() {
+      try {
+        return JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
 
     const AVATARS = ['🕵️', '🦊', '😎', '🧙‍♂️', '🐱', '🦁', '🐼', '👻', '🥷', '🧑‍🚀', '👑', '🔥'];
     const ANSWER_UI = {
@@ -1021,30 +929,80 @@
       el.classList.remove('hidden');
     }
 
+    function applyLoggedInUI(res) {
+      me = res.user;
+      saveSessionLocal(me);
+      lobbyChatMessages = res.lobbyChat || lobbyChatMessages || [];
+      lastLobbyChatLen = lobbyChatMessages.length;
+
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('chatBubble').classList.remove('hidden');
+      document.getElementById('meAvatar').textContent = me.avatar || '🕵️';
+      document.getElementById('meName').textContent = me.name;
+      renderLobby(res.lobby);
+
+      if (res.room) {
+        currentRoom = res.room;
+        lastComposerRenderKey = '';
+        lastFeedRenderKey = '';
+        document.getElementById('lobbyScreen').classList.add('hidden');
+        document.getElementById('roomScreen').classList.remove('hidden');
+        renderRoom(res.room);
+      } else {
+        currentRoom = null;
+        document.getElementById('roomScreen').classList.add('hidden');
+        document.getElementById('lobbyScreen').classList.remove('hidden');
+        renderChatDrawer();
+      }
+    }
+
     function enterLobby() {
       const name = document.getElementById('authName').value.trim();
-      socket.emit('enter_lobby', { name, avatar: selectedAvatar }, (res) => {
+      const sessionId = getOrCreateSessionId();
+      socket.emit('enter_lobby', { name, avatar: selectedAvatar, sessionId }, (res) => {
         if (!res.ok) return showAuthError(res.msg);
-        me = res.user;
-        lobbyChatMessages = res.lobbyChat || lobbyChatMessages || [];
-        lastLobbyChatLen = lobbyChatMessages.length;
-
-        document.getElementById('authScreen').classList.add('hidden');
-        document.getElementById('lobbyScreen').classList.remove('hidden');
-        document.getElementById('chatBubble').classList.remove('hidden');
-
-        document.getElementById('meAvatar').textContent = me.avatar || '🕵️';
-        document.getElementById('meName').textContent = me.name;
-        renderLobby(res.lobby);
-        renderChatDrawer();
+        applyLoggedInUI(res);
       });
     }
+
+    // Tự động nối lại phiên & lấy lại đúng ghế + nút Yes/No khi rớt mạng / chuyển tab / F5
+    function syncSessionWithServer() {
+      const saved = me || loadSessionLocal();
+      if (!saved || !saved.sessionId || !saved.name) return;
+      socket.emit('resume_session', {
+        sessionId: saved.sessionId,
+        name: saved.name,
+        avatar: saved.avatar
+      }, (res) => {
+        if (res && res.ok) {
+          applyLoggedInUI(res);
+        }
+      });
+    }
+
+    socket.on('connect', () => {
+      syncSessionWithServer();
+    });
+
+    // Khi mở sáng lại điện thoại hoặc quay lại tab từ Google -> lập tức đồng bộ lại phòng
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (me || loadSessionLocal())) {
+        if (socket.connected) {
+          syncSessionWithServer();
+        } else {
+          socket.connect();
+        }
+      }
+    });
 
     document.getElementById('authName').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') enterLobby();
     });
 
-    function logout() { location.reload(); }
+    function logout() {
+      try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+      location.reload();
+    }
 
     // ================= LOBBY & GLOBAL CHAT =================
     socket.on('lobby_update', (lobby) => {
@@ -1084,7 +1042,7 @@
           const p1Label = r.p1 ? `${r.p1.avatar} ${escapeHtml(r.p1.name)}` : 'Trống';
           const p2Label = r.p2 ? `${r.p2.avatar} ${escapeHtml(r.p2.name)}` : 'Chờ đối thủ...';
           const topicLine = r.topicName ? `<div style="font-size:12px; color:var(--accent); margin-top:3px;">🎯 ${escapeHtml(r.topicName)}</div>` : '';
-          const canJoinFight = r.mode === 'pvp' && !r.p2 && r.status === 'waiting';
+          const canJoinFight = r.mode === 'pvp' && !r.p2 && (r.status === 'waiting' || r.status === 'finished');
 
           return `
             <div class="room-item">
@@ -1172,7 +1130,13 @@
 
     socket.on('kicked_to_lobby', (msg) => {
       alert(msg);
-      leaveRoom();
+      currentRoom = null;
+      drawerTab = 'lobby';
+      drawerOpen = false;
+      document.getElementById('roomScreen').classList.add('hidden');
+      document.getElementById('chatDrawer').classList.add('hidden');
+      document.getElementById('lobbyScreen').classList.remove('hidden');
+      renderChatDrawer();
     });
 
     // ================= RENDER PHÒNG ĐẤU =================
@@ -1194,7 +1158,7 @@
       document.getElementById('roomBadges').innerHTML = badges.join('');
 
       const headerActions = document.getElementById('roomHeaderActions');
-      const isHost = room.hostId === socket.id;
+      const isHost = Boolean(room.isHost);
       if (isHost && (room.status === 'waiting' || room.status === 'finished')) {
         const diffSelect = room.mode === 'pvai' ? `
           <select style="width:auto; padding:5px 7px; font-size:11.5px;" onchange="changeRoomDifficulty(this.value)">
@@ -1205,14 +1169,14 @@
         headerActions.innerHTML = `
           ${diffSelect}
           <select style="width:auto; padding:5px 8px; font-size:11.5px;" onchange="changeRoomTopicPref(this.value)">
-            <option value="anime" ${room.topicPref==='anime'?'selected':''}>🎌 Anime / Manga</option>
-            <option value="vn_food" ${room.topicPref==='vn_food'?'selected':''}>🍜 Món Ăn VN</option>
             <option value="hot_drama" ${room.topicPref==='hot_drama'?'selected':''}>🔥 Drama/Hot</option>
             <option value="vn_showbiz" ${room.topicPref==='vn_showbiz'?'selected':''}>🇻🇳 Showbiz VN</option>
             <option value="global_star" ${room.topicPref==='global_star'?'selected':''}>🌍 Sao Quốc Tế</option>
+            <option value="anime" ${room.topicPref==='anime'?'selected':''}>🎌 Anime / Manga</option>
+            <option value="vn_food" ${room.topicPref==='vn_food'?'selected':''}>🍜 Món Ăn VN</option>
             <option value="car_brands" ${room.topicPref==='car_brands'?'selected':''}>🚗 Hãng Xe</option>
             <option value="history" ${room.topicPref==='history'?'selected':''}>📜 Lịch Sử</option>
-            <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎌 Anime/Game</option>
+            <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng/Game</option>
             <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Ngẫu Nhiên</option>
           </select>
         `;
@@ -1320,13 +1284,16 @@
       const el = document.getElementById('chatSubheader');
       const p1 = room.players.p1;
       const p2 = room.players.p2;
-      const p1Txt = p1 ? `${p1.avatar} <b>${escapeHtml(p1.name)}</b>` : 'Chờ P1...';
-      const p2Txt = p2 ? `${p2.avatar} <b>${escapeHtml(p2.name)}</b>` : 'Chờ đối thủ...';
+      const p1Disc = p1?.disconnected ? ' <span style="color:#fbbf24;">(⚠️ mất mạng)</span>' : '';
+      const p2Disc = p2?.disconnected ? ' <span style="color:#fbbf24;">(⚠️ mất mạng)</span>' : '';
+      const p1Txt = p1 ? `${p1.avatar} <b>${escapeHtml(p1.name)}</b>${p1Disc}` : 'Chờ P1...';
+      const p2Txt = p2 ? `${p2.avatar} <b>${escapeHtml(p2.name)}</b>${p2Disc}` : 'Chờ đối thủ...';
 
       let turnBadge = `<span class="pill pill-done">${room.qaHistory.length} lượt</span>`;
       if (room.status === 'playing') {
         const turnPl = room.players[room.turnSide];
-        const respPl = room.players[room.turnSide === 'p1' ? 'p2' : 'p1'];
+        const respSide = room.pendingQuestion ? (room.pendingQuestion.bySide === 'p1' ? 'p2' : 'p1') : (room.turnSide === 'p1' ? 'p2' : 'p1');
+        const respPl = room.players[respSide];
         if (room.judgingGuess) {
           turnBadge = `<span class="pill pill-wait pulse">⚖️ Đang chấm...</span>`;
         } else if (room.aiThinking) {
@@ -1340,7 +1307,6 @@
         turnBadge = `<span class="pill pill-wait">🏆 Kết thúc</span>`;
       }
 
-      // Nút Gợi ý chỉ hiện ở chế độ 1vAI - Dễ khi đang chơi
       let hintBtnHtml = '';
       if (room.mode === 'pvai' && room.difficulty === 'easy' && room.role === 'p1' && room.status === 'playing' && room.maxHints > 0) {
         const left = room.maxHints - (room.hintsRevealed || 0);
@@ -1508,12 +1474,13 @@
       const composerKey = JSON.stringify({
         st: room.status,
         role: room.role,
-        host: room.hostId === socket.id,
+        host: Boolean(room.isHost),
         p1: Boolean(room.players.p1),
         p2: Boolean(room.players.p2),
         turn: room.turnSide,
         phase: room.turnPhase,
         pq: room.pendingQuestion?.id || null,
+        pqBy: room.pendingQuestion?.bySide || null,
         ai: room.aiThinking,
         jg: room.judgingGuess,
         tab: activeComposerTab,
@@ -1524,7 +1491,7 @@
       lastComposerRenderKey = composerKey;
 
       const el = document.getElementById('chatComposer');
-      const isHost = room.hostId === socket.id;
+      const isHost = Boolean(room.isHost);
 
       if (room.status === 'waiting') {
         const ready = Boolean(room.players.p1 && room.players.p2);
@@ -1578,8 +1545,9 @@
         return;
       }
 
-      const isMyAskTurn = room.turnSide === room.role && room.turnPhase === 'asking';
-      const isMyAnswerTurn = room.turnSide !== room.role && room.turnPhase === 'answering' && room.pendingQuestion;
+      const isPlayer = room.role === 'p1' || room.role === 'p2';
+      const isMyAskTurn = isPlayer && room.turnSide === room.role && room.turnPhase === 'asking' && !room.pendingQuestion;
+      const isMyAnswerTurn = isPlayer && room.turnPhase === 'answering' && Boolean(room.pendingQuestion) && room.pendingQuestion.bySide !== room.role;
 
       if (isMyAnswerTurn) {
         el.innerHTML = `
@@ -1618,7 +1586,7 @@
                 <span class="chip" onclick="fillQuestion('Nhân vật này có phải là nam giới không?')">👨 Là nam?</span>
                 <span class="chip" onclick="fillQuestion('Người này có nổi tiếng trong lĩnh vực âm nhạc không?')">🎵 Âm nhạc?</span>
                 <span class="chip" onclick="fillQuestion('Nhân vật này có từng có drama lớn gần đây không?')">🔥 Drama?</span>
-                <span class="chip" onclick="fillQuestion('Đối tượng này có phải là con người thật đang còn sống không?')">🧑 Người thật?</span>
+                <span class="chip" onclick="fillQuestion('Món này có phải là món nước không?')">🍜 Món nước?</span>
                 <span class="chip" onclick="fillQuestion('Đối tượng này có xuất xứ từ Châu Á không?')">🌏 Châu Á?</span>
               </div>
             ` : ''}
@@ -1757,7 +1725,7 @@
       inp.value = '';
     }
 
-    // Kéo thả bong bóng "Chat" trên cả chuột & cảm ứng
+    // Kéo thả bong bóng "Chat"
     (function setupDraggableBubble() {
       const bubble = document.getElementById('chatBubble');
       let dragging = false;
