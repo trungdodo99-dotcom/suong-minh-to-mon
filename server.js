@@ -37,13 +37,13 @@ const ANSWER_LABELS_VI = {
   DONT_KNOW: 'KHÔNG BIẾT'
 };
 
-// Danh sách từ phân loại chung (không phải tên riêng nhân vật/hãng)
+// Danh sách từ phân loại chung (không phải tên riêng nhân vật/hãng/món ăn)
 const GENERIC_ATTRIBUTE_WORDS = [
   'nam', 'nu', 'nam gioi', 'nu gioi', 'dan ong', 'phu nu', 'con trai', 'con gai',
   'nguoi viet', 'viet nam', 'chau a', 'chau au', 'chau my', 'chau phi', 'han quoc', 'nhat ban', 'trung quoc', 'my', 'duc', 'phap', 'anh', 'y', 'thai lan', 'dong nam a',
   'ca si', 'rapper', 'dien vien', 'streamer', 'youtuber', 'tiktoker', 'mc', 'danh hai', 'dao dien', 'nhac si', 'hoa hau', 'nguoi mau', 'cau thu', 'van dong vien', 'ty phu', 'doanh nhan', 'chinh tri gia', 'nha khoa hoc', 'danh tuong', 'hoang de', 'vua', 'anh hung', 'quan su', 'idol', 'kol', 'nghe si', 'nhom nhac', 'than tuong', 'nha phat minh', 'hoa si', 'nha van',
   'con nguoi', 'nguoi that', 'nguoi noi tieng', 'nhan vat hu cau', 'nhan vat chinh', 'phan dien', 'sieu anh hung', 'anime', 'manga', 'game', 'truyen tranh',
-  'hang xe', 'xe dien', 'xe sang', 'sieu xe', 'xe pho thong', 'xe the thao', 'xe gia dinh', 'o to', 'thuong hieu', 'cong ty', 'tap doan', 'mon an', 'dong vat', 'quoc gia', 'dia danh',
+  'hang xe', 'xe dien', 'xe sang', 'sieu xe', 'xe pho thong', 'xe the thao', 'xe gia dinh', 'o to', 'thuong hieu', 'cong ty', 'tap doan', 'mon an', 'mon nuoc', 'mon kho', 'an vat', 'dong vat', 'quoc gia', 'dia danh',
   'dang con song', 'con song', 'da mat', 'tre', 'gen z', '9x', '8x', '7x', 'doc than', 'da ket hon', 'co vo', 'co chong', 'co con',
   'am nhac', 'dien anh', 'the thao', 'bong da', 'cong nghe', 'lich su', 'thoi trang', 'hai huoc', 'drama', 'scandal', 'noi tieng', 'mien bac', 'mien nam', 'mien trung', 'ha noi', 'sai gon', 'tp hcm'
 ];
@@ -171,7 +171,7 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Phát hiện nếu AI hỏi đích danh tên nhân vật ("Có phải là [Tên] không?") thay vì chốt đáp án
+// Phát hiện nếu AI hỏi đích danh tên đối tượng ("Có phải là [Tên] không?") thay vì chốt đáp án
 function detectDirectNameQuestion(qText, targetSecret) {
   const cleanQ = (qText || '').trim();
   const qNorm = normalizeVN(cleanQ);
@@ -186,12 +186,12 @@ function detectDirectNameQuestion(qText, targetSecret) {
   }
 
   // 2. Bắt mẫu câu hỏi đích danh tên riêng: "Có phải (là) [Tên Riêng] không / phải không / đúng không?"
-  const pattern = /(?:có phải(?:\s+là)?|phải là|đáp án(?:\s+của bạn)?(?:\s+có phải)?\s+là|nhân vật(?:\s+này|\s+của bạn)?(?:\s+có phải)?\s+là|đối tượng(?:\s+này|\s+của bạn)?(?:\s+có phải)?\s+là|hãng(?:\s+xe)?(?:\s+này)?(?:\s+có phải)?\s+là|người này(?:\s+có phải)?\s+là|tên(?:\s+của)?(?:\s+nhân vật này|\s+người này)?\s+là)\s+["'“”]?([^?,"'“”]{2,44}?)["'“”]?\s*(?:không|ko|k|phải không|đúng không|nhỉ|chứ|\?)+$/i;
+  const pattern = /(?:có phải(?:\s+là)?|phải là|đáp án(?:\s+của bạn)?(?:\s+có phải)?\s+là|nhân vật(?:\s+này|\s+của bạn)?(?:\s+có phải)?\s+là|đối tượng(?:\s+này|\s+của bạn)?(?:\s+có phải)?\s+là|hãng(?:\s+xe)?(?:\s+này)?(?:\s+có phải)?\s+là|món(?:\s+ăn)?(?:\s+này)?(?:\s+có phải)?\s+là|người này(?:\s+có phải)?\s+là|tên(?:\s+của)?(?:\s+nhân vật này|\s+người này)?\s+là)\s+["'“”]?([^?,"'“”]{2,44}?)["'“”]?\s*(?:không|ko|k|phải không|đúng không|nhỉ|chứ|\?)+$/i;
   const m = cleanQ.match(pattern);
   if (m && m[1]) {
     const candidate = m[1]
       .trim()
-      .replace(/^(là|một|người|ca sĩ|rapper|diễn viên|streamer|hãng|xe|vua|đại tướng|nghệ sĩ|tỷ phú|cầu thủ)\s+/i, '')
+      .replace(/^(là|một|người|ca sĩ|rapper|diễn viên|streamer|hãng|xe|vua|đại tướng|nghệ sĩ|tỷ phú|cầu thủ|món)\s+/i, '')
       .trim();
     const candNorm = normalizeVN(candidate);
     if (candNorm.length >= 2 && candNorm.split(' ').length <= 5) {
@@ -327,12 +327,11 @@ const TOPIC_CONFIGS = {
     ]
   },
   anime_game: {
-    guide: 'BẮT BUỘC: Nhân vật hư cấu cực nổi tiếng trong Anime, Manga, Siêu anh hùng Marvel/DC hoặc Game.',
+    guide: 'BẮT BUỘC: Nhân vật hư cấu cực nổi tiếng trong Siêu anh hùng Marvel/DC hoặc Game nổi tiếng.',
     subAngles: [
-      'Nhân vật chính hoặc phản diện kinh điển trong Anime/Manga Shonen (One Piece, Naruto, Dragon Ball, Bleach, Jujutsu Kaisen, Kimetsu no Yaiba...)',
-      'Nhân vật trong truyện tranh tuổi thơ quen thuộc tại Việt Nam (Doraemon, Conan, Shin, Pokemon...)',
-      'Siêu anh hùng và phản diện nổi tiếng của vũ trụ Marvel & DC Comics',
-      'Nhân vật biểu tượng trong các tựa game nổi tiếng (Liên Minh, Liên Quân, GTA, Mario, Genshin, God of War...)'
+      'Siêu anh hùng và phản diện nổi tiếng của vũ trụ Marvel Comics / MCU',
+      'Siêu anh hùng và phản diện nổi tiếng của vũ trụ DC Comics',
+      'Nhân vật biểu tượng trong các tựa game nổi tiếng (Liên Minh, Liên Quân, GTA, Mario, Genshin, God of War, PUBG...)'
     ]
   },
   random: {
@@ -348,7 +347,7 @@ const TOPIC_CONFIGS = {
   }
 };
 
-// ================= KHO DỰ PHÒNG MỞ RỘNG NẾU API BẬN =================
+// ================= KHO DỰ PHÒNG & KHO DỮ LIỆU LỚN =================
 const FALLBACK_DECKS = {
   vn_showbiz: {
     topicName: 'Nghệ Sĩ & Nhân Vật Hot Showbiz Việt',
@@ -366,6 +365,20 @@ const FALLBACK_DECKS = {
       { name: 'Binz', aliases: ['Le Nguyen Trung Dan', 'Xuan Dan'], facts: ['Rapper thuộc SpaceSpeakers từng làm HLV Rap Việt', 'Nổi tiếng với Bigcityboi, OK, Hit Me Up', 'Gắn liền với màu hồng và phong cách lãng tử'] },
       { name: 'ViruSs', aliases: ['Viruss', 'Dang Tien Hoang'], facts: ['Streamer, nhạc sĩ, reaction YouTuber nổi tiếng', 'Tác giả bản hit Thằng Điên, Trời Giấu Trời Mang Đi', 'Thường xuyên gây tranh luận sôi nổi trên mạng xã hội'] },
       { name: 'Bích Phương', aliases: ['Bich Phuong', 'Bui Thi Bich Phuong'], facts: ['Nữ ca sĩ quê Quảng Ninh nổi tiếng với tính cách lầy lội', 'Sở hữu các bản hit Bùa Yêu, Đi Đu Đưa Đi, Bao Giờ Lấy Chồng', 'Được fan gọi là thánh lầy V-Pop'] }
+    ]
+  },
+  global_star: {
+    topicName: 'Ngôi Sao & Nhân Vật Nổi Tiếng Toàn Cầu',
+    topicDescription: 'Ca sĩ, diễn viên, vận động viên và tỷ phú quốc tế quen mặt với khán giả Việt Nam.',
+    items: [
+      { name: 'Taylor Swift', aliases: ['Taylor'], facts: ['Nữ ca sĩ nhạc Pop/Country người Mỹ sở hữu The Eras Tour tỷ đô', 'Đạt kỷ lục nhiều giải Grammy Album của năm nhất', 'Nổi tiếng viết nhạc từ chuyện tình cảm và cuộc chiến bản quyền'] },
+      { name: 'Elon Musk', aliases: ['Musk'], facts: ['Tỷ phú gốc Nam Phi, CEO Tesla và SpaceX', 'Chủ sở hữu mạng xã hội X (Twitter cũ) và công ty xAI', 'Liên tục gây tranh cãi vì các phát ngôn trên mạng xã hội'] },
+      { name: 'Cristiano Ronaldo', aliases: ['CR7', 'Ronaldo'], facts: ['Siêu sao bóng đá người Bồ Đào Nha giành 5 Quả Bóng Vàng', 'Từng khoác áo Man Utd, Real Madrid, Juventus và Al Nassr', 'Nổi tiếng với pha ăn mừng Siuuu kinh điển'] },
+      { name: 'Lionel Messi', aliases: ['Messi', 'M10'], facts: ['Siêu sao bóng đá người Argentina vô địch World Cup 2022', 'Giữ kỷ lục 8 Quả Bóng Vàng trong lịch sử bóng đá', 'Huyền thoại CLB Barcelona, hiện thi đấu tại Mỹ cho Inter Miami'] },
+      { name: 'G-Dragon', aliases: ['GD', 'Kwon Ji Yong'], facts: ['Trưởng nhóm huyền thoại BIGBANG của K-Pop', 'Biểu tượng thời trang toàn cầu, sáng lập PEACEMINUSONE', 'Được mệnh danh là Ông hoàng K-Pop'] },
+      { name: 'Lisa (BLACKPINK)', aliases: ['Lisa', 'Lalisa Manobal'], facts: ['Nữ idol người Thái Lan thuộc nhóm nhạc nữ hàng đầu K-Pop', 'Sở hữu các bản hit solo Lalisa, Money, Rockstar', 'Lượng người theo dõi Instagram cao bậc nhất giới K-Pop'] },
+      { name: 'MrBeast', aliases: ['Jimmy Donaldson'], facts: ['YouTuber cá nhân có lượng người đăng ký lớn nhất thế giới', 'Nổi tiếng với các thử thách tốn hàng triệu đô và làm từ thiện', 'Sở hữu thương hiệu sô-cô-la Feastables'] },
+      { name: 'Jackie Chan', aliases: ['Thanh Long'], facts: ['Ngôi sao võ thuật hài huyền thoại gốc Hồng Kông', 'Nổi tiếng tự đóng các cảnh hành động mạo hiểm không cần thế thân', 'Từng nhận giải Oscar Thành tựu trọn đời'] }
     ]
   },
   anime: {
@@ -490,21 +503,6 @@ const FALLBACK_DECKS = {
       { name: 'Tào phớ', aliases: ['Tao pho', 'Tau hu', 'Tau hu nuoc duong'], facts: ['Món ăn vặt giải nhiệt mùa hè gắn liền với tiếng rao hàng rong khắp các con ngõ', 'Làm từ đậu nành đông mềm trắng mịn như mây, múc từng lát mỏng vào bát bằng miếng vỏ trai hoặc thìa dẹt', 'Chan nước đường hoa nhài hoặc nước đường gừng ấm, ngày nay hay thêm trân châu và thạch đen'] }
     ]
   },
-  
-  global_star: {
-    topicName: 'Ngôi Sao & Nhân Vật Nổi Tiếng Toàn Cầu',
-    topicDescription: 'Ca sĩ, diễn viên, vận động viên và tỷ phú quốc tế quen mặt với khán giả Việt Nam.',
-    items: [
-      { name: 'Taylor Swift', aliases: ['Taylor'], facts: ['Nữ ca sĩ nhạc Pop/Country người Mỹ sở hữu The Eras Tour tỷ đô', 'Đạt kỷ lục nhiều giải Grammy Album của năm nhất', 'Nổi tiếng viết nhạc từ chuyện tình cảm và cuộc chiến bản quyền'] },
-      { name: 'Elon Musk', aliases: ['Musk'], facts: ['Tỷ phú gốc Nam Phi, CEO Tesla và SpaceX', 'Chủ sở hữu mạng xã hội X (Twitter cũ) và công ty xAI', 'Liên tục gây tranh cãi vì các phát ngôn trên mạng xã hội'] },
-      { name: 'Cristiano Ronaldo', aliases: ['CR7', 'Ronaldo'], facts: ['Siêu sao bóng đá người Bồ Đào Nha giành 5 Quả Bóng Vàng', 'Từng khoác áo Man Utd, Real Madrid, Juventus và Al Nassr', 'Nổi tiếng với pha ăn mừng Siuuu kinh điển'] },
-      { name: 'Lionel Messi', aliases: ['Messi', 'M10'], facts: ['Siêu sao bóng đá người Argentina vô địch World Cup 2022', 'Giữ kỷ lục 8 Quả Bóng Vàng trong lịch sử bóng đá', 'Huyền thoại CLB Barcelona, hiện thi đấu tại Mỹ cho Inter Miami'] },
-      { name: 'G-Dragon', aliases: ['GD', 'Kwon Ji Yong'], facts: ['Trưởng nhóm huyền thoại BIGBANG của K-Pop', 'Biểu tượng thời trang toàn cầu, sáng lập PEACEMINUSONE', 'Được mệnh danh là Ông hoàng K-Pop'] },
-      { name: 'Lisa (BLACKPINK)', aliases: ['Lisa', 'Lalisa Manobal'], facts: ['Nữ idol người Thái Lan thuộc nhóm nhạc nữ hàng đầu K-Pop', 'Sở hữu các bản hit solo Lalisa, Money, Rockstar', 'Lượng người theo dõi Instagram cao bậc nhất giới K-Pop'] },
-      { name: 'MrBeast', aliases: ['Jimmy Donaldson'], facts: ['YouTuber cá nhân có lượng người đăng ký lớn nhất thế giới', 'Nổi tiếng với các thử thách tốn hàng triệu đô và làm từ thiện', 'Sở hữu thương hiệu sô-cô-la Feastables'] },
-      { name: 'Jackie Chan', aliases: ['Thanh Long'], facts: ['Ngôi sao võ thuật hài huyền thoại gốc Hồng Kông', 'Nổi tiếng tự đóng các cảnh hành động mạo hiểm không cần thế thân', 'Từng nhận giải Oscar Thành tựu trọn đời'] }
-    ]
-  },
   car_brands: {
     topicName: 'Các Hãng Xe Hơi Nổi Tiếng Thế Giới',
     topicDescription: 'Thương hiệu ô tô từ phổ thông, xe điện cho đến xe sang và siêu xe thể thao.',
@@ -536,17 +534,15 @@ const FALLBACK_DECKS = {
     ]
   },
   anime_game: {
-    topicName: 'Nhân Vật Anime, Manga & Siêu Anh Hùng',
-    topicDescription: 'Những nhân vật hư cấu cực kỳ nổi tiếng trong Anime, Truyện tranh, Marvel/DC và Game.',
+    topicName: 'Siêu Anh Hùng & Nhân Vật Game',
+    topicDescription: 'Những nhân vật hư cấu cực kỳ nổi tiếng trong vũ trụ Marvel/DC và các tựa Game đình đám.',
     items: [
-      { name: 'Monkey D. Luffy', aliases: ['Luffy', 'Mu Rom'], facts: ['Thuyền trưởng băng Hải tặc Mũ Rơm trong One Piece', 'Ăn trái ác quỷ biến cơ thể thành cao su, ước mơ làm Vua Hải Tặc', 'Nổi tiếng với chiếc mũ rơm và vết sẹo dưới mắt trái'] },
-      { name: 'Son Goku', aliases: ['Goku', 'Kakarot'], facts: ['Nhân vật chính người Saiyan trong 7 Viên Ngọc Rồng', 'Nổi tiếng với chiêu Kamehameha và biến hình tóc vàng Super Saiyan', 'Rất mê ăn uống và thích đấu với đối thủ mạnh'] },
-      { name: 'Doraemon', aliases: ['Do re mon', 'Meo May'], facts: ['Chú mèo máy đến từ thế kỷ 22 trong truyện tranh Nhật Bản', 'Sở hữu chiếc túi thần kỳ trước bụng chứa vô số bảo bối', 'Cực kỳ thích bánh rán Dorayaki và sợ chuột'] },
-      { name: 'Gojo Satoru', aliases: ['Gojo', 'Thay Gojo'], facts: ['Chú thuật sư mạnh nhất trong bộ anime Jujutsu Kaisen', 'Đặc trưng với mái tóc trắng, Lục Nhãn xanh và thường đeo băng bịt mắt', 'Tính cách tự tin, nhây nhưng rất bảo vệ học trò'] },
       { name: 'Iron Man', aliases: ['Tony Stark', 'Nguoi Sat'], facts: ['Tỷ phú thiên tài mặc bộ giáp công nghệ cao của vũ trụ Marvel', 'Thành viên nòng cốt của biệt đội siêu anh hùng Avengers', 'Nổi tiếng với câu nói I am Iron Man'] },
-      { name: 'Naruto Uzumaki', aliases: ['Naruto'], facts: ['Ninja làng Lá mang trong mình Cửu Vĩ Hồ', 'Ước mơ trở thành Hokage, nổi tiếng với Rasengan và Ảnh Phân Thân', 'Mặc bộ đồ màu cam đen đặc trưng và rất thích ăn mì Ramen'] },
-      { name: 'Pikachu', aliases: ['Pika'], facts: ['Linh vật chuột điện màu vàng biểu tượng của thương hiệu Pokemon', 'Bạn đồng hành thân thiết nhất của Ash (Satoshi)', 'Chiêu thức nổi tiếng nhất là Điện 100.000 Vôn'] },
-      { name: 'Batman', aliases: ['Bruce Wayne', 'Nguoi Doi'], facts: ['Siêu anh hùng không có siêu năng lực của vũ trụ DC tại thành phố Gotham', 'Ban ngày là tỷ phú, ban đêm mặc giáp dơi dùng trí tuệ và công nghệ diệt tội phạm', 'Kẻ thù truyền kiếp nổi tiếng nhất là Joker'] }
+      { name: 'Batman', aliases: ['Bruce Wayne', 'Nguoi Doi'], facts: ['Siêu anh hùng không có siêu năng lực của vũ trụ DC tại thành phố Gotham', 'Ban ngày là tỷ phú, ban đêm mặc giáp dơi dùng trí tuệ và công nghệ diệt tội phạm', 'Kẻ thù truyền kiếp nổi tiếng nhất là Joker'] },
+      { name: 'Spider-Man', aliases: ['Peter Parker', 'Nguoi Nhen'], facts: ['Siêu anh hùng trẻ tuổi bị nhện phóng xạ cắn có khả năng bắn tơ đu dây', 'Thường xuyên bảo vệ thành phố New York với tính cách vui vẻ hay nói nhiều', 'Gắn liền với câu nói nổi tiếng Sức mạnh càng lớn trách nhiệm càng cao'] },
+      { name: 'Kratos', aliases: ['Chien Than'], facts: ['Chiến binh Sparta đầu trọc có vết xăm đỏ chạy dài trên thân thể và khuôn mặt', 'Sở hữu cặp song đao buộc dây xích rực lửa, từng đối đầu với các vị thần Hy Lạp và Bắc Âu', 'Nhân vật chính huyền thoại của dòng game hành động God of War'] },
+      { name: 'Mario', aliases: ['Super Mario'], facts: ['Chàng thợ sửa ống nước ria mép mặc áo đỏ quần yếm xanh mang mũ chữ M', 'Hành trình quen thuộc là nhảy đạp nấm, ăn xu vàng và giải cứu công chúa', 'Nhân vật biểu tượng nổi tiếng nhất lịch sử hãng game Nintendo'] },
+      { name: 'Yasuo', aliases: ['Hasagi', 'Dang'], facts: ['Kiếm sĩ điều khiển gió bị gán tội phản bội sư phụ trong tựa game Liên Minh Huyền Thoại', 'Nổi tiếng với câu hô Hasagi và bức tường gió chặn mọi đòn đánh tầm xa', 'Thường xuyên được cộng đồng game thủ Việt nhắc tới với danh xưng 0/10/0'] }
     ]
   }
 };
@@ -556,7 +552,8 @@ async function generateRoundWithGameMaster(topicPref = 'hot_drama', roomUsed = [
   const cfg = TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.hot_drama;
   const blocked = getBlockedTargets(topicPref, roomUsed);
   const blockedNormSet = new Set(blocked.map(normalizeVN));
-// Với 2 chủ đề có kho dữ liệu lớn (Anime & Món ăn VN): 80% lấy trực tiếp từ kho chuẩn siêu nhanh, 20% để AI sáng tạo thêm
+
+  // Với 2 chủ đề có kho dữ liệu lớn (Anime & Món ăn VN): 80% lấy trực tiếp từ kho 55 thẻ siêu nhanh, 20% để AI sáng tạo thêm
   if ((topicPref === 'anime' || topicPref === 'vn_food') && FALLBACK_DECKS[topicPref] && Math.random() < 0.8) {
     const deck = FALLBACK_DECKS[topicPref];
     let freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
@@ -574,6 +571,7 @@ async function generateRoundWithGameMaster(topicPref = 'hot_drama', roomUsed = [
       source: 'LOCAL_RICH_DECK'
     };
   }
+
   for (let attempt = 0; attempt < 2; attempt++) {
     const randomSubAngle = cfg.subAngles[Math.floor(Math.random() * cfg.subAngles.length)];
     const randomSeed = Math.floor(10000 + Math.random() * 90000);
@@ -595,12 +593,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 JSON HỢP LỆ (không thêm chữ nào ngoài JS
   "p1Target": {
     "name": "Tên chuẩn phổ biến nhất của đối tượng 1",
     "aliases": ["Tên thật / Nghệ danh khác / Biệt danh 1", "Tên viết tắt nếu có"],
-    "facts": ["Gợi ý 1 (rộng, không lộ tên)", "Gợi ý 2 (trung bình, không lộ tên)", "Gợi ý 3 (dấu ấn / drama đặc trưng, không lộ tên)"]
+    "facts": ["Gợi ý 1 (rộng, không lộ tên)", "Gợi ý 2 (trung bình, không lộ tên)", "Gợi ý 3 (dấu ấn / đặc trưng, không lộ tên)"]
   },
   "p2Target": {
     "name": "Tên chuẩn phổ biến nhất của đối tượng 2 (PHẢI KHÁC đối tượng 1)",
     "aliases": ["Tên thật / Nghệ danh khác / Biệt danh 2", "Tên viết tắt nếu có"],
-    "facts": ["Gợi ý 1 (rộng, không lộ tên)", "Gợi ý 2 (trung bình, không lộ tên)", "Gợi ý 3 (dấu ấn / drama đặc trưng, không lộ tên)"]
+    "facts": ["Gợi ý 1 (rộng, không lộ tên)", "Gợi ý 2 (trung bình, không lộ tên)", "Gợi ý 3 (dấu ấn / đặc trưng, không lộ tên)"]
   }
 }`;
 
@@ -686,10 +684,10 @@ Nhiệm vụ: Chấm xem đáp án mà người chơi đoán có ĐÚNG LÀ CÙN
 
 QUY TẮC CHẤM RẤT QUAN TRỌNG:
 1. CHẤP NHẬN LÀ ĐÚNG (correct: true) nếu người chơi gõ:
-   - Tên thật, nghệ danh, biệt danh cực phổ biến hoặc tên rút gọn rõ ràng chỉ đích danh nhân vật đó (Ví dụ đáp án là "Sơn Tùng M-TP" thì "Son tung MTP", "Son tung", "Nguyễn Thanh Tùng", "M-TP" ĐỀU ĐÚNG; đáp án "Jack - J97" thì "Jack", "J97", "Trịnh Trần Phương Tuấn" ĐỀU ĐÚNG; đáp án "Mercedes-Benz" thì "Mercedes", "Mẹc" ĐỀU ĐÚNG).
+   - Tên thật, nghệ danh, biệt danh cực phổ biến hoặc tên rút gọn rõ ràng chỉ đích danh đối tượng đó (Ví dụ đáp án "Sơn Tùng M-TP" thì "Son tung MTP", "Son tung", "Nguyễn Thanh Tùng", "M-TP" ĐỀU ĐÚNG; đáp án "Phở bò" thì "Pho", "Pho bo" ĐỀU ĐÚNG; đáp án "Monkey D. Luffy" thì "Luffy" ĐỀU ĐÚNG).
    - Thiếu dấu tiếng Việt hoặc sai chính tả nhẹ (1-2 ký tự) nhưng đọc lên biết chắc chắn là đối tượng đó.
 2. CHẤM LÀ SAI (correct: false) nếu:
-   - Là nhân vật/hãng khác, hoặc nói quá chung chung (ví dụ chỉ nói "ca sĩ nam", "xe Đức").
+   - Là nhân vật/món ăn/hãng khác, hoặc nói quá chung chung (ví dụ chỉ nói "ca sĩ nam", "món bún").
 3. Khi chấm SAI, TUYỆT ĐỐI KHÔNG làm lộ tên Đáp Án Bí Mật trong câu công bố!
 4. Khi chấm ĐÚNG, hãy công bố vang dội tên đầy đủ của Đáp Án Bí Mật.
 
@@ -797,11 +795,11 @@ async function aiOpponentThinkAndAct(topic, aiHistory, aiSecretName, targetSecre
   const actionRule = allowGuess
     ? `QUY TẮC CHỐT ĐÁP ÁN:
 - Nếu bạn đã nghĩ ra đích danh 1 cái tên cụ thể và tự tin >= 85% (KHÁC các tên đã đoán sai: ${wrongGuesses.join(', ') || 'chưa có'}), BẮT BUỘC dùng "action": "guess" và CHỈ điền đúng tên đối tượng đó vào "text" để Quản trò chấm thắng LUÔN trong lượt này!
-- TUYỆT ĐỐI CẤM dùng "action": "ask" để hỏi kiểu "Có phải là [Tên nhân vật/hãng] không?" vì làm thế cực kỳ vô lý và mất thêm 1 lượt!
+- TUYỆT ĐỐI CẤM dùng "action": "ask" để hỏi kiểu "Có phải là [Tên nhân vật/hãng/món] không?" vì làm thế cực kỳ vô lý và mất thêm 1 lượt!
 - Nếu vẫn còn nhiều ứng viên chưa chắc chắn, chọn "action": "ask" để hỏi về ĐẶC ĐIỂM / THUỘC TÍNH phân loại thêm.`
     : `LỆNH CẤM ĐOÁN Ở LƯỢT NÀY:
 - Bạn BẮT BUỘC phải chọn "action": "ask" để hỏi về ĐẶC ĐIỂM / THUỘC TÍNH chung (${hasGuessedBefore ? `mới hỏi thêm ${questionsSinceLastGuess}/3 câu sau lần đoán sai` : `mới hỏi ${totalQuestions}/4 câu khởi đầu`}).
-- TUYỆT ĐỐI CẤM chọn "guess" VÀ TUYỆT ĐỐI CẤM hỏi đích danh tên bất kỳ nhân vật/hãng cụ thể nào (cấm hỏi "Có phải là [Tên] không?").`;
+- TUYỆT ĐỐI CẤM chọn "guess" VÀ TUYỆT ĐỐI CẤM hỏi đích danh tên bất kỳ nhân vật/hãng/món cụ thể nào (cấm hỏi "Có phải là [Tên] không?").`;
 
   const sys = `Bạn là "AI Thám Tử" — cao thủ suy luận logic trong game hỏi đáp Yes/No "Là ải là ai".
 Chủ đề trận đấu: "${topic.name}"
@@ -811,9 +809,13 @@ Mô tả chủ đề: "${topic.description}"
 ${actionRule}
 
 CHIẾN THUẬT HỎI THÔNG TIN THÔNG MINH:
-1. Khi chọn "action": "ask", CHỈ hỏi đặc điểm phân loại (Quốc tịch, giới tính, lĩnh vực, thế hệ, tác phẩm/bản hit/nhóm, đặc điểm nhận diện, phân khúc, logo, màu sắc...). KHÔNG BAO GIỜ nhắc tên đích danh ứng viên trong câu hỏi Yes/No!
+1. Khi chọn "action": "ask", CHỈ hỏi đặc điểm phân loại:
+   - Nếu là người/nhân vật Anime: Giới tính, quốc tịch/thế giới, vai trò (nhân vật chính/phản diện/thầy giáo/ca sĩ/rapper...), năng lực/nghề nghiệp, ngoại hình (màu tóc, vũ khí, trang phục...), bộ truyện/tác phẩm...
+   - Nếu là món ăn Việt Nam: Món nước hay món khô -> Đặc sản miền Bắc/Trung/Nam -> Món ăn chính hay ăn vặt -> Nguyên liệu chính (bún/phở/cơm/bánh/thịt bò/thịt heo/hải sản) -> Có ăn kèm nước chấm đặc trưng (mắm tôm, nước mắm, tương ớt) hay ăn dịp Tết không...
+   - Nếu là hãng xe/thương hiệu: Khu vực xuất xứ -> Phân khúc (phổ thông/xe sang/siêu xe/xe điện) -> Đặc điểm logo/màu sắc/sản phẩm biểu tượng...
+   KHÔNG BAO GIỜ nhắc tên đích danh ứng viên trong câu hỏi Yes/No!
 2. Đọc kỹ lịch sử câu trả lời để hỏi thông tin MỚI HOÀN TOÀN, không lặp ý cũ.
-3. Khi chọn "action": "guess", "text" CHỈ chứa ĐÚNG TÊN nhân vật/đối tượng (Ví dụ: "Sơn Tùng M-TP", "Toyota", "Trần Hưng Đạo"), không viết thành câu hỏi.
+3. Khi chọn "action": "guess", "text" CHỈ chứa ĐÚNG TÊN nhân vật/đối tượng (Ví dụ: "Sơn Tùng M-TP", "Phở bò", "Gojo Satoru"), không viết thành câu hỏi.
 
 CHỈ TRẢ VỀ JSON HỢP LỆ:
 {
@@ -829,7 +831,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const extraNote = attempt === 1
-        ? '\nNHẮC LẠI NGHIÊM NGẶT: BẮT BUỘC trả về "action": "ask" với một câu hỏi về ĐẶC ĐIỂM / THUỘC TÍNH chung, TUYỆT ĐỐI KHÔNG nhắc tên nhân vật/hãng cụ thể nào!'
+        ? '\nNHẮC LẠI NGHIÊM NGẶT: BẮT BUỘC trả về "action": "ask" với một câu hỏi về ĐẶC ĐIỂM / THUỘC TÍNH chung, TUYỆT ĐỐI KHÔNG nhắc tên đối tượng cụ thể nào!'
         : '';
       const raw = await callGeminiText(API_OPPONENT_KEY, sys, usr + extraNote, 0.5);
       const parsed = extractJSON(raw);
@@ -839,26 +841,22 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
         let txt = String(parsed.text).trim().slice(0, 180);
         const taunt = String(parsed.taunt || 'Đang khoanh vùng dần rồi...').slice(0, 100);
 
-        // BỘ BẢO VỆ: Nếu AI lại lỡ dùng action="ask" để hỏi "Có phải là [Tên] không?"
         if (act === 'ask') {
           const check = detectDirectNameQuestion(txt, targetSecretForGuard);
           if (check.isDirectName && check.extractedName) {
             const alreadyGuessedWrong = wrongGuesses.some(w => normalizeVN(w) === normalizeVN(check.extractedName));
             if (allowGuess && !alreadyGuessedWrong) {
-              // Tự động chuyển thẳng thành CHỐT ĐÁP ÁN luôn, không lãng phí thêm 1 lượt!
               return {
                 action: 'guess',
                 text: check.extractedName,
                 taunt: taunt || 'Chốt thẳng đáp án luôn!'
               };
             } else {
-              // Chưa đủ số câu hỏi hoặc tên đó đã đoán sai -> bắt AI hỏi lại thuộc tính khác
               continue;
             }
           }
         }
 
-        // Chặn đoán quá sớm hoặc đoán lại tên đã sai
         const repeatedWrongGuess = act === 'guess' && wrongGuesses.some(w => normalizeVN(w) === normalizeVN(txt));
         if ((!allowGuess && act === 'guess') || repeatedWrongGuess) {
           continue;
@@ -874,12 +872,12 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
   const fallbackPool = [
     'Đối tượng bí mật của bạn có xuất xứ từ Việt Nam không?',
     'Đối tượng này có phải là con người thật đang còn sống không?',
-    'Đối tượng này có nổi bật mạnh mẽ trên mạng xã hội trong 3 năm gần đây không?',
-    'Đối tượng này có liên quan trực tiếp đến lĩnh vực âm nhạc hoặc giải trí không?',
-    'Đối tượng này có từng tạo ra một sản phẩm hoặc sự kiện cực kỳ nổi tiếng ai cũng biết không?',
+    'Đối tượng này có cực kỳ phổ biến với giới trẻ Việt Nam hiện nay không?',
+    'Đối tượng này có liên quan đến chiến đấu hoặc hành động không?',
+    'Đối tượng này có phải là món ăn có nước dùng không?',
     'Tên gọi phổ biến nhất của đối tượng này có nhiều hơn 2 từ phải không?',
-    'Đối tượng này có liên quan đến khu vực Châu Á không?',
-    'Đối tượng này thường được gắn với hình ảnh sang trọng hoặc đẳng cấp phải không?'
+    'Đối tượng này có gắn liền với một đặc điểm ngoại hình hoặc hương vị rất dễ nhận ra không?',
+    'Đối tượng này có liên quan đến khu vực Châu Á không?'
   ];
   const askedNorms = aiHistory.map(h => normalizeVN(h.question));
   const freshFallback = fallbackPool.find(q => !askedNorms.includes(normalizeVN(q))) || fallbackPool[totalQuestions % fallbackPool.length];
@@ -1177,7 +1175,7 @@ io.on('connection', (socket) => {
   socket.emit('lobby_update', getLobbyState());
   socket.emit('lobby_chat_update', lobbyChat);
 
-  // 1. NHẬP TÊN LÀ VÀO SẢNH LUÔN (KHÔNG CẦN TẠO ACC / MẬT KHẨU)
+  // 1. NHẬP TÊN LÀ VÀO SẢNH LUÔN
   socket.on('enter_lobby', ({ name, avatar }, cb) => {
     const cleanName = (name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
     if (!cleanName || cleanName.length < 2) {
@@ -1601,5 +1599,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v4) đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v5) đang chạy tại: http://localhost:${PORT}`);
 });
