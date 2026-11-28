@@ -317,6 +317,22 @@
     .secret-blurred { filter: blur(7px); user-select: none; }
     .mobile-only-hint { display: none; }
 
+    /* THANH XÁC NHẬN CHƠI LẠI TỪ ĐẦU */
+    .restart-bar {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: #fef3c7;
+    }
+
     .chat-shell {
       flex: 1;
       min-height: 0;
@@ -551,6 +567,8 @@
       .mobile-only-hint { display: inline; font-size: 10px; opacity: 0.8; }
       .topic-desc-mobile-hide { display: none; }
 
+      .restart-bar { padding: 6px 8px; font-size: 11.5px; }
+
       .chat-shell { border-radius: 12px; }
       .chat-subheader { padding: 5px 8px; font-size: 11px; }
       .chat-messages { padding: 10px 8px; gap: 9px; }
@@ -752,17 +770,17 @@
 
       <div class="create-box">
         <div>
-          <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px;">Chủ đề (Quản trò AI chọn không trùng)</label>
+          <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px;">Chủ đề (Mặc định: Ngẫu nhiên mọi chủ đề)</label>
           <select id="lobbyTopicPref">
+            <option value="random" selected>🎲 Ngẫu Nhiên Đủ Mọi Chủ Đề (Người &amp; Vật)</option>
             <option value="hot_drama">🔥 Ưu tiên Nghệ sĩ / Drama Hot VN &amp; Thế giới</option>
             <option value="vn_showbiz">🇻🇳 Showbiz &amp; Drama Việt Nam</option>
             <option value="global_star">🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
-            <option value="anime">🎌 Nhân Vật Anime / Manga </option>
-            <option value="vn_food">🍜 Các Món Ăn Việt Nam </option>
+            <option value="anime">🎌 Nhân Vật Anime / Manga (55+ thẻ)</option>
+            <option value="vn_food">🍜 Các Món Ăn Việt Nam (55+ thẻ)</option>
             <option value="car_brands">🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
             <option value="history">📜 Nhân Vật Lịch Sử</option>
             <option value="anime_game">🎮 Siêu Anh Hùng &amp; Game</option>
-            <option value="random">🎲 Ngẫu Nhiên Đủ Mọi Chủ Đề (Người &amp; Vật)</option>
           </select>
         </div>
         <div>
@@ -812,6 +830,7 @@
     </div>
 
     <div class="room-info-strip" id="roomInfoStrip"></div>
+    <div id="restartBar" class="restart-bar hidden"></div>
 
     <div class="glass chat-shell">
       <div class="chat-subheader" id="chatSubheader"></div>
@@ -857,7 +876,7 @@
 
   <script>
     const socket = io({ reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 4000 });
-    const SESSION_STORAGE_KEY = 'lala_session_v6';
+    const SESSION_STORAGE_KEY = 'lala_session_v7';
 
     function getOrCreateSessionId() {
       try {
@@ -965,7 +984,7 @@
       });
     }
 
-    // Tự động nối lại phiên & lấy lại đúng ghế + nút Yes/No khi rớt mạng / chuyển tab / F5
+    // Tự động khôi phục phiên & ghế cũ khi mạng / điện thoại nối lại
     function syncSessionWithServer() {
       const saved = me || loadSessionLocal();
       if (!saved || !saved.sessionId || !saved.name) return;
@@ -984,7 +1003,6 @@
       syncSessionWithServer();
     });
 
-    // Khi mở sáng lại điện thoại hoặc quay lại tab từ Google -> lập tức đồng bộ lại phòng
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && (me || loadSessionLocal())) {
         if (socket.connected) {
@@ -1071,7 +1089,7 @@
     }
 
     function createRoom(mode) {
-      const topicPref = document.getElementById('lobbyTopicPref').value;
+      const topicPref = document.getElementById('lobbyTopicPref').value || 'random';
       const difficulty = document.getElementById('lobbyAiDifficulty').value;
       const roomName = document.getElementById('lobbyRoomName').value.trim();
       socket.emit('create_room', { mode, difficulty, topicPref, roomName }, (res) => {
@@ -1158,7 +1176,7 @@
       document.getElementById('roomBadges').innerHTML = badges.join('');
 
       const headerActions = document.getElementById('roomHeaderActions');
-      const isHost = Boolean(room.isHost);
+      const isHost = Boolean(room.isHost) || (Boolean(room.hostId) && room.hostId === socket.id) || room.role === 'p1';
       if (isHost && (room.status === 'waiting' || room.status === 'finished')) {
         const diffSelect = room.mode === 'pvai' ? `
           <select style="width:auto; padding:5px 7px; font-size:11.5px;" onchange="changeRoomDifficulty(this.value)">
@@ -1169,6 +1187,7 @@
         headerActions.innerHTML = `
           ${diffSelect}
           <select style="width:auto; padding:5px 8px; font-size:11.5px;" onchange="changeRoomTopicPref(this.value)">
+            <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Ngẫu Nhiên</option>
             <option value="hot_drama" ${room.topicPref==='hot_drama'?'selected':''}>🔥 Drama/Hot</option>
             <option value="vn_showbiz" ${room.topicPref==='vn_showbiz'?'selected':''}>🇻🇳 Showbiz VN</option>
             <option value="global_star" ${room.topicPref==='global_star'?'selected':''}>🌍 Sao Quốc Tế</option>
@@ -1177,14 +1196,22 @@
             <option value="car_brands" ${room.topicPref==='car_brands'?'selected':''}>🚗 Hãng Xe</option>
             <option value="history" ${room.topicPref==='history'?'selected':''}>📜 Lịch Sử</option>
             <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng/Game</option>
-            <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Ngẫu Nhiên</option>
           </select>
+        `;
+      } else if (room.status === 'playing' && (room.role === 'p1' || room.role === 'p2')) {
+        const waitingMyReq = room.restartRequest && room.restartRequest.bySide === room.role;
+        headerActions.innerHTML = `
+          <button class="btn btn-ghost" style="padding:5px 9px; font-size:11.5px; border-color:rgba(251,191,36,0.5); color:#fde68a;"
+                  ${waitingMyReq ? 'disabled' : ''} onclick="requestRestart()">
+            ${waitingMyReq ? '⏳ Chờ OK...' : '🔄 Chơi lại'}
+          </button>
         `;
       } else {
         headerActions.innerHTML = '';
       }
 
       renderInfoStrip(room);
+      renderRestartBar(room);
       renderChatSubheader(room);
       renderChatMessages(room);
       renderChatComposer(room);
@@ -1218,7 +1245,7 @@
           <div class="info-card">
             <div class="info-mini-label">🎯 CHỦ ĐỀ</div>
             <div class="info-main-text">Chờ bắt đầu</div>
-            <div class="info-sub-text topic-desc-mobile-hide">Quản trò AI sẽ bốc chủ đề và 2 đối tượng bí mật ngay khi mở màn.</div>
+            <div class="info-sub-text topic-desc-mobile-hide">Chủ phòng có thể chọn lại chủ đề ở góc trên rồi bấm Bắt Đầu.</div>
           </div>
         `;
       }
@@ -1280,6 +1307,32 @@
       strip.innerHTML = topicHtml + secretHtml;
     }
 
+    function renderRestartBar(room) {
+      const bar = document.getElementById('restartBar');
+      const isPlayer = room.role === 'p1' || room.role === 'p2';
+      if (room.status !== 'playing' || !room.restartRequest || !isPlayer) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      if (room.restartRequest.bySide === room.role) {
+        bar.innerHTML = `
+          <span>⏳ Đã gửi yêu cầu chơi lại từ đầu, đang chờ đối thủ bấm OK...</span>
+          <button class="btn btn-ghost" style="padding:5px 10px; font-size:12px;" onclick="respondRestart(false)">Hủy</button>
+        `;
+      } else {
+        bar.innerHTML = `
+          <span>🔄 <b>${escapeHtml(room.restartRequest.byName)}</b> muốn chơi lại từ đầu (chọn lại chủ đề &amp; nhân vật)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ans-YES" style="padding:5px 11px; font-size:12px;" onclick="respondRestart(true)">✅ OK chơi lại</button>
+            <button class="btn btn-ans-NO" style="padding:5px 11px; font-size:12px;" onclick="respondRestart(false)">❌ Từ chối</button>
+          </div>
+        `;
+      }
+    }
+
     function renderChatSubheader(room) {
       const el = document.getElementById('chatSubheader');
       const p1 = room.players.p1;
@@ -1335,7 +1388,8 @@
         jg: room.judgingGuess,
         win: room.winnerSide,
         role: room.role,
-        diff: room.difficulty
+        diff: room.difficulty,
+        rn: room.restartNotice || ''
       });
       if (feedKey === lastFeedRenderKey) return;
 
@@ -1347,7 +1401,10 @@
       const parts = [];
 
       if (room.status === 'waiting') {
-        parts.push(`<div class="judge-banner judge-sys">🏟️ Phòng chờ đã mở! Khi đủ 2 đấu thủ, chủ phòng bấm <b>Bắt Đầu</b> để Quản trò AI phát thẻ.</div>`);
+        const waitBanner = room.restartNotice
+          ? escapeHtml(room.restartNotice)
+          : '🏟️ Phòng chờ đã mở! Khi đủ 2 đấu thủ, chủ phòng chọn chủ đề ở góc trên rồi bấm <b>Bắt Đầu</b> để phát thẻ.';
+        parts.push(`<div class="judge-banner judge-sys">${waitBanner}</div>`);
       } else if (room.status === 'generating') {
         parts.push(`<div class="judge-banner judge-sys pulse">🎲 Quản trò AI đang chọn chủ đề và bốc 2 nhân vật bí mật hoàn toàn mới...</div>`);
       } else if (room.topic?.name) {
@@ -1365,6 +1422,10 @@
               💡 <b>Gợi ý #${item.hintIndex} về nhân vật của AI:</b> ${escapeHtml(item.text)}
             </div>
           `);
+          return;
+        }
+        if (item.isSystem) {
+          parts.push(`<div class="judge-banner judge-sys">${escapeHtml(item.text)}</div>`);
           return;
         }
 
@@ -1491,18 +1552,18 @@
       lastComposerRenderKey = composerKey;
 
       const el = document.getElementById('chatComposer');
-      const isHost = Boolean(room.isHost);
+      const isHost = Boolean(room.isHost) || (Boolean(room.hostId) && room.hostId === socket.id) || room.role === 'p1';
 
       if (room.status === 'waiting') {
         const ready = Boolean(room.players.p1 && room.players.p2);
         el.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span style="font-size:12.5px; color:var(--muted);">
-              ${ready ? '🔥 Đã đủ 2 đấu thủ!' : '⏳ Đang chờ người chơi thứ 2...'}
+              ${ready ? '🔥 Đã đủ 2 đấu thủ! Chọn chủ đề ở góc trên rồi bấm Bắt Đầu.' : '⏳ Đang chờ người chơi thứ 2...'}
             </span>
             ${isHost
               ? `<button class="btn btn-primary" ${ready ? '' : 'disabled'} onclick="startMatch()">🚀 Bắt Đầu</button>`
-              : `<span class="pill pill-wait">Chờ chủ phòng bắt đầu</span>`}
+              : `<span class="pill pill-wait">Chờ chủ phòng chọn chủ đề &amp; bắt đầu</span>`}
           </div>
         `;
         return;
@@ -1784,6 +1845,21 @@
     function changeRoomTopicPref(val) { socket.emit('update_topic_pref', { topicPref: val }); }
     function changeRoomDifficulty(val) { socket.emit('update_difficulty', { difficulty: val }); }
     function startMatch() { socket.emit('start_match', {}, (res) => { if (res && !res.ok) alert(res.msg); }); }
+
+    function requestRestart() {
+      if (currentRoom && currentRoom.mode === 'pvai') {
+        if (!confirm('Chơi lại từ đầu để chọn lại chủ đề và nhân vật mới?')) return;
+      }
+      socket.emit('request_restart', {}, (res) => {
+        if (res && !res.ok) alert(res.msg);
+      });
+    }
+
+    function respondRestart(accept) {
+      socket.emit('respond_restart', { accept }, (res) => {
+        if (res && !res.ok) alert(res.msg);
+      });
+    }
 
     function requestHint() {
       socket.emit('request_hint', {}, (res) => {
