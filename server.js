@@ -556,7 +556,24 @@ async function generateRoundWithGameMaster(topicPref = 'hot_drama', roomUsed = [
   const cfg = TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.hot_drama;
   const blocked = getBlockedTargets(topicPref, roomUsed);
   const blockedNormSet = new Set(blocked.map(normalizeVN));
-
+// Với 2 chủ đề có kho dữ liệu lớn (Anime & Món ăn VN): 80% lấy trực tiếp từ kho chuẩn siêu nhanh, 20% để AI sáng tạo thêm
+  if ((topicPref === 'anime' || topicPref === 'vn_food') && FALLBACK_DECKS[topicPref] && Math.random() < 0.8) {
+    const deck = FALLBACK_DECKS[topicPref];
+    let freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
+    if (freshItems.length < 2) {
+      usedTargetsByTopic[topicPref] = [];
+      saveUsedTargets();
+      freshItems = [...deck.items];
+    }
+    const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
+    rememberUsedTargets(topicPref, [shuffled[0].name, shuffled[1].name]);
+    return {
+      topic: { name: deck.topicName, description: deck.topicDescription },
+      p1Secret: shuffled[0],
+      p2Secret: shuffled[1],
+      source: 'LOCAL_RICH_DECK'
+    };
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     const randomSubAngle = cfg.subAngles[Math.floor(Math.random() * cfg.subAngles.length)];
     const randomSeed = Math.floor(10000 + Math.random() * 90000);
