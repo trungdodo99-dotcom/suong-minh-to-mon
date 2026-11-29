@@ -63,7 +63,7 @@
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, #14b8a6, #0284c7);
@@ -71,11 +71,79 @@
     }
     .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 
-    .btn-ai {
-      background: linear-gradient(135deg, #7c3aed, #06b6d4);
-      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.32);
+    /* MỤC CHƠI VỚI AI NỔI BẬT + VIỀN TỎA SÁNG */
+    .ai-hero-wrap {
+      position: relative;
+      padding: 3px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #2dd4bf, #38bdf8, #a855f7, #f59e0b, #2dd4bf);
+      background-size: 260% 260%;
+      animation: aiGradientBorder 4s ease infinite, aiOuterGlow 2.4s ease-in-out infinite;
+      margin-bottom: 12px;
     }
-    .btn-ai:hover:not(:disabled) { filter: brightness(1.08); }
+    @keyframes aiGradientBorder {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes aiOuterGlow {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(45, 212, 191, 0.45), 0 0 28px rgba(139, 92, 246, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(56, 189, 248, 0.78), 0 0 46px rgba(168, 85, 247, 0.58);
+      }
+    }
+    .ai-hero-inner {
+      background: linear-gradient(135deg, rgba(16, 26, 48, 0.94), rgba(11, 41, 52, 0.94));
+      border-radius: 15px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-ai-hero {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed 0%, #2563eb 50%, #06b6d4 100%);
+      box-shadow: 0 6px 24px rgba(99, 102, 241, 0.45);
+      border: 1px solid rgba(165, 243, 252, 0.45);
+    }
+    .btn-ai-hero:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+    .ai-hot-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+    .api-loading-blink {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde047;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      animation: apiBlink 1s ease-in-out infinite;
+    }
+    @keyframes apiBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
 
     .btn-gold {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
@@ -229,7 +297,7 @@
       display: grid;
       grid-template-columns: 1.2fr 1fr 0.9fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     @media (max-width: 720px) { .create-box { grid-template-columns: 1fr; } }
     .room-list { display: flex; flex-direction: column; gap: 10px; }
@@ -594,6 +662,8 @@
       .ans-btn-row .btn { padding: 7px 4px; font-size: 11.5px; border-radius: 9px; }
       .guess-hint-line { font-size: 10.5px !important; margin-bottom: 4px !important; }
 
+      .btn-ai-hero { font-size: 14.5px; padding: 13px 12px; }
+
       #chatBubble { width: 50px; height: 50px; right: 10px; bottom: 66px; }
     }
 
@@ -776,8 +846,8 @@
             <option value="hot_drama">🔥 Ưu tiên Nghệ sĩ / Drama Hot VN &amp; Thế giới</option>
             <option value="vn_showbiz">🇻🇳 Showbiz &amp; Drama Việt Nam</option>
             <option value="global_star">🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
-            <option value="anime">🎌 Nhân Vật Anime / Manga</option>
-            <option value="vn_food">🍜 Các Món Ăn Việt Nam</option>
+            <option value="anime">🎌 Nhân Vật Anime / Manga (55+ thẻ)</option>
+            <option value="vn_food">🍜 Các Món Ăn Việt Nam (55+ thẻ)</option>
             <option value="car_brands">🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
             <option value="history">📜 Nhân Vật Lịch Sử</option>
             <option value="anime_game">🎮 Siêu Anh Hùng &amp; Game</option>
@@ -796,10 +866,22 @@
         </div>
       </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-primary" style="flex:1;" onclick="createRoom('pvp')">⚔️ Tạo Phòng 2 Người (Online)</button>
-        <button class="btn btn-ai" style="flex:1;" onclick="createRoom('pvai')">🤖 Đấu Ngay Với AI Thám Tử (1vAI)</button>
+      <!-- 1. MỤC CHƠI VỚI AI NỔI BẬT VIỀN TỎA SÁNG — ĐẶT TRƯỚC -->
+      <div class="ai-hero-wrap">
+        <div class="ai-hero-inner">
+          <button id="btnPlayAI" class="btn btn-ai-hero" onclick="createRoom('pvai')" disabled>
+            🤖 Đấu Ngay Với AI Thám Tử (1vAI) <span class="ai-hot-tag">✨ NỔI BẬT</span>
+          </button>
+          <div id="aiApiStatusLine" class="api-loading-blink">
+            ⏳ Đang load API vui lòng chờ...
+          </div>
+        </div>
       </div>
+
+      <!-- 2. MỤC CHƠI 2 NGƯỜI ONLINE — ĐẶT SAU -->
+      <button class="btn btn-ghost" style="width:100%; padding:11px; border-color:rgba(56,189,248,0.38); color:#bae6fd;" onclick="createRoom('pvp')">
+        ⚔️ Tạo Phòng Chơi 2 Người (Online)
+      </button>
     </div>
 
     <div class="glass panel">
@@ -913,6 +995,7 @@
     let me = null;
     let currentRoom = null;
     let lobbyChatMessages = [];
+    let currentApiStatus = { state: 'loading', message: 'Đang load API vui lòng chờ...' };
 
     let spectatorRevealSecrets = false;
     let showFactsExpanded = false;
@@ -942,6 +1025,29 @@
       pickerEl.appendChild(btn);
     });
 
+    // Hiển thị / ẩn dòng nhấp nháy "Đang load API vui lòng chờ"
+    function renderApiStatusUI() {
+      const btnAI = document.getElementById('btnPlayAI');
+      const statusLine = document.getElementById('aiApiStatusLine');
+      if (!btnAI || !statusLine) return;
+
+      if (currentApiStatus && currentApiStatus.state === 'ready') {
+        btnAI.disabled = false;
+        statusLine.classList.add('hidden');
+      } else {
+        btnAI.disabled = true;
+        statusLine.textContent = '⏳ ' + (currentApiStatus?.message || 'Đang load API vui lòng chờ...');
+        statusLine.classList.remove('hidden');
+      }
+    }
+
+    socket.on('api_status_update', (status) => {
+      if (status) {
+        currentApiStatus = status;
+        renderApiStatusUI();
+      }
+    });
+
     function showAuthError(msg) {
       const el = document.getElementById('authError');
       el.textContent = msg;
@@ -959,6 +1065,7 @@
       document.getElementById('meAvatar').textContent = me.avatar || '🕵️';
       document.getElementById('meName').textContent = me.name;
       renderLobby(res.lobby);
+      renderApiStatusUI();
 
       if (res.room) {
         currentRoom = res.room;
@@ -984,7 +1091,6 @@
       });
     }
 
-    // Tự động khôi phục phiên & ghế cũ khi mạng / điện thoại nối lại
     function syncSessionWithServer() {
       const saved = me || loadSessionLocal();
       if (!saved || !saved.sessionId || !saved.name) return;
@@ -1047,7 +1153,7 @@
 
       const roomListEl = document.getElementById('roomList');
       if (lobby.rooms.length === 0) {
-        roomListEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:26px; font-size:13.5px;">Chưa có phòng nào đang mở. Hãy tạo phòng 2 người hoặc đấu ngay với AI Thám Tử!</div>`;
+        roomListEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:26px; font-size:13.5px;">Chưa có phòng nào đang mở. Hãy đấu ngay với AI Thám Tử hoặc tạo phòng 2 người!</div>`;
       } else {
         roomListEl.innerHTML = lobby.rooms.map(r => {
           const modePill = r.mode === 'pvai'
@@ -1089,6 +1195,9 @@
     }
 
     function createRoom(mode) {
+      if (mode === 'pvai' && currentApiStatus.state !== 'ready') {
+        return;
+      }
       const topicPref = document.getElementById('lobbyTopicPref').value || 'random';
       const difficulty = document.getElementById('lobbyAiDifficulty').value;
       const roomName = document.getElementById('lobbyRoomName').value.trim();
@@ -1131,6 +1240,7 @@
       document.getElementById('roomScreen').classList.add('hidden');
       document.getElementById('chatDrawer').classList.add('hidden');
       document.getElementById('lobbyScreen').classList.remove('hidden');
+      renderApiStatusUI();
       renderChatDrawer();
     }
 
@@ -1154,6 +1264,7 @@
       document.getElementById('roomScreen').classList.add('hidden');
       document.getElementById('chatDrawer').classList.add('hidden');
       document.getElementById('lobbyScreen').classList.remove('hidden');
+      renderApiStatusUI();
       renderChatDrawer();
     });
 
@@ -1409,7 +1520,7 @@
         parts.push(`<div class="judge-banner judge-sys pulse">🎲 Quản trò AI đang chọn chủ đề và bốc 2 nhân vật bí mật hoàn toàn mới...</div>`);
       } else if (room.topic?.name) {
         const diffNote = room.mode === 'pvai'
-          ? (room.difficulty === 'hard' ? ' • Chế độ 🔴 Khó (Tắt gợi ý)' : ' • Chế độ 🟢 Dễ (Có nút 💡 Gợi ý ở góc trên)')
+          ? (room.difficulty === 'hard' ? ' • Chế độ 🔴 Khó (AI hỏi trước)' : ' • Chế độ 🟢 Dễ (AI hỏi trước • Có 💡 Gợi ý)')
           : '';
         parts.push(`<div class="judge-banner judge-sys">🎬 Trận đấu bắt đầu! Chủ đề: <b>${escapeHtml(room.topic.name)}</b>${diffNote}</div>`);
       }
@@ -1602,7 +1713,7 @@
       }
 
       if (room.aiThinking) {
-        el.innerHTML = `<div style="text-align:center; font-size:12.5px; color:#c4b5fd;" class="pulse">🤖 AI Thám Tử đang xử lý...</div>`;
+        el.innerHTML = `<div style="text-align:center; font-size:12.5px; color:#c4b5fd;" class="pulse">🤖 AI Thám Tử đang đặt câu hỏi...</div>`;
         return;
       }
 
