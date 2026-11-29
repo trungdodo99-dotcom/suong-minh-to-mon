@@ -30,6 +30,7 @@ const API_OPPONENT_KEY = [
 ].join(".");
 
 const cachedModelsByKey = {};
+
 // ================= TỰ ĐỘNG TEST API KHI CÓ NGƯỜI ĐẦU TIÊN VÀO =================
 let apiStatus = {
   state: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
@@ -598,8 +599,8 @@ const FALLBACK_DECKS = {
 };
 
 // ================= HÀM QUẢN TRÒ (DÙNG API CŨ) =================
-async function generateRoundWithGameMaster(topicPref = 'hot_drama', roomUsed = []) {
-  const cfg = TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.hot_drama;
+async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) {
+  const cfg = TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.random;
   const blocked = getBlockedTargets(topicPref, roomUsed);
   const blockedNormSet = new Set(blocked.map(normalizeVN));
 
@@ -1147,12 +1148,14 @@ async function startMatchInRoom(room) {
     if (rooms[room.id]) {
       broadcastRoom(room);
       broadcastLobby();
-      // Trong chế độ 1vAI: AI hỏi câu đầu tiên ngay khi ván bắt đầu
+      // Trong chế độ 1vAI: AI tự động hỏi câu đầu tiên ngay khi ván bắt đầu
       if (room.mode === 'pvai' && room.status === 'playing' && room.turnSide === 'p2') {
         triggerAITurn(room);
       }
     }
   }
+}
+
 async function triggerAITurn(room) {
   if (!room || room.status !== 'playing' || room.mode !== 'pvai') return;
   if (room.turnSide !== 'p2' || room.turnPhase !== 'asking') return;
@@ -1462,17 +1465,18 @@ io.on('connection', (socket) => {
     const user = getUserBySocket(socket.id);
     if (!user) return cb({ ok: false, msg: 'Bạn chưa nhập tên vào sảnh!' });
 
-    if (user.roomId) removeSessionFromRoom(user.sessionId, 'Chuyển sang phòng khác');
-
-    roomCounter += 1;
-    const roomId = `ROOM_${roomCounter}`;
     const validMode = mode === 'pvai' ? 'pvai' : 'pvp';
     if (validMode === 'pvai' && apiStatus.state !== 'ready') {
       ensureApiTested();
       return cb({ ok: false, msg: 'Đang load API, vui lòng chờ xong rồi bấm lại nhé!' });
     }
+
+    if (user.roomId) removeSessionFromRoom(user.sessionId, 'Chuyển sang phòng khác');
+
+    roomCounter += 1;
+    const roomId = `ROOM_${roomCounter}`;
     const validDiff = difficulty === 'hard' ? 'hard' : 'easy';
-    const validPref = TOPIC_CONFIGS[topicPref] ? topicPref : 'hot_drama';
+    const validPref = TOPIC_CONFIGS[topicPref] ? topicPref : 'random';
     const title = (roomName || '').trim().slice(0, 32) || (
       validMode === 'pvai'
         ? `🤖 ${user.name} vs AI (${validDiff === 'hard' ? 'Khó' : 'Dễ'})`
@@ -1965,5 +1969,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v7 - Full) đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v8 - Full) đang chạy tại: http://localhost:${PORT}`);
 });
