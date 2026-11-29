@@ -658,6 +658,7 @@ const FALLBACK_DECKS = {
     ]
   }
 };
+
 function getLocalDeckForTopic(topicPref) {
   if (FALLBACK_DECKS[topicPref]) return FALLBACK_DECKS[topicPref];
   const deckKeys = Object.keys(FALLBACK_DECKS);
@@ -1019,7 +1020,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
   };
 }
 
-// ================= QUẢN LÝ PHIÊN & 5 BÀN TRÒN CỐ ĐỊNH TRONG HẦM CỔ =================
+// ================= QUẢN LÝ PHIÊN & 3 BÀN TRÒN CỐ ĐỊNH TRONG HẦM CỔ =================
 const sessions = {};         // sessionId -> { sessionId, socketId, name, nameKey, avatar, character, x, y, roomId, disconnected }
 const socketToSession = {};  // socketId -> sessionId
 const disconnectTimers = {}; // sessionId -> Timeout
@@ -1098,7 +1099,7 @@ function resetTableToEmpty(room) {
   room.restartNotice = '';
 }
 
-// Khởi tạo cố định đúng 5 bàn tròn gỗ xưa
+// Khởi tạo cố định đúng 3 bàn tròn gỗ xưa
 for (let i = 1; i <= 3; i++) {
   rooms[`TABLE_${i}`] = createEmptyTable(i);
 }
@@ -1113,6 +1114,27 @@ function getPlayerSide(room, user) {
   if (room.players.p1 && room.players.p1.sessionId === user.sessionId) return 'p1';
   if (room.players.p2 && room.players.p2.sessionId === user.sessionId) return 'p2';
   return null;
+}
+
+function getRoomRecipientSockets(room) {
+  const recipientSockets = new Set();
+  if (!room) return recipientSockets;
+  if (room.players.p1 && !room.players.p1.isAI) {
+    const u1 = sessions[room.players.p1.sessionId];
+    if (u1 && u1.socketId && !u1.disconnected) recipientSockets.add(u1.socketId);
+  }
+  if (room.players.p2 && !room.players.p2.isAI) {
+    const u2 = sessions[room.players.p2.sessionId];
+    if (u2 && u2.socketId && !u2.disconnected) recipientSockets.add(u2.socketId);
+  }
+  Object.keys(room.spectators).forEach(s => {
+    const sp = sessions[s];
+    if (sp && sp.socketId && !sp.disconnected) recipientSockets.add(sp.socketId);
+  });
+  Object.values(sessions).forEach(u => {
+    if (u.roomId === room.id && u.socketId && !u.disconnected) recipientSockets.add(u.socketId);
+  });
+  return recipientSockets;
 }
 
 function getLobbyState() {
@@ -1504,7 +1526,7 @@ function removeSessionFromRoom(sessionId, reasonMsg = '') {
   room.roundToken = (room.roundToken || 0) + 1;
   room.actionToken = (room.actionToken || 0) + 1;
 
-  // Nếu đang đấu với AI mà chủ bàn rời đi -> làm trống bàn (giữ nguyên bàn trong 5 bàn cố định)
+  // Nếu đang đấu với AI mà chủ bàn rời đi -> làm trống bàn (giữ nguyên bàn trong 3 bàn cố định)
   if (room.mode === 'pvai') {
     Object.keys(room.spectators).forEach(specSessId => {
       const spUser = sessions[specSessId];
@@ -1769,26 +1791,23 @@ io.on('connection', (socket) => {
       const room = rooms[user.roomId];
       const side = getPlayerSide(room, user);
       if (side) {
-        const recipients = new Set();
-        if (room.players.p1 && !room.players.p1.isAI) recipients.add(room.players.p1.sessionId);
-        if (room.players.p2 && !room.players.p2.isAI) recipients.add(room.players.p2.sessionId);
-        Object.keys(room.spectators).forEach(s => recipients.add(s));
-        for (const sessId of recipients) {
-          const u = sessions[sessId];
-          if (u && u.socketId && !u.disconnected) {
-            io.to(u.socketId).emit('room_speech_event', {
-              bySide: side,
-              byName: user.name,
-              text: clean.slice(0, 100),
-              time: Date.now()
-            });
-          }
+        const recipientSockets = getRoomRecipientSockets(room);
+        const payload = {
+          roomId: room.id,
+          bySide: side,
+          bySessionId: user.sessionId,
+          byName: user.name,
+          text: clean.slice(0, 100),
+          time: Date.now()
+        };
+        for (const sockId of recipientSockets) {
+          io.to(sockId).emit('room_speech_event', payload);
         }
       }
     }
   });
 
-  // 4. NGỒI VÀO 1 TRONG 5 BÀN TRÒN CỐ ĐỊNH (VÀO BÀN RỒI MỚI CHỌN CHẾ ĐỘ AI / 1v1 & CHỦ ĐỀ)
+  // 4. NGỒI VÀO 1 TRONG 3 BÀN TRÒN CỐ ĐỊNH (VÀO BÀN RỒI MỚI CHỌN CHẾ ĐỘ AI / 1v1 & CHỦ ĐỀ)
   socket.on('sit_table', ({ tableId }, cb) => {
     const user = getUserBySocket(socket.id);
     if (!user) return cb && cb({ ok: false, msg: 'Bạn chưa nhập tên vào hầm!' });
@@ -2271,7 +2290,7 @@ io.on('connection', (socket) => {
     return cb && cb({ ok: true, stats: getAdminPayload() });
   });
 
-  // 11D. ĐỔI ĐỒ NHÂN VẬT, ĐI DẠO 2.5D TRONG HẦM & ĐỘNG TÁC TƯƠNG TÁC
+  // 11D. ĐỔI ĐỒ NHÂN VẬT, ĐI/CHẠY 2.5D TRONG HẦM, ĐỘNG TÁC & BONG BÓNG THOẠI TRONG BÀN
   socket.on('update_character', ({ character }) => {
     const user = getUserBySocket(socket.id);
     if (!user) return;
@@ -2292,6 +2311,31 @@ io.on('connection', (socket) => {
     io.emit('lobby_player_moved', { id: user.sessionId, x: user.x, y: user.y, running: Boolean(running) });
   });
 
+  socket.on('room_emote', ({ emote }) => {
+    const user = getUserBySocket(socket.id);
+    if (!user || !user.roomId) return;
+    const room = rooms[user.roomId];
+    if (!room) return;
+    const side = getPlayerSide(room, user);
+    if (!side) return;
+    const allowed = ['wave', 'fuck', 'heart', 'think', 'laugh'];
+    if (!allowed.includes(emote)) return;
+
+    const recipientSockets = getRoomRecipientSockets(room);
+    const payload = {
+      roomId: room.id,
+      bySide: side,
+      bySessionId: user.sessionId,
+      byName: user.name,
+      emote,
+      time: Date.now()
+    };
+
+    for (const sockId of recipientSockets) {
+      io.to(sockId).emit('room_emote_event', payload);
+    }
+  });
+
   socket.on('room_speech', ({ text }) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return;
@@ -2302,21 +2346,18 @@ io.on('connection', (socket) => {
     const clean = (text || '').trim().slice(0, 120);
     if (!clean) return;
 
-    const recipientSessions = new Set();
-    if (room.players.p1 && !room.players.p1.isAI) recipientSessions.add(room.players.p1.sessionId);
-    if (room.players.p2 && !room.players.p2.isAI) recipientSessions.add(room.players.p2.sessionId);
-    Object.keys(room.spectators).forEach(s => recipientSessions.add(s));
+    const recipientSockets = getRoomRecipientSockets(room);
+    const payload = {
+      roomId: room.id,
+      bySide: side,
+      bySessionId: user.sessionId,
+      byName: user.name,
+      text: clean,
+      time: Date.now()
+    };
 
-    for (const sessId of recipientSessions) {
-      const u = sessions[sessId];
-      if (u && u.socketId && !u.disconnected) {
-        io.to(u.socketId).emit('room_speech_event', {
-          bySide: side,
-          byName: user.name,
-          text: clean,
-          time: Date.now()
-        });
-      }
+    for (const sockId of recipientSockets) {
+      io.to(sockId).emit('room_speech_event', payload);
     }
   });
 
@@ -2363,5 +2404,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v11 - 5 Round Tables & 3D First-Person) đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v13 - 3 Round Tables, 3D Emotes & Speech Bubbles) đang chạy tại: http://localhost:${PORT}`);
 });
