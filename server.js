@@ -658,7 +658,6 @@ const FALLBACK_DECKS = {
     ]
   }
 };
-
 function getLocalDeckForTopic(topicPref) {
   if (FALLBACK_DECKS[topicPref]) return FALLBACK_DECKS[topicPref];
   const deckKeys = Object.keys(FALLBACK_DECKS);
@@ -675,7 +674,7 @@ async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) 
   const blocked = getBlockedTargets(topicPref, roomUsed);
   const blockedNormSet = new Set(blocked.map(normalizeVN));
 
-  // 1. RIÊNG 2 CHỦ ĐỀ 55+ THẺ (anime, vn_food): Ưu tiên chọn kho có sẵn; chỉ gọi API khi bị rule trùng (< 2 thẻ mới)
+  // 1. Riêng 2 chủ đề 55+ thẻ (anime, vn_food): Ưu tiên kho có sẵn, hết thẻ không trùng mới gọi API
   if ((topicPref === 'anime' || topicPref === 'vn_food') && FALLBACK_DECKS[topicPref]) {
     const deck = FALLBACK_DECKS[topicPref];
     const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
@@ -690,7 +689,7 @@ async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) 
       };
     }
   } else if (Math.random() < 0.2) {
-    // 2. CÁC CHỦ ĐỀ CÒN LẠI: 20% lấy kho có sẵn (nếu còn >= 2 thẻ không trùng), 80% ưu tiên gọi API
+    // 2. Các chủ đề còn lại: 20% lấy kho sẵn (nếu còn >= 2 thẻ mới), 80% ưu tiên gọi API
     const deck = getLocalDeckForTopic(topicPref);
     const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
     if (freshItems.length >= 2) {
@@ -705,7 +704,7 @@ async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) 
     }
   }
 
-  // 3. GỌI GEMINI API (80% các chủ đề thường, hoặc khi 2 chủ đề 55+ đã hết thẻ chưa trùng)
+  // 3. Gọi Gemini API (80% chủ đề thường hoặc khi 2 kho 55+ đã hết thẻ mới)
   for (let attempt = 0; attempt < 2; attempt++) {
     const randomSubAngle = cfg.subAngles[Math.floor(Math.random() * cfg.subAngles.length)];
     const randomSeed = Math.floor(10000 + Math.random() * 90000);
@@ -785,7 +784,7 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
     }
   }
 
-  // 4. FALLBACK KHI API BỊ LỖI
+  // 4. Fallback khi API lỗi
   const chosenDeck = getLocalDeckForTopic(topicPref);
   let freshItems = chosenDeck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
   if (freshItems.length < 2) {
@@ -1020,15 +1019,89 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
   };
 }
 
-// ================= QUẢN LÝ PHIÊN ONLINE (GIỮ GHẾ 3 PHÚT + NHÂN VẬT + VỊ TRÍ 2.5D) =================
+// ================= QUẢN LÝ PHIÊN & 5 BÀN TRÒN CỐ ĐỊNH TRONG HẦM CỔ =================
 const sessions = {};         // sessionId -> { sessionId, socketId, name, nameKey, avatar, character, x, y, roomId, disconnected }
 const socketToSession = {};  // socketId -> sessionId
 const disconnectTimers = {}; // sessionId -> Timeout
 const DISCONNECT_GRACE_MS = 180000; // Giữ ghế 3 phút
 
-const rooms = {};            // roomId -> Room
-const lobbyChat = [];        // Chat chung online
-let roomCounter = 100;
+const TABLE_IDS = ['TABLE_1', 'TABLE_2', 'TABLE_3', 'TABLE_4', 'TABLE_5'];
+const rooms = {};
+const lobbyChat = [];
+
+function createAiSeatPlayer() {
+  return {
+    sessionId: 'AI_OPPONENT',
+    name: 'AI Thám Tử',
+    avatar: '🤖',
+    character: null,
+    isAI: true,
+    disconnected: false,
+    guessAttempts: 0,
+    secret: null
+  };
+}
+
+function createEmptyTable(index) {
+  const id = `TABLE_${index}`;
+  return {
+    id,
+    name: `Bàn Tròn Số ${index}`,
+    mode: 'pvp', // Khi ngồi vào bàn trống, chủ bàn tự chọn Robot AI hoặc 1v1
+    difficulty: 'easy',
+    topicPref: 'random',
+    status: 'waiting',
+    hostSessionId: null,
+    roundToken: 0,
+    actionToken: 0,
+    players: { p1: null, p2: null },
+    spectators: {},
+    topic: { name: '', description: '' },
+    turnSide: 'p1',
+    turnPhase: 'asking',
+    pendingQuestion: null,
+    qaHistory: [],
+    spectatorChat: [],
+    winnerSide: null,
+    winReason: '',
+    usedTargets: [],
+    aiThinking: false,
+    judgingGuess: false,
+    hintsRevealed: 0,
+    restartRequest: null,
+    restartNotice: ''
+  };
+}
+
+function resetTableToEmpty(room) {
+  if (!room) return;
+  room.roundToken = (room.roundToken || 0) + 1;
+  room.actionToken = (room.actionToken || 0) + 1;
+  room.mode = 'pvp';
+  room.difficulty = 'easy';
+  room.topicPref = 'random';
+  room.status = 'waiting';
+  room.hostSessionId = null;
+  room.players = { p1: null, p2: null };
+  room.topic = { name: '', description: '' };
+  room.turnSide = 'p1';
+  room.turnPhase = 'asking';
+  room.pendingQuestion = null;
+  room.qaHistory = [];
+  room.spectatorChat = [];
+  room.winnerSide = null;
+  room.winReason = '';
+  room.aiThinking = false;
+  room.judgingGuess = false;
+  room.hintsRevealed = 0;
+  room.restartRequest = null;
+  room.restartNotice = '';
+}
+
+// Khởi tạo cố định đúng 5 bàn tròn gỗ xưa
+for (let i = 1; i <= 5; i++) {
+  rooms[`TABLE_${i}`] = createEmptyTable(i);
+}
 
 function getUserBySocket(socketId) {
   const sid = socketToSession[socketId];
@@ -1043,29 +1116,32 @@ function getPlayerSide(room, user) {
 }
 
 function getLobbyState() {
-  const roomList = Object.values(rooms).map(r => ({
-    id: r.id,
-    name: r.name,
-    mode: r.mode,
-    difficulty: r.difficulty,
-    topicPref: r.topicPref,
-    status: r.status,
-    topicName: r.topic?.name || '',
-    p1: r.players.p1 ? {
-      name: r.players.p1.name,
-      avatar: r.players.p1.avatar,
-      character: r.players.p1.character || sanitizeCharacter(),
-      isAI: false
-    } : null,
-    p2: r.players.p2 ? {
-      name: r.players.p2.name,
-      avatar: r.players.p2.avatar,
-      character: r.players.p2.character || sanitizeCharacter(),
-      isAI: Boolean(r.players.p2.isAI)
-    } : null,
-    spectatorCount: Object.keys(r.spectators).length,
-    qaCount: r.qaHistory.length
-  })).reverse();
+  const roomList = TABLE_IDS.map(id => {
+    const r = rooms[id];
+    return {
+      id: r.id,
+      name: r.name,
+      mode: r.mode,
+      difficulty: r.difficulty,
+      topicPref: r.topicPref,
+      status: r.status,
+      topicName: r.topic?.name || '',
+      p1: r.players.p1 ? {
+        name: r.players.p1.name,
+        avatar: r.players.p1.avatar,
+        character: r.players.p1.character || sanitizeCharacter(),
+        isAI: false
+      } : null,
+      p2: r.players.p2 ? {
+        name: r.players.p2.name,
+        avatar: r.players.p2.avatar,
+        character: r.players.p2.character || sanitizeCharacter(),
+        isAI: Boolean(r.players.p2.isAI)
+      } : null,
+      spectatorCount: Object.keys(r.spectators).length,
+      qaCount: r.qaHistory.length
+    };
+  });
 
   const usersList = Object.values(sessions)
     .filter(u => !u.disconnected)
@@ -1087,7 +1163,11 @@ function getLobbyState() {
 
 function getAdminPayload() {
   const onlineCount = Object.values(sessions).filter(u => !u.disconnected).length;
-  const activeRoomsCount = Object.keys(rooms).length;
+  const activeRoomsCount = TABLE_IDS.filter(id => {
+    const r = rooms[id];
+    return Boolean((r.players.p1 && !r.players.p1.isAI) || (r.players.p2 && !r.players.p2.isAI));
+  }).length;
+
   return {
     serverStartedAt: adminStats.serverStartedAt,
     totalLogins: adminStats.totalLogins,
@@ -1248,6 +1328,21 @@ async function startMatchInRoom(room) {
   room.players.p1.secret = null;
   room.players.p2.secret = null;
 
+  // Ghi nhận log tạo trận cho trang Quản lý (Trungdq)
+  adminStats.totalRoomsCreated += 1;
+  adminStats.roomLogs.unshift({
+    roomId: room.id,
+    roomName: room.name,
+    creator: room.players.p1.name,
+    creatorAvatar: room.players.p1.avatar,
+    mode: room.mode,
+    difficulty: room.difficulty,
+    topicPref: room.topicPref,
+    time: Date.now()
+  });
+  if (adminStats.roomLogs.length > 200) adminStats.roomLogs.pop();
+  saveAdminStats();
+
   broadcastRoom(room);
   broadcastLobby();
 
@@ -1272,7 +1367,7 @@ async function startMatchInRoom(room) {
     if (rooms[room.id] && room.roundToken === myRoundToken) {
       broadcastRoom(room);
       broadcastLobby();
-      // Trong chế độ 1vAI: AI tự động hỏi câu đầu tiên ngay khi ván bắt đầu
+      // Trong chế độ 1vAI: Robot AI tự động hỏi câu đầu tiên ngay khi ván bắt đầu
       if (room.mode === 'pvai' && room.status === 'playing' && room.turnSide === 'p2') {
         triggerAITurn(room);
       }
@@ -1409,21 +1504,24 @@ function removeSessionFromRoom(sessionId, reasonMsg = '') {
   room.roundToken = (room.roundToken || 0) + 1;
   room.actionToken = (room.actionToken || 0) + 1;
 
+  // Nếu đang đấu với AI mà chủ bàn rời đi -> làm trống bàn (giữ nguyên bàn trong 5 bàn cố định)
   if (room.mode === 'pvai') {
     Object.keys(room.spectators).forEach(specSessId => {
       const spUser = sessions[specSessId];
       if (spUser) {
         spUser.roomId = null;
         if (spUser.socketId && !spUser.disconnected) {
-          io.to(spUser.socketId).emit('kicked_to_lobby', `Bàn "${room.name}" đã đóng do chủ bàn rời đi.`);
+          io.to(spUser.socketId).emit('kicked_to_lobby', `${room.name} đã trống do chủ bàn rời đi.`);
         }
       }
     });
-    delete rooms[room.id];
+    room.spectators = {};
+    resetTableToEmpty(room);
     broadcastLobby();
     return;
   }
 
+  // Chế độ 1 vs 1
   if (room.status === 'playing') {
     const otherSide = leavingSide === 'p1' ? 'p2' : 'p1';
     const leaverName = room.players[leavingSide]?.name || 'Người chơi';
@@ -1443,17 +1541,19 @@ function removeSessionFromRoom(sessionId, reasonMsg = '') {
     if (room.status !== 'finished') room.status = 'waiting';
   }
 
-  if (!room.players.p1 && !room.players.p2) {
+  const hasHuman = Boolean((room.players.p1 && !room.players.p1.isAI) || (room.players.p2 && !room.players.p2.isAI));
+  if (!hasHuman) {
     Object.keys(room.spectators).forEach(specSessId => {
       const spUser = sessions[specSessId];
       if (spUser) {
         spUser.roomId = null;
         if (spUser.socketId && !spUser.disconnected) {
-          io.to(spUser.socketId).emit('kicked_to_lobby', `Bàn "${room.name}" đã giải tán.`);
+          io.to(spUser.socketId).emit('kicked_to_lobby', `${room.name} hiện đã trống.`);
         }
       }
     });
-    delete rooms[room.id];
+    room.spectators = {};
+    resetTableToEmpty(room);
   } else {
     broadcastRoom(room);
   }
@@ -1512,7 +1612,7 @@ io.on('connection', (socket) => {
       avatar: avatar || existing?.avatar || '🕵️',
       character: cleanChar,
       x: typeof existing?.x === 'number' ? existing.x : (18 + Math.floor(Math.random() * 64)),
-      y: typeof existing?.y === 'number' ? existing.y : (82 + Math.floor(Math.random() * 12)),
+      y: typeof existing?.y === 'number' ? existing.y : (84 + Math.floor(Math.random() * 10)),
       roomId: existing?.roomId && rooms[existing.roomId] ? existing.roomId : null,
       disconnected: false
     };
@@ -1526,9 +1626,14 @@ io.on('connection', (socket) => {
       if (side) {
         room.players[side].disconnected = false;
         room.players[side].character = u.character;
+        resumedRoom = serializeRoomForSession(room, sid);
+        broadcastRoom(room);
+      } else if (room.spectators[sid]) {
+        resumedRoom = serializeRoomForSession(room, sid);
+        broadcastRoom(room);
+      } else {
+        u.roomId = null;
       }
-      resumedRoom = serializeRoomForSession(room, sid);
-      broadcastRoom(room);
     }
 
     adminStats.totalLogins += 1;
@@ -1578,9 +1683,14 @@ io.on('connection', (socket) => {
         if (side) {
           room.players[side].disconnected = false;
           room.players[side].character = user.character;
+          roomData = serializeRoomForSession(room, sid);
+          broadcastRoom(room);
+        } else if (room.spectators[sid]) {
+          roomData = serializeRoomForSession(room, sid);
+          broadcastRoom(room);
+        } else {
+          user.roomId = null;
         }
-        roomData = serializeRoomForSession(room, sid);
-        broadcastRoom(room);
       } else {
         user.roomId = null;
       }
@@ -1612,7 +1722,7 @@ io.on('connection', (socket) => {
         avatar: avatar || '🕵️',
         character: cleanChar,
         x: 18 + Math.floor(Math.random() * 64),
-        y: 82 + Math.floor(Math.random() * 12),
+        y: 84 + Math.floor(Math.random() * 10),
         roomId: null,
         disconnected: false
       };
@@ -1649,128 +1759,49 @@ io.on('connection', (socket) => {
     io.emit('lobby_chat_update', lobbyChat);
   });
 
-  // 4. TẠO BÀN (PvP hoặc 1 vs AI)
-  socket.on('create_room', async ({ mode, difficulty, topicPref, roomName }, cb) => {
+  // 4. NGỒI VÀO 1 TRONG 5 BÀN TRÒN CỐ ĐỊNH (VÀO BÀN RỒI MỚI CHỌN CHẾ ĐỘ AI / 1v1 & CHỦ ĐỀ)
+  socket.on('sit_table', ({ tableId }, cb) => {
     const user = getUserBySocket(socket.id);
-    if (!user) return cb({ ok: false, msg: 'Bạn chưa nhập tên vào hầm!' });
+    if (!user) return cb && cb({ ok: false, msg: 'Bạn chưa nhập tên vào hầm!' });
 
-    const validMode = mode === 'pvai' ? 'pvai' : 'pvp';
-    if (validMode === 'pvai' && apiStatus.state !== 'ready') {
-      ensureApiTested();
-      return cb({ ok: false, msg: 'Đang load API, vui lòng chờ xong rồi bấm lại nhé!' });
-    }
+    const room = rooms[tableId];
+    if (!room) return cb && cb({ ok: false, msg: 'Không tìm thấy bàn này!' });
 
-    if (user.roomId) removeSessionFromRoom(user.sessionId, 'Chuyển sang bàn khác');
-
-    roomCounter += 1;
-    const roomId = `ROOM_${roomCounter}`;
-    const validDiff = difficulty === 'hard' ? 'hard' : 'easy';
-    const validPref = TOPIC_CONFIGS[topicPref] ? topicPref : 'random';
-    const title = (roomName || '').trim().slice(0, 32) || (
-      validMode === 'pvai'
-        ? `🤖 Bàn AI của ${user.name} (${validDiff === 'hard' ? 'Khó' : 'Dễ'})`
-        : `🪵 Bàn gỗ của ${user.name}`
-    );
-
-    const newRoom = {
-      id: roomId,
-      name: title,
-      mode: validMode,
-      difficulty: validDiff,
-      topicPref: validPref,
-      status: 'waiting',
-      hostSessionId: user.sessionId,
-      roundToken: 0,
-      actionToken: 0,
-      players: {
-        p1: {
-          sessionId: user.sessionId,
-          name: user.name,
-          avatar: user.avatar,
-          character: user.character || sanitizeCharacter(),
-          isAI: false,
-          disconnected: false,
-          guessAttempts: 0,
-          secret: null
-        },
-        p2: validMode === 'pvai' ? {
-          sessionId: 'AI_OPPONENT',
-          name: 'AI Thám Tử',
-          avatar: '🤖',
-          character: null,
-          isAI: true,
-          disconnected: false,
-          guessAttempts: 0,
-          secret: null
-        } : null
-      },
-      spectators: {},
-      topic: { name: '', description: '' },
-      turnSide: 'p1',
-      turnPhase: 'asking',
-      pendingQuestion: null,
-      qaHistory: [],
-      spectatorChat: [],
-      winnerSide: null,
-      winReason: '',
-      usedTargets: [],
-      aiThinking: false,
-      judgingGuess: false,
-      hintsRevealed: 0,
-      restartRequest: null,
-      restartNotice: ''
-    };
-
-    rooms[roomId] = newRoom;
-    user.roomId = roomId;
-
-    adminStats.totalRoomsCreated += 1;
-    adminStats.roomLogs.unshift({
-      roomId,
-      roomName: title,
-      creator: user.name,
-      creatorAvatar: user.avatar,
-      mode: validMode,
-      difficulty: validDiff,
-      topicPref: validPref,
-      time: Date.now()
-    });
-    if (adminStats.roomLogs.length > 200) adminStats.roomLogs.pop();
-    saveAdminStats();
-
-    cb({ ok: true, room: serializeRoomForSession(newRoom, user.sessionId) });
-    broadcastLobby();
-
-    if (validMode === 'pvai') {
-      await startMatchInRoom(newRoom);
-    }
-  });
-
-  // 5. THAM GIA BÀN
-  socket.on('join_room', ({ roomId, asSpectator }, cb) => {
-    const user = getUserBySocket(socket.id);
-    if (!user) return cb({ ok: false, msg: 'Bạn chưa nhập tên vào hầm!' });
-
-    const room = rooms[roomId];
-    if (!room) return cb({ ok: false, msg: 'Bàn không còn tồn tại!' });
-
-    if (user.roomId && user.roomId !== roomId) {
+    if (user.roomId && user.roomId !== tableId) {
       removeSessionFromRoom(user.sessionId, 'Chuyển bàn');
     }
 
+    // Đã ngồi ở bàn này sẵn
     const existingSide = getPlayerSide(room, user);
     if (existingSide) {
       room.players[existingSide].disconnected = false;
       room.players[existingSide].character = user.character || sanitizeCharacter();
       user.roomId = room.id;
-      cb({ ok: true, room: serializeRoomForSession(room, user.sessionId) });
+      cb && cb({ ok: true, room: serializeRoomForSession(room, user.sessionId) });
       broadcastRoom(room);
       broadcastLobby();
       return;
     }
 
-    const canJoinAsPlayer = !asSpectator && room.mode === 'pvp' && !room.players.p2 && (room.status === 'waiting' || room.status === 'finished');
-    if (canJoinAsPlayer) {
+    // Trường hợp 1: Bàn đang trống -> ngồi làm Chủ bàn (P1), mặc định chờ chọn chế độ AI hoặc 1v1
+    if (!room.players.p1) {
+      resetTableToEmpty(room);
+      room.hostSessionId = user.sessionId;
+      room.players.p1 = {
+        sessionId: user.sessionId,
+        name: user.name,
+        avatar: user.avatar,
+        character: user.character || sanitizeCharacter(),
+        isAI: false,
+        disconnected: false,
+        guessAttempts: 0,
+        secret: null
+      };
+      room.mode = 'pvp';
+      room.players.p2 = null;
+      room.status = 'waiting';
+    } else if (room.mode === 'pvp' && !room.players.p2 && (room.status === 'waiting' || room.status === 'finished')) {
+      // Trường hợp 2: Bàn đang có 1 người chế độ 1v1 -> ngồi vào ghế P2 đối diện
       room.players.p2 = {
         sessionId: user.sessionId,
         name: user.name,
@@ -1783,6 +1814,7 @@ io.on('connection', (socket) => {
       };
       if (room.status === 'finished') room.status = 'waiting';
     } else {
+      // Trường hợp 3: Bàn đã đủ 2 người (hoặc đang đấu AI) -> vào đứng xem bàn 3D
       room.spectators[user.sessionId] = {
         sessionId: user.sessionId,
         name: user.name,
@@ -1791,12 +1823,53 @@ io.on('connection', (socket) => {
     }
 
     user.roomId = room.id;
-    cb({ ok: true, room: serializeRoomForSession(room, user.sessionId) });
+    cb && cb({ ok: true, room: serializeRoomForSession(room, user.sessionId) });
     broadcastRoom(room);
     broadcastLobby();
   });
 
-  // 6. ĐỔI CHỦ ĐỀ / ĐỘ KHÓ & BẮT ĐẦU TRẬN
+  // 5. CHỦ BÀN CHỌN CHẾ ĐỘ (ĐẤU ROBOT AI HOẶC 1v1), CHỦ ĐỀ & ĐỘ KHÓ NGAY TRONG BÀN
+  socket.on('update_room_mode', ({ mode }, cb) => {
+    const user = getUserBySocket(socket.id);
+    if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Bạn chưa ngồi vào bàn!' });
+    const room = rooms[user.roomId];
+    if (!room || room.hostSessionId !== user.sessionId) {
+      return cb && cb({ ok: false, msg: 'Chỉ chủ bàn mới đổi chế độ được!' });
+    }
+    if (room.status !== 'waiting' && room.status !== 'finished') {
+      return cb && cb({ ok: false, msg: 'Chỉ đổi chế độ khi trận đấu chưa bắt đầu hoặc đã kết thúc!' });
+    }
+
+    const nextMode = mode === 'pvai' ? 'pvai' : 'pvp';
+    if (nextMode === 'pvai') {
+      if (room.players.p2 && !room.players.p2.isAI) {
+        return cb && cb({ ok: false, msg: 'Đang có người chơi thật ngồi đối diện, không thể bật Robot AI!' });
+      }
+      room.mode = 'pvai';
+      room.players.p2 = createAiSeatPlayer();
+      ensureApiTested();
+    } else {
+      room.mode = 'pvp';
+      if (room.players.p2 && room.players.p2.isAI) {
+        room.players.p2 = null;
+      }
+    }
+
+    if (room.status === 'finished') {
+      room.status = 'waiting';
+      room.topic = { name: '', description: '' };
+      room.qaHistory = [];
+      room.winnerSide = null;
+      room.winReason = '';
+      if (room.players.p1) room.players.p1.secret = null;
+      if (room.players.p2) room.players.p2.secret = null;
+    }
+
+    cb && cb({ ok: true });
+    broadcastRoom(room);
+    broadcastLobby();
+  });
+
   socket.on('update_topic_pref', ({ topicPref }) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return;
@@ -1821,6 +1894,7 @@ io.on('connection', (socket) => {
     }
   });
 
+  // 6. BẮT ĐẦU TRẬN ĐẤU
   socket.on('start_match', async (_, cb) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Bạn không ngồi ở bàn nào!' });
@@ -1831,7 +1905,11 @@ io.on('connection', (socket) => {
       return cb && cb({ ok: false, msg: 'Chỉ chủ bàn mới bấm bắt đầu được!' });
     }
     if (!room.players.p1 || !room.players.p2) {
-      return cb && cb({ ok: false, msg: 'Cần đủ 2 người ngồi bàn mới bắt đầu được!' });
+      return cb && cb({ ok: false, msg: 'Cần đủ 2 người ngồi bàn (hoặc chọn Đấu Robot AI) mới bắt đầu được!' });
+    }
+    if (room.mode === 'pvai' && apiStatus.state !== 'ready') {
+      ensureApiTested();
+      return cb && cb({ ok: false, msg: 'Đang load API, vui lòng chờ xong rồi bấm lại nhé!' });
     }
     if (room.status === 'generating' || room.status === 'playing') {
       return cb && cb({ ok: false, msg: 'Trận đấu đang diễn ra rồi!' });
@@ -2102,12 +2180,12 @@ io.on('connection', (socket) => {
     if (!side) return cb && cb({ ok: false, msg: 'Chỉ đấu thủ mới được yêu cầu chơi lại!' });
 
     if (room.mode === 'pvai') {
-      resetRoomForRestart(room, '🔄 Đã reset ván! Hãy chọn lại chủ đề / độ khó ở góc trên rồi bấm Bắt Đầu.');
+      resetRoomForRestart(room, '🔄 Đã reset ván! Hãy chọn lại chế độ / chủ đề / độ khó rồi bấm Bắt Đầu.');
       return cb && cb({ ok: true, restarted: true });
     }
 
     if (room.restartRequest && room.restartRequest.bySide !== side) {
-      resetRoomForRestart(room, '🔄 Cả 2 bên đã đồng ý chơi lại từ đầu! Chủ bàn hãy chọn lại chủ đề ở góc trên rồi bấm Bắt Đầu.');
+      resetRoomForRestart(room, '🔄 Cả 2 bên đã đồng ý chơi lại từ đầu! Chủ bàn hãy chọn lại chủ đề rồi bấm Bắt Đầu.');
       return cb && cb({ ok: true, restarted: true });
     }
 
@@ -2140,7 +2218,7 @@ io.on('connection', (socket) => {
     }
 
     if (accept) {
-      resetRoomForRestart(room, '🔄 Cả 2 bên đã đồng ý chơi lại từ đầu! Chủ bàn hãy chọn lại chủ đề ở góc trên rồi bấm Bắt Đầu.');
+      resetRoomForRestart(room, '🔄 Cả 2 bên đã đồng ý chơi lại từ đầu! Chủ bàn hãy chọn lại chủ đề rồi bấm Bắt Đầu.');
     } else {
       const declinerName = room.players[side]?.name || 'Đối thủ';
       room.restartRequest = null;
@@ -2180,8 +2258,8 @@ io.on('connection', (socket) => {
   socket.on('lobby_move', ({ x, y }) => {
     const user = getUserBySocket(socket.id);
     if (!user || user.roomId) return;
-    user.x = Math.max(8, Math.min(92, Number(x) || 50));
-    user.y = Math.max(20, Math.min(95, Number(y) || 85));
+    user.x = Math.max(7, Math.min(93, Number(x) || 50));
+    user.y = Math.max(18, Math.min(96, Number(y) || 85));
     io.emit('lobby_player_moved', { id: user.sessionId, x: user.x, y: user.y });
   });
 
@@ -2256,5 +2334,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v10 - Crypt 2.5D + First-Person) đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v11 - 5 Round Tables & 3D First-Person) đang chạy tại: http://localhost:${PORT}`);
 });
