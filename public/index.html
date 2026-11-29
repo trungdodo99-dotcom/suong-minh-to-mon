@@ -164,11 +164,11 @@
       position: absolute;
       left: 50%;
       top: 32%;
-      width: 150px;
-      height: 150px;
+      width: 155px;
+      height: 155px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.4) 0%, rgba(234, 88, 12, 0.16) 44%, transparent 72%);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.42) 0%, rgba(234, 88, 12, 0.16) 44%, transparent 72%);
       animation: lampGlow 2.3s ease-in-out infinite;
     }
     .lamp-flame {
@@ -185,11 +185,11 @@
       100% { transform: scale(1.05, 0.96) rotate(-2deg); }
     }
 
-    /* ================= CHUYỂN ĐỘNG ĐI BỘ & ĐỘNG TÁC NHÂN VẬT ================= */
+    /* ================= HOẠT ẢNH ĐI BỘ, CHẠY ĐẾN BÀN & ĐỘNG TÁC ================= */
     .char-svg {
       display: block;
       overflow: visible;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.58));
       transition: transform 0.12s ease;
     }
     .char-flip-wrap { display: inline-block; transition: transform 0.14s ease; }
@@ -201,90 +201,77 @@
     }
     @keyframes charBreathe {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
+      50% { transform: translateY(-2.5px); }
     }
 
-    .char-arm-left { transform-origin: 48px 86px; transition: transform 0.2s ease; }
-    .char-arm-right { transform-origin: 92px 86px; transition: transform 0.2s ease; }
-    .char-leg-left { transform-origin: 58px 128px; transition: transform 0.18s ease; }
-    .char-leg-right { transform-origin: 82px 128px; transition: transform 0.18s ease; }
+    .char-arm-left { transform-origin: 48px 86px; transition: transform 0.18s ease; }
+    .char-arm-right { transform-origin: 92px 86px; transition: transform 0.18s ease; }
+    .char-leg-left { transform-origin: 58px 128px; transition: transform 0.16s ease; }
+    .char-leg-right { transform-origin: 82px 128px; transition: transform 0.16s ease; }
 
-    /* Hoạt ảnh bước đi thật sự (vung chân, đánh tay, nhún thân, co bóng) */
-    .is-walking .char-body-group {
-      animation: walkBob 0.24s ease-in-out infinite alternate;
-    }
-    .is-walking .char-leg-left {
-      animation: walkLegL 0.48s ease-in-out infinite;
-    }
-    .is-walking .char-leg-right {
-      animation: walkLegR 0.48s ease-in-out infinite;
-    }
-    .is-walking .char-arm-left {
-      animation: walkArmL 0.48s ease-in-out infinite;
-    }
-    .is-walking .char-arm-right {
-      animation: walkArmR 0.48s ease-in-out infinite;
-    }
-    .is-walking .char-shadow {
-      animation: shadowPulse 0.24s ease-in-out infinite alternate;
-    }
+    /* Đi bộ bình thường */
+    .is-walking .char-body-group { animation: walkBob 0.22s ease-in-out infinite alternate; }
+    .is-walking .char-leg-left { animation: walkLegL 0.44s ease-in-out infinite; }
+    .is-walking .char-leg-right { animation: walkLegR 0.44s ease-in-out infinite; }
+    .is-walking .char-arm-left { animation: walkArmL 0.44s ease-in-out infinite; }
+    .is-walking .char-arm-right { animation: walkArmR 0.44s ease-in-out infinite; }
+    .is-walking .char-shadow { animation: shadowPulse 0.22s ease-in-out infinite alternate; }
+
+    /* Chạy nhanh tới bàn gỗ (nghiêng người + đánh tay chân gấp đôi) */
+    .is-running .char-body-group { animation: runBob 0.15s ease-in-out infinite alternate; }
+    .is-running .char-leg-left { animation: runLegL 0.28s ease-in-out infinite; }
+    .is-running .char-leg-right { animation: runLegR 0.28s ease-in-out infinite; }
+    .is-running .char-arm-left { animation: runArmL 0.28s ease-in-out infinite; }
+    .is-running .char-arm-right { animation: runArmR 0.28s ease-in-out infinite; }
 
     @keyframes walkBob {
-      0% { transform: translateY(0px) rotate(-1.5deg); }
-      100% { transform: translateY(-5px) rotate(1.5deg); }
+      0% { transform: translateY(0px) rotate(-1.6deg); }
+      100% { transform: translateY(-5px) rotate(1.6deg); }
     }
-    @keyframes walkLegL {
-      0%, 100% { transform: rotate(28deg); }
-      50% { transform: rotate(-28deg); }
+    @keyframes walkLegL { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
+    @keyframes walkLegR { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+    @keyframes walkArmL { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(25deg); } }
+    @keyframes walkArmR { 0%, 100% { transform: rotate(25deg); } 50% { transform: rotate(-25deg); } }
+
+    @keyframes runBob {
+      0% { transform: translateY(0px) rotate(6deg); }
+      100% { transform: translateY(-7px) rotate(9deg); }
     }
-    @keyframes walkLegR {
-      0%, 100% { transform: rotate(-28deg); }
-      50% { transform: rotate(28deg); }
-    }
-    @keyframes walkArmL {
-      0%, 100% { transform: rotate(-24deg); }
-      50% { transform: rotate(24deg); }
-    }
-    @keyframes walkArmR {
-      0%, 100% { transform: rotate(24deg); }
-      50% { transform: rotate(-24deg); }
-    }
+    @keyframes runLegL { 0%, 100% { transform: rotate(42deg); } 50% { transform: rotate(-42deg); } }
+    @keyframes runLegR { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(42deg); } }
+    @keyframes runArmL { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(42deg); } }
+    @keyframes runArmR { 0%, 100% { transform: rotate(42deg); } 50% { transform: rotate(-42deg); } }
+
     @keyframes shadowPulse {
-      0% { transform: scaleX(1); opacity: 0.45; }
-      100% { transform: scaleX(0.84); opacity: 0.3; }
+      0% { transform: scaleX(1); opacity: 0.48; }
+      100% { transform: scaleX(0.8); opacity: 0.28; }
     }
 
     /* Hoạt ảnh Emote khi ngồi bàn 3D */
     .emote-wave .char-arm-right { animation: animWave 0.4s ease-in-out infinite alternate; }
-    @keyframes animWave {
-      0% { transform: rotate(-118deg); }
-      100% { transform: rotate(-154deg); }
-    }
+    @keyframes animWave { 0% { transform: rotate(-118deg); } 100% { transform: rotate(-154deg); } }
     .emote-fuck .char-arm-right { transform: rotate(-142deg) translate(2px, -4px); }
     .emote-heart .char-arm-left { transform: rotate(130deg); }
     .emote-heart .char-arm-right { transform: rotate(-130deg); }
     .emote-think .char-arm-right { transform: rotate(-108deg) translate(-8px, -2px); }
     .emote-laugh .char-body-group { animation: animLaugh 0.2s ease-in-out infinite alternate; }
-    @keyframes animLaugh {
-      0% { transform: translateY(0) rotate(-2.5deg); }
-      100% { transform: translateY(-6px) rotate(2.5deg); }
-    }
+    @keyframes animLaugh { 0% { transform: translateY(0) rotate(-2.5deg); } 100% { transform: translateY(-6px) rotate(2.5deg); } }
 
     .floating-emote-burst {
       position: absolute;
-      top: -16px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 5px 13px;
+      padding: 6px 14px;
       border-radius: 999px;
       background: rgba(15, 10, 7, 0.94);
       border: 1.5px solid var(--amber);
       color: #fef08a;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       white-space: nowrap;
       z-index: 25;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72);
       animation: burstPop 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
     }
     @keyframes burstPop {
@@ -465,7 +452,7 @@
       box-shadow: 0 0 12px rgba(251, 191, 36, 0.24);
     }
     .w-item-ico { font-size: 18px; line-height: 1; }
-    /* ================= 2. SẢNH HẦM CỔ 2.5D (5 BÀN TRÒN + GIẤY HƯỚNG DẪN) ================= */
+    /* ================= 2. SẢNH HẦM CỔ 2.5D (3 BÀN TRÒN • MAP NGANG KÉO TAY) ================= */
     #lobbyScreen {
       width: 100%;
       max-width: 1120px;
@@ -527,21 +514,40 @@
     }
     .admin-time { font-size: 11px; color: var(--accent); font-weight: 600; flex-shrink: 0; }
 
-    /* CĂN HẦM CỔ 2.5D */
-    .crypt-hall {
+    /* KHUNG CAMERA CUỘN NGANG (ĐIỆN THOẠI VẪN CẦM DỌC NHƯNG MAP RỘNG NGANG NHƯ PC) */
+    .crypt-viewport {
       position: relative;
       flex: 1;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 22px;
+      border: 2px solid rgba(180, 83, 9, 0.65);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+      background: #120b07;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(251, 191, 36, 0.45) rgba(12, 8, 6, 0.8);
+    }
+    .crypt-viewport::-webkit-scrollbar { height: 7px; }
+    .crypt-viewport::-webkit-scrollbar-track { background: rgba(12, 8, 6, 0.8); }
+    .crypt-viewport::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+
+    .crypt-hall {
+      position: relative;
+      width: 100%;
+      min-width: 980px;
+      min-height: 600px;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 2px solid rgba(180, 83, 9, 0.6);
-      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88), 0 18px 46px rgba(0, 0, 0, 0.7);
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88);
       background: #120b07;
     }
+
     .crypt-wall {
       position: relative;
-      height: 158px;
+      height: 162px;
       flex-shrink: 0;
       overflow: hidden;
       background:
@@ -554,8 +560,8 @@
     .crypt-arch {
       position: absolute;
       bottom: 0;
-      width: 132px;
-      height: 98px;
+      width: 136px;
+      height: 100px;
       border-radius: 70px 70px 0 0;
       border: 4px solid rgba(120, 53, 15, 0.56);
       border-bottom: none;
@@ -585,7 +591,7 @@
       bottom: 14px;
       transform: translateX(-50%) rotate(-1.8deg);
       z-index: 8;
-      width: 112px;
+      width: 118px;
       padding: 8px 9px 9px;
       border-radius: 4px;
       background: linear-gradient(160deg, #fef3c7 0%, #fde68a 58%, #d97706 160%);
@@ -611,7 +617,7 @@
       background: radial-gradient(circle at 35% 35%, #fca5a5, #b91c1c);
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
     }
-    .wall-guide-title { font-size: 11px; font-weight: 800; letter-spacing: 0.2px; border-bottom: 1px dashed #92400e; padding-bottom: 3px; margin-bottom: 4px; }
+    .wall-guide-title { font-size: 11px; font-weight: 800; border-bottom: 1px dashed #92400e; padding-bottom: 3px; margin-bottom: 4px; }
     .wall-guide-lines { display: flex; flex-direction: column; gap: 3px; opacity: 0.75; }
     .wall-guide-lines span { display: block; height: 2px; background: #78350f; border-radius: 2px; }
     .wall-guide-cta { font-size: 9.5px; font-weight: 800; color: #9a3412; margin-top: 4px; }
@@ -627,7 +633,7 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      animation: fadeZoomIn 0.28s ease;
+      animation: fadeZoomIn 0.25s ease;
     }
     @keyframes fadeZoomIn {
       0% { opacity: 0; transform: scale(0.92); }
@@ -636,10 +642,8 @@
     .parchment-paper {
       position: relative;
       width: 100%;
-      max-width: 560px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      padding: 26px 24px 22px;
+      max-width: 480px;
+      padding: 28px 24px 22px;
       border-radius: 10px;
       background:
         radial-gradient(circle at 12% 10%, rgba(180, 83, 9, 0.16), transparent 45%),
@@ -648,38 +652,40 @@
       color: #3b1906;
       border: 3px solid #92400e;
       box-shadow: inset 0 0 36px rgba(146, 64, 14, 0.35), 0 24px 64px rgba(0, 0, 0, 0.85);
+      text-align: center;
     }
     .parchment-paper h2 {
-      text-align: center;
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       color: #7c2d12;
       border-bottom: 2px dashed #b45309;
       padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .parchment-main-rule {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.65;
+      color: #451a03;
+      padding: 14px 12px;
+      border-radius: 10px;
+      background: rgba(180, 83, 9, 0.1);
+      border: 1px dashed rgba(180, 83, 9, 0.45);
       margin-bottom: 14px;
     }
-    .parchment-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #451a03;
+    .parchment-trung-note {
+      font-size: 15px;
+      font-weight: 800;
+      color: #b91c1c;
+      margin-bottom: 18px;
     }
-    .parchment-step {
-      padding: 9px 11px;
-      border-radius: 8px;
-      background: rgba(180, 83, 9, 0.1);
-      border-left: 4px solid #b45309;
-    }
-    .parchment-step b { color: #7c2d12; }
 
-    /* SÀN ĐÁ HẦM CỔ 2.5D & ĐÚNG 5 BÀN TRÒN GỖ XƯA */
+    /* SÀN ĐÁ HẦM CỔ 2.5D RỘNG RÃI VỚI ĐÚNG 3 BÀN TRÒN */
     .crypt-floor {
       position: relative;
       flex: 1;
-      min-height: 490px;
-      padding: 18px 16px 96px;
+      min-height: 450px;
+      padding: 20px 30px 140px;
       cursor: pointer;
       background:
         repeating-linear-gradient(125deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 48px),
@@ -691,27 +697,27 @@
       text-align: center;
       font-size: 12px;
       color: #d6d3d1;
-      margin-bottom: 22px;
+      margin-bottom: 28px;
       opacity: 0.88;
       pointer-events: none;
     }
 
-    /* Bố cục 5 bàn tròn: hàng trên 3 bàn, hàng dưới 2 bàn căn giữa trên PC */
-    .tables-grid-5 {
+    /* Đúng 3 bàn tròn dàn hàng ngang cực thoáng */
+    .tables-row-3 {
       position: relative;
       z-index: 4;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 34px 28px;
-      max-width: 960px;
-      margin: 0 auto;
+      justify-content: space-around;
+      align-items: flex-end;
+      gap: 24px;
+      width: 100%;
+      padding: 10px 10px 0;
     }
 
     .round-table-unit {
       position: relative;
-      width: 280px;
-      padding: 28px 10px 10px;
+      width: 268px;
+      padding: 28px 8px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -719,6 +725,10 @@
       transition: transform 0.18s ease;
     }
     .round-table-unit:hover { transform: translateY(-5px); }
+    .round-table-unit.target-running .round-wood-table {
+      border-color: #2dd4bf;
+      box-shadow: inset 0 4px 12px rgba(94, 234, 212, 0.3), 0 10px 0 #3a1606, 0 0 28px rgba(45, 212, 191, 0.65);
+    }
 
     .floating-table-name {
       position: absolute;
@@ -726,12 +736,12 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
-      padding: 4px 13px;
+      padding: 4px 14px;
       border-radius: 999px;
       background: rgba(14, 9, 6, 0.94);
       border: 1.5px solid rgba(251, 191, 36, 0.72);
       color: #fef08a;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       max-width: 94%;
       white-space: nowrap;
@@ -745,7 +755,6 @@
       50% { transform: translate(-50%, -4px); }
     }
 
-    /* Sân bàn tròn 2.5D: 2 ghế gỗ 2 bên + mặt bàn tròn gỗ xưa ở giữa */
     .round-table-stage {
       position: relative;
       width: 100%;
@@ -757,20 +766,20 @@
 
     .chair-slot {
       position: absolute;
-      top: 12px;
+      top: 10px;
       width: 82px;
       display: flex;
       flex-direction: column;
       align-items: center;
       z-index: 4;
     }
-    .chair-slot.left { left: 4px; }
-    .chair-slot.right { right: 4px; }
+    .chair-slot.left { left: 2px; }
+    .chair-slot.right { right: 2px; }
 
     .wood-stool {
       width: 44px;
       height: 24px;
-      margin-top: 38px;
+      margin-top: 40px;
       border-radius: 50%;
       background: radial-gradient(ellipse at 35% 30%, #b45309, #6b2f0b 70%, #3b1705 100%);
       border: 2px solid #d97706;
@@ -793,7 +802,6 @@
       z-index: 7;
     }
 
-    /* Bàn tròn gỗ xưa 2.5D */
     .round-wood-table {
       position: relative;
       z-index: 5;
@@ -812,6 +820,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.2s ease;
     }
     .round-wood-table.has-match {
       border-color: #4ade80;
@@ -882,7 +891,7 @@
     }
     .roaming-player.is-me .roaming-name { border-color: var(--accent); color: #5eead4; }
 
-    /* ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT 3D ================= */
+    /* ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT 3D (ĐỐI THỦ TO RÕ KHÔNG BỊ CHE) ================= */
     #roomScreen {
       position: relative;
       height: 100dvh;
@@ -891,44 +900,42 @@
       background: #0d0806;
     }
 
-    /* Hậu cảnh căn hầm 3D có phối cảnh chiều sâu */
     .fp3d-backdrop {
       position: absolute;
       inset: 0;
       z-index: 1;
       overflow: hidden;
       pointer-events: none;
-      perspective: 750px;
       background:
         repeating-linear-gradient(0deg, rgba(0,0,0,0.38) 0 2px, transparent 2px 34px),
         repeating-linear-gradient(90deg, rgba(0,0,0,0.3) 0 2px, transparent 2px 62px),
-        radial-gradient(circle at 50% 26%, rgba(251, 191, 36, 0.24), transparent 56%),
+        radial-gradient(circle at 50% 22%, rgba(251, 191, 36, 0.28), transparent 54%),
         linear-gradient(180deg, #1b120d 0%, #2a1c14 48%, #120b07 100%);
     }
     .fp3d-wall-left, .fp3d-wall-right {
       position: absolute;
       top: 0;
-      bottom: 30%;
+      bottom: 28%;
       width: 22%;
       background: linear-gradient(90deg, rgba(6,4,3,0.92), transparent);
     }
     .fp3d-wall-left { left: 0; }
     .fp3d-wall-right { right: 0; background: linear-gradient(270deg, rgba(6,4,3,0.92), transparent); }
 
-    /* Đối thủ ngồi đối diện to rõ ngay phía sau bảng xuyên thấu */
+    /* ĐỐI THỦ TO RÕ, ĐẨY LÊN CAO PHÍA TRÊN BẢNG THI ĐẤU ĐỂ NHÌN RÕ MẶT, MŨ, KÍNH, VAI */
     .fp3d-opponent-layer {
       position: absolute;
       left: 50%;
-      top: 44%;
-      transform: translate(-50%, -50%);
+      top: 54px;
+      transform: translateX(-50%);
       z-index: 3;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 32px;
+      gap: 36px;
       pointer-events: none;
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
     }
     .fp-char-card {
       position: relative;
@@ -937,30 +944,30 @@
       align-items: center;
     }
     .fp-nametag {
-      padding: 4px 14px;
+      padding: 4px 16px;
       border-radius: 999px;
       margin-bottom: 4px;
-      background: rgba(15, 10, 7, 0.9);
+      background: rgba(15, 10, 7, 0.94);
       border: 1.5px solid var(--amber);
       color: #fef08a;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       white-space: nowrap;
-      max-width: 240px;
+      max-width: 260px;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
     }
     .fp-nametag.is-ai-tag { border-color: #38bdf8; color: #bae6fd; }
 
-    /* Mặt bàn tròn gỗ 3D lớn ngay trước mặt góc nhìn thứ nhất */
+    /* MẶT BÀN TRÒN GỖ 3D NGAY TRƯỚC MẶT */
     .fp3d-round-table {
       position: absolute;
       left: 50%;
-      bottom: -24%;
-      width: min(1150px, 140vw);
-      height: 62vh;
-      transform: translateX(-50%) perspective(620px) rotateX(56deg);
+      bottom: -26%;
+      width: min(1180px, 145vw);
+      height: 58vh;
+      transform: translateX(-50%) perspective(620px) rotateX(58deg);
       z-index: 4;
       border-radius: 50%;
       background:
@@ -976,7 +983,7 @@
     .fp3d-table-candle {
       position: absolute;
       left: 50%;
-      top: 16%;
+      top: 15%;
       transform: translateX(-50%);
       width: 14px;
       height: 24px;
@@ -985,18 +992,18 @@
       box-shadow: 0 0 32px 12px rgba(251, 191, 36, 0.52);
     }
 
-    /* LỚP GIAO DIỆN LƠ LỬNG HƠI XUYÊN THẤU GIỮA 2 NGƯỜI CHƠI */
+    /* GIAO DIỆN THI ĐẤU LƠ LỬNG NỬA DƯỚI & HƠI XUYÊN THẤU ĐỂ THẤY ĐỐI THỦ PHÍA SAU */
     .fp-ui-overlay {
       position: relative;
       z-index: 10;
       height: 100dvh;
-      max-width: 920px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 8px 10px;
+      padding: 6px 10px 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       pointer-events: none;
     }
     .fp-ui-overlay > * { pointer-events: auto; }
@@ -1007,49 +1014,48 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 13px;
-      background: rgba(18, 12, 9, 0.72);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: rgba(18, 12, 9, 0.74);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.34);
       min-width: 0;
     }
     .room-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .room-header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
 
-    /* Bảng thi đấu lơ lửng hơi xuyên thấu để nhìn thấy đối thủ ngồi phía sau */
     .floating-battle-hub {
       margin-top: auto;
-      height: 62dvh;
-      min-height: 260px;
+      height: 50dvh;
+      max-height: 440px;
+      min-height: 245px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      background: rgba(16, 11, 8, 0.48);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(16, 11, 8, 0.4);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
       border: 1.5px solid rgba(251, 191, 36, 0.48);
       border-radius: 18px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58), 0 0 24px rgba(245, 158, 11, 0.16);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 0 22px rgba(245, 158, 11, 0.14);
       overflow: hidden;
       transition: height 0.22s ease, background 0.22s ease;
     }
     .floating-battle-hub.minimized {
       height: auto;
       min-height: 0;
-      background: rgba(16, 11, 8, 0.68);
+      background: rgba(16, 11, 8, 0.65);
     }
     .floating-battle-hub.minimized .chat-messages,
     .floating-battle-hub.minimized .room-info-strip,
     .floating-battle-hub.minimized .table-setup-wrap { display: none !important; }
 
-    /* BẢNG CHỌN CHẾ ĐỘ (AI / 1v1 / CHỦ ĐỀ) NGAY TRONG BÀN */
     .table-setup-wrap {
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      background: rgba(14, 9, 6, 0.58);
+      gap: 7px;
+      background: rgba(14, 9, 6, 0.52);
       border-bottom: 1px solid rgba(251, 191, 36, 0.2);
     }
     .ai-mode-glow {
@@ -1063,33 +1069,18 @@
       0%, 100% { box-shadow: 0 0 12px rgba(45, 212, 191, 0.42), 0 0 24px rgba(139, 92, 246, 0.34); }
       50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.78), 0 0 38px rgba(168, 85, 247, 0.54); }
     }
-    .mode-switch-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: 8px;
-      align-items: stretch;
-    }
-    .setup-selects {
-      display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-      gap: 8px;
-    }
+    .mode-switch-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 7px; align-items: stretch; }
+    .setup-selects { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 7px; }
     .api-loading-blink {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fde047;
-      padding: 5px 8px;
-      border-radius: 9px;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px dashed rgba(251, 191, 36, 0.6);
-      animation: apiBlink 1s ease-in-out infinite;
+      text-align: center; font-size: 11.5px; font-weight: 700; color: #fde047;
+      padding: 4px 8px; border-radius: 9px; background: rgba(251, 191, 36, 0.16);
+      border: 1px dashed rgba(251, 191, 36, 0.6); animation: apiBlink 1s ease-in-out infinite;
     }
     @keyframes apiBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
-    .room-info-strip { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; padding: 7px 8px 0; }
-    .info-card { padding: 6px 9px; border-radius: 11px; background: rgba(22, 15, 11, 0.68); border: 1px solid rgba(251, 191, 36, 0.28); min-width: 0; overflow: hidden; }
-    .info-card.secret-card { background: linear-gradient(135deg, rgba(13, 148, 136, 0.26), rgba(18, 13, 10, 0.74)); border-color: rgba(45, 212, 191, 0.48); }
+    .room-info-strip { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; padding: 6px 8px 0; }
+    .info-card { padding: 6px 9px; border-radius: 11px; background: rgba(20, 14, 10, 0.62); border: 1px solid rgba(251, 191, 36, 0.28); min-width: 0; overflow: hidden; }
+    .info-card.secret-card { background: linear-gradient(135deg, rgba(13, 148, 136, 0.28), rgba(18, 13, 10, 0.68)); border-color: rgba(45, 212, 191, 0.48); }
     .info-mini-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--amber); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .info-card.secret-card .info-mini-label { color: var(--accent); }
     .info-main-text { font-size: 13.5px; font-weight: 800; color: #fff; margin-top: 2px; overflow-wrap: anywhere; word-break: break-word; }
@@ -1107,7 +1098,7 @@
 
     .chat-subheader {
       flex-shrink: 0; padding: 5px 11px; border-bottom: 1px solid rgba(251, 191, 36, 0.16);
-      background: rgba(10, 7, 5, 0.46); display: flex; align-items: center; justify-content: space-between;
+      background: rgba(10, 7, 5, 0.42); display: flex; align-items: center; justify-content: space-between;
       gap: 6px; font-size: 11.5px; min-width: 0;
     }
     .chat-subheader-players { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1115,7 +1106,7 @@
 
     .chat-messages {
       flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
-      padding: 8px 11px; display: flex; flex-direction: column; gap: 9px; scroll-behavior: smooth;
+      padding: 8px 11px; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth;
     }
     .chat-messages::-webkit-scrollbar { width: 5px; }
     .chat-messages::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.35); border-radius: 999px; }
@@ -1130,11 +1121,11 @@
     .msg-bubble {
       padding: 8px 12px; border-radius: 15px; font-size: 13px; line-height: 1.4;
       max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
     }
-    .msg-row.mine .msg-bubble { background: linear-gradient(135deg, rgba(13, 148, 136, 0.9), rgba(2, 132, 199, 0.9)); color: #fff; border-bottom-right-radius: 4px; }
-    .msg-row.other .msg-bubble { background: rgba(34, 24, 18, 0.86); border: 1px solid rgba(251, 191, 36, 0.3); color: #fef3c7; border-bottom-left-radius: 4px; }
-    .msg-bubble.guess-bubble { background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(234, 88, 12, 0.92)) !important; color: #fff !important; border: 1px solid rgba(253, 224, 71, 0.55); }
+    .msg-row.mine .msg-bubble { background: linear-gradient(135deg, rgba(13, 148, 136, 0.92), rgba(2, 132, 199, 0.92)); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-row.other .msg-bubble { background: rgba(34, 24, 18, 0.88); border: 1px solid rgba(251, 191, 36, 0.32); color: #fef3c7; border-bottom-left-radius: 4px; }
+    .msg-bubble.guess-bubble { background: linear-gradient(135deg, rgba(217, 119, 6, 0.94), rgba(234, 88, 12, 0.94)) !important; color: #fff !important; border: 1px solid rgba(253, 224, 71, 0.55); }
     .msg-taunt { font-size: 11px; color: #c4b5fd; margin-top: 3px; font-style: italic; }
 
     .reply-chip {
@@ -1142,31 +1133,31 @@
       border-radius: 11px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent;
       max-width: 100%; overflow-wrap: anywhere;
     }
-    .reply-YES { background: rgba(22, 163, 74, 0.34); border-color: rgba(74, 222, 128, 0.45); color: #bbf7d0; }
-    .reply-NO { background: rgba(220, 38, 38, 0.34); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
-    .reply-MAYBE { background: rgba(217, 119, 6, 0.34); border-color: rgba(250, 204, 21, 0.45); color: #fef08a; }
-    .reply-PROBABLY_NO { background: rgba(234, 88, 12, 0.34); border-color: rgba(251, 146, 60, 0.45); color: #fed7aa; }
-    .reply-DONT_KNOW { background: rgba(71, 85, 105, 0.42); border-color: rgba(148, 163, 184, 0.45); color: #e2e8f0; }
+    .reply-YES { background: rgba(22, 163, 74, 0.38); border-color: rgba(74, 222, 128, 0.5); color: #bbf7d0; }
+    .reply-NO { background: rgba(220, 38, 38, 0.38); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .reply-MAYBE { background: rgba(217, 119, 6, 0.38); border-color: rgba(250, 204, 21, 0.5); color: #fef08a; }
+    .reply-PROBABLY_NO { background: rgba(234, 88, 12, 0.38); border-color: rgba(251, 146, 60, 0.5); color: #fed7aa; }
+    .reply-DONT_KNOW { background: rgba(71, 85, 105, 0.45); border-color: rgba(148, 163, 184, 0.5); color: #e2e8f0; }
     .reply-note { font-weight: 500; color: #f8fafc; }
 
     .judge-banner {
       align-self: center; max-width: 94%; padding: 6px 12px; border-radius: 12px;
       font-size: 12px; font-weight: 700; text-align: center; line-height: 1.4; overflow-wrap: anywhere;
     }
-    .judge-win { background: linear-gradient(135deg, rgba(245, 158, 11, 0.42), rgba(16, 185, 129, 0.38)); border: 1px solid var(--amber); color: #fef3c7; }
-    .judge-miss { background: rgba(220, 38, 38, 0.28); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; }
-    .judge-sys { background: rgba(13, 148, 136, 0.26); border: 1px solid rgba(94, 234, 212, 0.38); color: #cffafe; }
-    .judge-hint { background: rgba(245, 158, 11, 0.28); border: 1px dashed rgba(251, 191, 36, 0.65); color: #fef08a; }
+    .judge-win { background: linear-gradient(135deg, rgba(245, 158, 11, 0.45), rgba(16, 185, 129, 0.42)); border: 1px solid var(--amber); color: #fef3c7; }
+    .judge-miss { background: rgba(220, 38, 38, 0.32); border: 1px solid rgba(248, 113, 113, 0.48); color: #fecaca; }
+    .judge-sys { background: rgba(13, 148, 136, 0.32); border: 1px solid rgba(94, 234, 212, 0.42); color: #cffafe; }
+    .judge-hint { background: rgba(245, 158, 11, 0.32); border: 1px dashed rgba(251, 191, 36, 0.65); color: #fef08a; }
 
     .emote-bar {
       flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 5px 7px; background: rgba(12, 8, 6, 0.65);
+      padding: 5px 7px; background: rgba(12, 8, 6, 0.62);
       border-top: 1px solid rgba(251, 191, 36, 0.2); overflow-x: auto; scrollbar-width: none;
     }
     .emote-bar::-webkit-scrollbar { display: none; }
     .emote-btn {
       flex-shrink: 0; padding: 4px 9px; border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.14);
       color: #fef3c7; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .emote-btn:hover { background: rgba(251, 191, 36, 0.28); }
@@ -1189,43 +1180,30 @@
     .input-row .btn { flex-shrink: 0; }
 
     #myEmoteToast {
-      position: fixed; left: 50%; top: 64px; transform: translateX(-50%);
+      position: fixed; left: 50%; top: 56px; transform: translateX(-50%);
       padding: 6px 14px; border-radius: 999px; background: rgba(15, 10, 7, 0.94);
       border: 1.5px solid var(--accent); color: #99f6e4; font-size: 12px; font-weight: 700;
       z-index: 960; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
     }
 
-    /* ================= TỐI ƯU KÍCH THƯỚC RIÊNG CHO ĐIỆN THOẠI ================= */
+    /* ================= TỐI ƯU ĐIỆN THOẠI (GIỮ MAP NGANG KÉO TAY + CAMERA THEO NGƯỜI) ================= */
     @media (max-width: 700px) {
-      #lobbyScreen { padding: 6px; gap: 6px; }
-      .lobby-topbar { padding: 7px 10px; }
-      .crypt-wall { height: 132px; }
-      .crypt-arch { width: 82px; height: 78px; }
-      .hall-banner-sign { font-size: 11px; padding: 3px 11px; top: 8px; }
-      .wall-guide-poster { width: 96px; padding: 6px 6px 7px; bottom: 10px; }
-      .wall-guide-title { font-size: 10px; }
-      .crypt-floor { padding: 12px 6px 84px; min-height: 520px; }
-      .hall-tip { font-size: 10.5px; margin-bottom: 14px; }
-      .tables-grid-5 { gap: 18px 8px; }
-      .round-table-unit { width: 47%; min-width: 154px; padding: 24px 2px 6px; }
-      .floating-table-name { font-size: 10.5px; padding: 3px 8px; }
-      .round-table-stage { height: 116px; }
-      .chair-slot { width: 58px; top: 6px; }
-      .chair-slot.left { left: -2px; }
-      .chair-slot.right { right: -2px; }
-      .wood-stool { width: 32px; height: 18px; margin-top: 28px; }
-      .sitter-nametag { font-size: 9px; padding: 1px 5px; max-width: 68px; }
-      .round-wood-table { width: 98px; height: 58px; margin-top: 28px; box-shadow: 0 7px 0 #3a1606, 0 14px 18px rgba(0,0,0,0.75); }
+      #lobbyScreen { padding: 6px; gap: 6px; height: 100dvh; }
+      .lobby-topbar { padding: 7px 10px; flex-shrink: 0; }
+      /* Giữ bản đồ ngang rộng 960px để kéo tay qua lại & camera chạy theo nhân vật */
+      .crypt-hall { width: 960px; min-width: 960px; min-height: 100%; }
+      .crypt-wall { height: 146px; }
+      .crypt-floor { min-height: 390px; padding: 14px 20px 120px; }
 
-      .fp-ui-overlay { padding: 4px 5px; gap: 4px; }
+      .fp-ui-overlay { padding: 4px 5px 6px; gap: 4px; }
       .room-header { padding: 5px 7px; flex-wrap: wrap; }
       #roomTitle { font-size: 12.5px !important; }
-      .fp3d-opponent-layer { top: 31%; gap: 10px; }
-      .fp-nametag { font-size: 11px; padding: 2px 10px; }
-      .fp3d-round-table { bottom: -18%; height: 56vh; }
-      .floating-battle-hub { height: 61dvh; min-height: 220px; border-radius: 14px; }
-      .mode-switch-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-      .setup-selects { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .fp3d-opponent-layer { top: 52px; gap: 10px; }
+      .fp-nametag { font-size: 11.5px; padding: 3px 11px; }
+      .fp3d-round-table { bottom: -18%; height: 52vh; }
+      .floating-battle-hub { height: 53dvh; max-height: 390px; min-height: 215px; border-radius: 14px; }
+      .mode-switch-grid { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+      .setup-selects { grid-template-columns: minmax(0, 1fr); gap: 5px; }
       .room-info-strip { padding: 5px 6px 0; gap: 5px; }
       .info-card { padding: 5px 7px; }
       .info-main-text { font-size: 12px; }
@@ -1337,7 +1315,6 @@
             <input id="authName" type="text" placeholder="Ví dụ: Thám Tử Conan, Bé Na..." maxlength="24" autofocus />
           </div>
 
-          <!-- CHỈ HIỆN KHI GÕ ĐÚNG TÊN QUẢN LÝ Trungdq -->
           <div id="adminPasswordWrap" class="admin-pw-box hidden">
             <label>🔐 Mật khẩu tài khoản quản lý</label>
             <input id="adminPassword" type="password" placeholder="Nhập mật khẩu quản lý..." maxlength="32" />
@@ -1363,7 +1340,7 @@
     </div>
   </div>
 
-  <!-- ================= 2. SẢNH HẦM CỔ 2.5D (CHỈ 5 BÀN TRÒN + GIẤY HƯỚNG DẪN) ================= -->
+  <!-- ================= 2. SẢNH HẦM CỔ 2.5D (3 BÀN TRÒN + MAP NGANG KÉO TAY) ================= -->
   <div id="lobbyScreen" class="hidden">
     <div class="glass lobby-topbar">
       <div class="user-badge">
@@ -1405,71 +1382,59 @@
       <div class="admin-log-list" id="adminLogList"></div>
     </div>
 
-    <!-- CĂN HẦM CỔ 2.5D: TƯỜNG ĐÁ + 4 ĐÈN DẦU + GIẤY HƯỚNG DẪN + ĐÚNG 5 BÀN TRÒN -->
-    <div class="crypt-hall">
-      <div class="crypt-wall">
-        <div class="crypt-arch" style="left: 7%;"></div>
-        <div class="crypt-arch" style="left: 50%; transform: translateX(-50%);"></div>
-        <div class="crypt-arch" style="right: 7%;"></div>
+    <!-- KHUNG CAMERA CUỘN NGANG CHỨA CĂN HẦM 3 BÀN TRÒN -->
+    <div class="crypt-viewport" id="cryptViewport">
+      <div class="crypt-hall" id="cryptHall">
+        <div class="crypt-wall">
+          <div class="crypt-arch" style="left: 9%;"></div>
+          <div class="crypt-arch" style="left: 50%; transform: translateX(-50%);"></div>
+          <div class="crypt-arch" style="right: 9%;"></div>
 
-        <div id="hallLamp1" class="oil-lamp" style="top: 34px; left: 4%;"></div>
-        <div id="hallLamp2" class="oil-lamp" style="top: 34px; left: 28%;"></div>
-        <div id="hallLamp3" class="oil-lamp" style="top: 34px; right: 28%;"></div>
-        <div id="hallLamp4" class="oil-lamp" style="top: 34px; right: 4%;"></div>
+          <div id="hallLamp1" class="oil-lamp" style="top: 34px; left: 4%;"></div>
+          <div id="hallLamp2" class="oil-lamp" style="top: 34px; left: 30%;"></div>
+          <div id="hallLamp3" class="oil-lamp" style="top: 34px; right: 30%;"></div>
+          <div id="hallLamp4" class="oil-lamp" style="top: 34px; right: 4%;"></div>
 
-        <div class="hall-banner-sign">🕯️ CĂN HẦM ĐẤU TRÍ CỔ XƯA • 5 BÀN TRÒN</div>
+          <div class="hall-banner-sign">🕯️ CĂN HẦM ĐẤU TRÍ CỔ XƯA • 3 BÀN TRÒN</div>
 
-        <!-- TỜ GIẤY HƯỚNG DẪN DÁN TRÊN TƯỜNG -->
-        <div class="wall-guide-poster" id="wallGuidePoster" onclick="openGuideModal()" title="Bấm để xem tờ giấy hướng dẫn cách chơi">
-          <div class="wall-guide-pin"></div>
-          <div class="wall-guide-title">📜 CÁCH CHƠI</div>
-          <div class="wall-guide-lines">
-            <span style="width:90%;"></span>
-            <span style="width:74%;"></span>
-            <span style="width:86%;"></span>
+          <!-- TỜ GIẤY HƯỚNG DẪN DÁN TRÊN TƯỜNG -->
+          <div class="wall-guide-poster" id="wallGuidePoster" onclick="openGuideModal()" title="Bấm để đọc cách chơi">
+            <div class="wall-guide-pin"></div>
+            <div class="wall-guide-title">📜 CÁCH CHƠI</div>
+            <div class="wall-guide-lines">
+              <span style="width:90%;"></span>
+              <span style="width:74%;"></span>
+              <span style="width:86%;"></span>
+            </div>
+            <div class="wall-guide-cta">👆 Bấm để đọc</div>
           </div>
-          <div class="wall-guide-cta">👆 Bấm để đọc</div>
         </div>
-      </div>
 
-      <div class="crypt-floor" id="cryptFloor" onclick="handleFloorWalk(event)">
-        <div class="hall-tip">✨ Chạm sàn đá để đi dạo • Chạm 1 trong 5 bàn tròn để ngồi vào đấu • Chạm tờ giấy trên tường để đọc luật</div>
-        <div class="tables-grid-5" id="tablesGrid5"></div>
-        <div class="roaming-layer" id="roamingLayer"></div>
+        <div class="crypt-floor" id="cryptFloor" onclick="handleFloorWalk(event)">
+          <div class="hall-tip">✨ Chạm sàn để đi dạo (kéo ngang để soi hầm) • Chạm bàn tròn để chạy tới ngồi đấu • Chạm tờ giấy trên tường xem luật</div>
+          <div class="tables-row-3" id="tablesGrid3"></div>
+          <div class="roaming-layer" id="roamingLayer"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL GÓC NHÌN THỨ 1: TỜ GIẤY CỔ HƯỚNG DẪN CÁCH CHƠI ================= -->
+  <!-- ================= MODAL GÓC NHÌN THỨ 1: TỜ GIẤY CÁCH CHƠI ĐƠN GIẢN ================= -->
   <div id="guideModal" class="hidden" onclick="if(event.target.id==='guideModal') closeGuideModal()">
     <div class="parchment-paper">
-      <h2>📜 CÁCH CHƠI — LÀ ẢI LÀ AI?</h2>
-      <div class="parchment-list">
-        <div class="parchment-step">
-          <b>1. Ngồi vào 1 trong 5 bàn tròn cổ:</b> Chạm vào bất kỳ bàn trống nào để làm <b>Chủ Bàn</b>, hoặc chạm vào bàn đang có 1 người để vào đấu <b>1 vs 1</b> (bàn đã đủ 2 người vẫn có thể vào xem).
-        </div>
-        <div class="parchment-step">
-          <b>2. Chọn chế độ ngay trong bàn (Góc nhìn thứ nhất 3D):</b> Chủ bàn chọn <b>🤖 Đấu với Robot AI</b> hoặc <b>⚔️ Đấu 1 vs 1 Online</b>, chọn chủ đề (mặc định <i>Ngẫu nhiên mọi chủ đề</i>), chọn độ khó rồi bấm <b>🚀 Bắt Đầu</b>.
-        </div>
-        <div class="parchment-step">
-          <b>3. Luật hỏi đáp Yes / No:</b> Mỗi bên được Quản trò AI phát bí mật <b>1 nhân vật / món ăn / hãng xe / đối tượng</b> cùng chủ đề. Hai bên lần lượt đặt câu hỏi Yes/No để suy luận ra thẻ của đối phương (5 mức trả lời: <i>Có, Không, Có thể, Hình như không, Không biết</i>).
-        </div>
-        <div class="parchment-step">
-          <b>4. Chốt đáp án vô số lần:</b> Khi đã nghi ngờ ai, bấm tab <b>🎯 Chốt đáp án</b> và gõ tên. Quản trò AI chấm linh hoạt cả tên thật, biệt danh, không dấu. Đoán đúng là thắng ngay! Đoán sai thì mất lượt sang đối thủ.
-        </div>
-        <div class="parchment-step">
-          <b>5. Tương tác &amp; Chơi lại:</b> Bạn có thể làm động tác <b>👋 Chào, 🖕 Fuck, ❤️ Bắn tim, 🤔 Suy nghĩ, 😂 Cười khịa</b> nhìn thẳng mặt đối thủ, hoặc bấm <b>🔄 Chơi lại</b> ở góc trên để chọn lại chủ đề và nhân vật mới.
-        </div>
+      <h2>📜 CÁCH CHƠI</h2>
+      <div class="parchment-main-rule">
+        Bạn và đối thủ không biết tên nhân vật của nhau, cần dùng các câu hỏi <b>Yes/No</b> để tìm ra nhân vật của đối phương, ai tìm ra trước sẽ chiến thắng!
       </div>
-      <div style="margin-top:16px; text-align:center;">
-        <button class="btn btn-primary" style="min-width:180px; padding:11px 22px;" onclick="closeGuideModal()">✅ Đã Hiểu • Quay Lại Hầm</button>
+      <div class="parchment-trung-note">
+        Vẫn éo hiểu thì hỏi thằng TRUNG 😂
       </div>
+      <button class="btn btn-primary" style="min-width:170px; padding:11px 22px;" onclick="closeGuideModal()">✅ OK Đã Hiểu</button>
     </div>
   </div>
 
   <!-- ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT 3D ================= -->
   <div id="roomScreen" class="hidden">
-    <!-- Hậu cảnh căn hầm 3D -->
     <div class="fp3d-backdrop">
       <div class="fp3d-wall-left"></div>
       <div class="fp3d-wall-right"></div>
@@ -1477,15 +1442,15 @@
       <div id="fpLampRight" class="oil-lamp" style="top: 64px; right: 4%;"></div>
     </div>
 
-    <!-- ĐỐI THỦ (ROBOT HOẶC NGƯỜI THẬT) NGỒI ĐỐI DIỆN PHÍA SAU GIAO DIỆN XUYÊN THẤU -->
+    <!-- ĐỐI THỦ TO RÕ NGỒI ĐỐI DIỆN PHÍA SAU & TRÊN BẢNG XUYÊN THẤU -->
     <div class="fp3d-opponent-layer" id="fp3dOpponentLayer"></div>
 
-    <!-- MẶT BÀN TRÒN GỖ 3D NGAY TRƯỚC MẶT -->
+    <!-- MẶT BÀN TRÒN GỖ 3D -->
     <div class="fp3d-round-table">
       <div class="fp3d-table-candle"></div>
     </div>
 
-    <!-- GIAO DIỆN THI ĐẤU LƠ LỬNG HƠI XUYÊN THẤU GIỮA 2 NGƯỜI CHƠI -->
+    <!-- GIAO DIỆN THI ĐẤU LƠ LỬNG HƠI XUYÊN THẤU -->
     <div class="fp-ui-overlay">
       <div class="room-header">
         <div class="room-header-left">
@@ -1551,9 +1516,8 @@
   </div>
   <script>
     const socket = io({ reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 4000 });
-    const SESSION_STORAGE_KEY = 'lala_session_v11';
+    const SESSION_STORAGE_KEY = 'lala_session_v12';
 
-    // ================= TỦ ĐỒ ĐA DẠNG (NHIỀU LỰA CHỌN CHO MỖI MỤC) =================
     const WARDROBE = {
       hair: [
         { id: 'none', name: 'Trắng tròn', ico: '⚪' },
@@ -1832,7 +1796,7 @@
     }
 
     function renderRobotSVG(opts = {}) {
-      const width = opts.width || 168, height = opts.height || 156;
+      const width = opts.width || 290, height = opts.height || 270;
       const thinking = Boolean(opts.thinking), emote = opts.emote || '';
       const eyeColor = emote === 'heart' ? '#f43f5e' : emote === 'fuck' ? '#f97316' : thinking ? '#fde047' : '#38bdf8';
       const fuckHandExtra = emote === 'fuck'
@@ -1887,8 +1851,12 @@
     let lastLobbyChatLen = 0, lastSpecChatLen = 0;
     let lastComposerRenderKey = '', lastFeedRenderKey = '', lastSetupRenderKey = '';
 
-    // Động cơ di chuyển mượt 60FPS trong căn hầm
-    const walkerStates = {}; // userId -> { x, y, tx, ty, facingLeft, walking }
+    // Trạng thái chạy đến bàn & camera cuộn ngang trên điện thoại
+    const walkerStates = {}; // userId -> { x, y, tx, ty, facingLeft, walking, running }
+    let pendingSitTableId = null;
+    let lastManualPanTime = 0;
+    let didDragViewport = false;
+    let needInitialCameraCenter = true;
 
     const authNameInput = document.getElementById('authName');
     const adminPwWrap = document.getElementById('adminPasswordWrap');
@@ -1974,6 +1942,7 @@
       document.getElementById('meName').textContent = me.name;
       document.getElementById('meMiniChar').innerHTML = renderCharacterSVG(selectedCharacter, { width: 38, height: 48 });
 
+      needInitialCameraCenter = true;
       renderLobby(res.lobby);
       renderAdminPanel();
 
@@ -1988,6 +1957,7 @@
         document.getElementById('roomScreen').classList.add('hidden');
         document.getElementById('lobbyScreen').classList.remove('hidden');
         renderChatDrawer();
+        requestAnimationFrame(() => centerCameraOnMe(true));
       }
     }
 
@@ -2092,12 +2062,63 @@
       }
     }
 
-    // ================= SẢNH HẦM CỔ: ĐÚNG 5 BÀN TRÒN + DI CHUYỂN MƯỢT 60FPS =================
+    // ================= SẢNH HẦM CỔ: 3 BÀN TRÒN + CHẠY TỚI BÀN + CAMERA KÉO NGANG =================
+    (function setupViewportPanTracking() {
+      const vp = document.getElementById('cryptViewport');
+      let startX = 0, startScroll = 0, mousePanning = false;
+
+      vp.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        didDragViewport = false;
+      }, { passive: true });
+      vp.addEventListener('touchmove', (e) => {
+        if (Math.abs(e.touches[0].clientX - startX) > 10) {
+          didDragViewport = true;
+          lastManualPanTime = Date.now();
+        }
+      }, { passive: true });
+
+      // Hỗ trợ kéo chuột ngang trên PC nếu màn nhỏ
+      vp.addEventListener('mousedown', (e) => {
+        if (vp.scrollWidth <= vp.clientWidth + 4) return;
+        mousePanning = true;
+        didDragViewport = false;
+        startX = e.clientX;
+        startScroll = vp.scrollLeft;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!mousePanning) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 8) {
+          didDragViewport = true;
+          lastManualPanTime = Date.now();
+          vp.scrollLeft = startScroll - dx;
+        }
+      });
+      window.addEventListener('mouseup', () => { mousePanning = false; });
+      vp.addEventListener('wheel', () => { lastManualPanTime = Date.now(); }, { passive: true });
+    })();
+
+    function centerCameraOnMe(instant = false) {
+      if (!me || currentRoom) return;
+      const vp = document.getElementById('cryptViewport');
+      const hall = document.getElementById('cryptHall');
+      const st = walkerStates[me.sessionId];
+      if (!vp || !hall || !st || vp.scrollWidth <= vp.clientWidth + 2) return;
+      const targetScroll = Math.max(0, Math.min(
+        vp.scrollWidth - vp.clientWidth,
+        (st.x / 100) * hall.offsetWidth - vp.clientWidth / 2
+      ));
+      if (instant) vp.scrollLeft = targetScroll;
+      else vp.scrollLeft += (targetScroll - vp.scrollLeft) * 0.14;
+    }
+
     socket.on('lobby_update', (lobby) => { if (!lobby) return; latestLobby = lobby; if (me) renderLobby(lobby); });
-    socket.on('lobby_player_moved', ({ id, x, y }) => {
-      if (!walkerStates[id]) walkerStates[id] = { x, y, tx: x, ty: y, facingLeft: false, walking: false };
+    socket.on('lobby_player_moved', ({ id, x, y, running }) => {
+      if (!walkerStates[id]) walkerStates[id] = { x, y, tx: x, ty: y, facingLeft: false, walking: false, running: false };
       walkerStates[id].tx = x;
       walkerStates[id].ty = y;
+      walkerStates[id].running = Boolean(running);
     });
     socket.on('lobby_chat_update', (msgs) => {
       const arr = Array.isArray(msgs) ? msgs : [];
@@ -2110,21 +2131,25 @@
       if (!lobby) return;
       latestLobby = lobby;
       document.getElementById('onlineCountBadge').textContent = `🟢 ${lobby.onlineUsers.length} người trong hầm`;
-      renderTablesGrid5();
+      renderTablesGrid3();
       syncRoamingDOM();
+      if (needInitialCameraCenter && me && walkerStates[me.sessionId]) {
+        needInitialCameraCenter = false;
+        requestAnimationFrame(() => centerCameraOnMe(true));
+      }
     }
 
-    function renderTablesGrid5() {
-      const grid = document.getElementById('tablesGrid5');
+    function renderTablesGrid3() {
+      const grid = document.getElementById('tablesGrid3');
       if (!grid) return;
-      const isMob = window.innerWidth <= 700;
-      const sW = isMob ? 56 : 74, sH = isMob ? 52 : 70;
+      const sW = 74, sH = 70;
 
-      const tables = (latestLobby.rooms || []).slice(0, 5);
+      const tables = (latestLobby.rooms || []).slice(0, 3);
       grid.innerHTML = tables.map((t) => {
         const hasPeople = Boolean(t.p1 || t.p2);
         const isPlaying = t.status === 'playing' || t.status === 'generating';
         const isFull = Boolean(t.p1 && t.p2);
+        const isTargetRun = pendingSitTableId === t.id;
 
         const p1Html = t.p1
           ? `<div class="sitter-nametag">${escapeHtml(t.p1.name)}</div>${renderCharacterSVG(t.p1.character, { seated: true, width: sW, height: sH })}`
@@ -2139,10 +2164,12 @@
         else if (hasPeople && !isFull) statusPill = `<span class="pill pill-wait">⏳ 1/2 người</span>`;
         else if (isFull) statusPill = `<span class="pill pill-ai">${t.mode === 'pvai' ? '🤖 1vAI' : '⚔️ 2/2 người'}</span>`;
 
-        const actionLabel = !hasPeople ? 'Ngồi vào bàn' : (!isFull ? 'Vào đấu 1v1' : 'Xem bàn');
+        const actionLabel = isTargetRun
+          ? '🏃 Đang chạy tới...'
+          : (!hasPeople ? 'Chạy tới ngồi bàn' : (!isFull ? 'Chạy tới đấu 1v1' : 'Chạy tới xem bàn'));
 
         return `
-          <div class="round-table-unit" onclick="event.stopPropagation(); sitAtTable('${t.id}')">
+          <div id="tableUnit_${t.id}" class="round-table-unit ${isTargetRun ? 'target-running' : ''}" onclick="event.stopPropagation(); runToAndSitAtTable('${t.id}')">
             <div class="floating-table-name">🪵 ${escapeHtml(t.name)}</div>
             <div class="round-table-stage">
               <div class="chair-slot left">${p1Html}</div>
@@ -2156,7 +2183,7 @@
                 ${statusPill}
                 ${t.spectatorCount > 0 ? `<span class="pill pill-done">👀 ${t.spectatorCount}</span>` : ''}
               </div>
-              <span style="font-size:11px; color:#fde68a; font-weight:700;">👆 ${actionLabel}</span>
+              <span style="font-size:11px; color:${isTargetRun ? '#5eead4' : '#fde68a'}; font-weight:700;">👆 ${actionLabel}</span>
             </div>
           </div>
         `;
@@ -2168,8 +2195,7 @@
       if (!layer) return;
       const roamers = (latestLobby.onlineUsers || []).filter(u => !u.inRoom);
       const activeIds = new Set(roamers.map(u => u.id));
-      const isMob = window.innerWidth <= 700;
-      const w = isMob ? 46 : 56, h = isMob ? 60 : 74;
+      const w = 58, h = 76;
 
       Array.from(layer.children).forEach(node => {
         const uid = node.dataset.uid;
@@ -2180,10 +2206,10 @@
       });
 
       roamers.forEach((u, idx) => {
-        const defX = typeof u.x === 'number' ? u.x : (16 + ((idx * 18) % 68));
-        const defY = typeof u.y === 'number' ? u.y : (84 + ((idx * 6) % 10));
+        const defX = typeof u.x === 'number' ? u.x : (22 + ((idx * 20) % 56));
+        const defY = typeof u.y === 'number' ? u.y : (85 + ((idx * 5) % 9));
         if (!walkerStates[u.id]) {
-          walkerStates[u.id] = { x: defX, y: defY, tx: defX, ty: defY, facingLeft: false, walking: false };
+          walkerStates[u.id] = { x: defX, y: defY, tx: defX, ty: defY, facingLeft: false, walking: false, running: false };
         }
         const st = walkerStates[u.id];
         const charSig = JSON.stringify(u.character || {});
@@ -2205,22 +2231,49 @@
       });
     }
 
-    // Vòng lặp di chuyển mượt 60FPS kèm hoạt ảnh đánh chân vung tay & quay mặt trái/phải
+    // CLICK VÀO BÀN -> CHẠY TỚI MÉP BÀN TRƯỚC RỒI MỚI NGỒI VÀO BÀN 3D
+    function runToAndSitAtTable(tableId) {
+      if (didDragViewport) { didDragViewport = false; return; }
+      if (!me || currentRoom) return;
+
+      const floor = document.getElementById('cryptFloor');
+      const tblEl = document.getElementById('tableUnit_' + tableId);
+      const st = walkerStates[me.sessionId];
+      if (!floor || !tblEl || !st) {
+        return sitAtTable(tableId);
+      }
+
+      const floorRect = floor.getBoundingClientRect();
+      const tblRect = tblEl.getBoundingClientRect();
+      const tx = Math.max(8, Math.min(92, ((tblRect.left + tblRect.width / 2 - floorRect.left) / floorRect.width) * 100));
+      const ty = Math.max(30, Math.min(94, ((tblRect.bottom - floorRect.top + 6) / floorRect.height) * 100));
+
+      pendingSitTableId = tableId;
+      lastManualPanTime = 0; // Camera tự trượt theo nhân vật khi chạy tới bàn
+      st.tx = tx;
+      st.ty = ty;
+      st.running = true;
+
+      renderTablesGrid3();
+      socket.emit('lobby_move', { x: Math.round(tx), y: Math.round(ty), running: true });
+    }
+
+    // Vòng lặp di chuyển 60FPS: đi bộ / chạy tới bàn / camera trượt theo nhân vật
     let lastWalkFrame = performance.now();
     function walkAnimationLoop(now) {
       const dt = Math.min(0.05, (now - lastWalkFrame) / 1000);
       lastWalkFrame = now;
 
       if (me && !currentRoom) {
-        const speed = 26; // % chiều ngang mỗi giây
         for (const [uid, st] of Object.entries(walkerStates)) {
           const el = document.getElementById('roam_' + uid);
           if (!el) continue;
           const dx = st.tx - st.x;
           const dy = st.ty - st.y;
           const dist = Math.hypot(dx, dy);
+          const speed = st.running ? 46 : 26;
 
-          if (dist > 0.45) {
+          if (dist > 0.7) {
             const step = Math.min(dist, speed * dt);
             st.x += (dx / dist) * step;
             st.y += (dy / dist) * step;
@@ -2229,14 +2282,29 @@
             el.style.left = st.x.toFixed(2) + '%';
             el.style.top = st.y.toFixed(2) + '%';
             el.classList.add('is-walking');
+            el.classList.toggle('is-running', Boolean(st.running));
             el.classList.toggle('facing-left', st.facingLeft);
-          } else if (st.walking) {
-            st.x = st.tx;
-            st.y = st.ty;
-            st.walking = false;
-            el.style.left = st.x.toFixed(2) + '%';
-            el.style.top = st.y.toFixed(2) + '%';
-            el.classList.remove('is-walking');
+
+            // Tự động trượt camera theo nhân vật của mình (trừ khi người dùng vừa kéo tay)
+            if (uid === me.sessionId && (Date.now() - lastManualPanTime > 2200)) {
+              centerCameraOnMe(false);
+            }
+          } else {
+            if (st.walking || st.running) {
+              st.x = st.tx;
+              st.y = st.ty;
+              st.walking = false;
+              st.running = false;
+              el.style.left = st.x.toFixed(2) + '%';
+              el.style.top = st.y.toFixed(2) + '%';
+              el.classList.remove('is-walking', 'is-running');
+            }
+            // Vừa chạy tới nơi thì lập tức ngồi vào bàn 3D
+            if (uid === me.sessionId && pendingSitTableId) {
+              const targetId = pendingSitTableId;
+              pendingSitTableId = null;
+              sitAtTable(targetId);
+            }
           }
         }
       }
@@ -2245,20 +2313,31 @@
     requestAnimationFrame(walkAnimationLoop);
 
     function handleFloorWalk(e) {
+      if (didDragViewport) { didDragViewport = false; return; }
       if (!me || currentRoom) return;
+
+      // Hủy lệnh chạy tới bàn nếu người chơi chạm đi dạo chỗ khác
+      if (pendingSitTableId) {
+        pendingSitTableId = null;
+        renderTablesGrid3();
+      }
+
       const floor = document.getElementById('cryptFloor');
       const rect = floor.getBoundingClientRect();
-      const x = Math.max(7, Math.min(93, ((e.clientX - rect.left) / rect.width) * 100));
-      const y = Math.max(18, Math.min(96, ((e.clientY - rect.top) / rect.height) * 100));
+      const x = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(20, Math.min(96, ((e.clientY - rect.top) / rect.height) * 100));
+      lastManualPanTime = 0; // Cho phép camera trượt theo bước đi
+
       if (!walkerStates[me.sessionId]) {
-        walkerStates[me.sessionId] = { x, y, tx: x, ty: y, facingLeft: false, walking: false };
+        walkerStates[me.sessionId] = { x, y, tx: x, ty: y, facingLeft: false, walking: false, running: false };
       } else {
         walkerStates[me.sessionId].tx = x;
         walkerStates[me.sessionId].ty = y;
+        walkerStates[me.sessionId].running = false;
       }
-      socket.emit('lobby_move', { x: Math.round(x), y: Math.round(y) });
+      socket.emit('lobby_move', { x: Math.round(x), y: Math.round(y), running: false });
     }
-    // ================= NGỒI VÀO 1 TRONG 5 BÀN TRÒN =================
+    // ================= NGỒI VÀO BÀN TRÒN =================
     function sitAtTable(tableId) {
       socket.emit('sit_table', { tableId }, (res) => {
         if (!res || !res.ok) return alert(res?.msg || 'Không thể ngồi vào bàn này!');
@@ -2268,6 +2347,7 @@
 
     function enterRoomView(room) {
       currentRoom = room;
+      pendingSitTableId = null;
       spectatorRevealSecrets = false;
       showFactsExpanded = false;
       showTopicDescMobile = false;
@@ -2292,6 +2372,8 @@
     function leaveRoom() {
       socket.emit('leave_room');
       currentRoom = null;
+      pendingSitTableId = null;
+      needInitialCameraCenter = true;
       drawerTab = 'lobby';
       drawerOpen = false;
       document.getElementById('roomScreen').classList.add('hidden');
@@ -2300,6 +2382,7 @@
       renderLobby(latestLobby);
       renderAdminPanel();
       renderChatDrawer();
+      requestAnimationFrame(() => centerCameraOnMe(true));
     }
 
     socket.on('room_update', (room) => {
@@ -2315,6 +2398,8 @@
     socket.on('kicked_to_lobby', (msg) => {
       alert(msg);
       currentRoom = null;
+      pendingSitTableId = null;
+      needInitialCameraCenter = true;
       drawerTab = 'lobby';
       drawerOpen = false;
       document.getElementById('roomScreen').classList.add('hidden');
@@ -2323,6 +2408,7 @@
       renderLobby(latestLobby);
       renderAdminPanel();
       renderChatDrawer();
+      requestAnimationFrame(() => centerCameraOnMe(true));
     });
 
     // ================= ĐỘNG TÁC TƯƠNG TÁC GÓC NHÌN 3D =================
@@ -2354,7 +2440,6 @@
       socket.emit('room_emote', { emote });
       showMyEmoteToast(`Bạn vừa làm: ${EMOTE_META[emote].label}`);
 
-      // Khi đấu với Robot AI: Robot phản hồi động tác lại ngay phía đối diện
       if (currentRoom.mode === 'pvai') {
         const aiReplyMap = {
           wave: 'wave',
@@ -2385,20 +2470,27 @@
       document.getElementById('btnToggleHubSize').textContent = hubMinimized ? '📖 Mở bảng đấu' : '👁️ Soi đối thủ';
     }
 
-    // ================= RENDER GÓC NHÌN THỨ NHẤT 3D =================
+    // ================= RENDER ĐỐI THỦ TO RÕ GÓC NHÌN THỨ NHẤT 3D =================
     function renderFirstPersonOpponent(room) {
       const zone = document.getElementById('fp3dOpponentLayer');
       if (!zone) return;
       const isMobile = window.innerWidth <= 700;
-      const charW = isMobile ? 148 : 210;
-      const charH = isMobile ? 138 : 196;
+      const isSpectator = room.role === 'spectator';
+
+      // Phóng to đối thủ để nhìn cực rõ mặt, mũ, kính, áo và động tác phía trên bảng xuyên thấu
+      const charW = isSpectator
+        ? (isMobile ? 160 : 245)
+        : (isMobile ? 225 : 320);
+      const charH = isSpectator
+        ? (isMobile ? 150 : 230)
+        : (isMobile ? 210 : 300);
 
       const buildUnit = (pl, side) => {
         if (!pl) {
           return `
             <div class="fp-char-card">
-              <div class="fp-nametag" style="opacity:0.8;">⏳ Ghế đối diện đang trống...</div>
-              <div style="width:${isMobile ? 96 : 124}px; height:${isMobile ? 96 : 124}px; border-radius:50%; border:2px dashed rgba(251,191,36,0.45); background:rgba(12,8,6,0.45); display:flex; align-items:center; justify-content:center; color:#fcd34d; font-size:${isMobile ? 32 : 42}px; margin-bottom:10px;">🪑</div>
+              <div class="fp-nametag" style="opacity:0.85;">⏳ Ghế đối diện đang trống...</div>
+              <div style="width:${isMobile ? 120 : 160}px; height:${isMobile ? 120 : 160}px; border-radius:50%; border:2px dashed rgba(251,191,36,0.48); background:rgba(12,8,6,0.45); display:flex; align-items:center; justify-content:center; color:#fcd34d; font-size:${isMobile ? 40 : 54}px; margin-top:8px;">🪑</div>
             </div>
           `;
         }
@@ -3050,7 +3142,7 @@
 
     window.addEventListener('resize', () => {
       if (currentRoom) renderFirstPersonOpponent(currentRoom);
-      else if (me) renderTablesGrid5();
+      else if (me) renderTablesGrid3();
     });
   </script>
 </body>
