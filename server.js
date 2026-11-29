@@ -30,6 +30,52 @@ const API_OPPONENT_KEY = [
 ].join(".");
 
 const cachedModelsByKey = {};
+// ================= TỰ ĐỘNG TEST API KHI CÓ NGƯỜI ĐẦU TIÊN VÀO =================
+let apiStatus = {
+  state: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
+  message: 'Đang load API vui lòng chờ...',
+  lastChecked: 0
+};
+let apiTestPromise = null;
+
+function broadcastApiStatus() {
+  io.emit('api_status_update', apiStatus);
+}
+
+async function ensureApiTested(force = false) {
+  if (!force && apiStatus.state === 'ready' && (Date.now() - apiStatus.lastChecked < 15 * 60 * 1000)) {
+    return apiStatus;
+  }
+  if (apiTestPromise) return apiTestPromise;
+
+  apiStatus = { state: 'loading', message: 'Đang load API vui lòng chờ...', lastChecked: Date.now() };
+  broadcastApiStatus();
+
+  apiTestPromise = (async () => {
+    try {
+      await Promise.all([
+        callGeminiText(API_OPPONENT_KEY, 'Chỉ trả lời đúng 1 chữ OK.', 'ping', 0.1),
+        callGeminiText(API_GAMEMASTER_KEY, 'Chỉ trả lời đúng 1 chữ OK.', 'ping', 0.1)
+      ]);
+      apiStatus = { state: 'ready', message: '', lastChecked: Date.now() };
+      broadcastApiStatus();
+    } catch (err) {
+      console.error('Test API loi:', err.message);
+      apiStatus = { state: 'error', message: 'Đang load API vui lòng chờ... (thử lại)', lastChecked: Date.now() };
+      broadcastApiStatus();
+      setTimeout(() => {
+        if (apiStatus.state === 'error' && io.engine.clientsCount > 0) {
+          ensureApiTested(true);
+        }
+      }, 6000);
+    } finally {
+      apiTestPromise = null;
+    }
+    return apiStatus;
+  })();
+
+  return apiTestPromise;
+}
 
 const VALID_ANSWERS = ['YES', 'NO', 'MAYBE', 'PROBABLY_NO', 'DONT_KNOW'];
 
@@ -1092,7 +1138,7 @@ async function startMatchInRoom(room) {
     if (room.usedTargets.length > 40) room.usedTargets = room.usedTargets.slice(-40);
 
     room.status = 'playing';
-    room.turnSide = 'p1';
+    room.turnSide = room.mode === 'pvai' ? 'p2' : 'p1';
     room.turnPhase = 'asking';
   } catch (err) {
     console.error('Loi tao van moi:', err.message);
@@ -1101,10 +1147,12 @@ async function startMatchInRoom(room) {
     if (rooms[room.id]) {
       broadcastRoom(room);
       broadcastLobby();
+      // Trong chế độ 1vAI: AI hỏi câu đầu tiên ngay khi ván bắt đầu
+      if (room.mode === 'pvai' && room.status === 'playing' && room.turnSide === 'p2') {
+        triggerAITurn(room);
+      }
     }
   }
-}
-
 async function triggerAITurn(room) {
   if (!room || room.status !== 'playing' || room.mode !== 'pvai') return;
   if (room.turnSide !== 'p2' || room.turnPhase !== 'asking') return;
@@ -1263,6 +1311,8 @@ function removeSessionFromRoom(sessionId, reasonMsg = '') {
 io.on('connection', (socket) => {
   socket.emit('lobby_update', getLobbyState());
   socket.emit('lobby_chat_update', lobbyChat);
+  socket.emit('api_status_update', apiStatus);
+  ensureApiTested();
 
   // 1. NHẬP TÊN VÀO SẢNH (CÓ SESSION ID ĐỂ TỰ NỐI LẠI KHI RỚT MẠNG)
   socket.on('enter_lobby', ({ name, avatar, sessionId }, cb) => {
@@ -1417,6 +1467,10 @@ io.on('connection', (socket) => {
     roomCounter += 1;
     const roomId = `ROOM_${roomCounter}`;
     const validMode = mode === 'pvai' ? 'pvai' : 'pvp';
+    if (validMode === 'pvai' && apiStatus.state !== 'ready') {
+      ensureApiTested();
+      return cb({ ok: false, msg: 'Đang load API, vui lòng chờ xong rồi bấm lại nhé!' });
+    }
     const validDiff = difficulty === 'hard' ? 'hard' : 'easy';
     const validPref = TOPIC_CONFIGS[topicPref] ? topicPref : 'hot_drama';
     const title = (roomName || '').trim().slice(0, 32) || (
