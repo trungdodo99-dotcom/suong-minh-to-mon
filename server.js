@@ -1025,7 +1025,7 @@ const socketToSession = {};  // socketId -> sessionId
 const disconnectTimers = {}; // sessionId -> Timeout
 const DISCONNECT_GRACE_MS = 180000; // Giữ ghế 3 phút
 
-const TABLE_IDS = ['TABLE_1', 'TABLE_2', 'TABLE_3', 'TABLE_4', 'TABLE_5'];
+const TABLE_IDS = ['TABLE_1', 'TABLE_2', 'TABLE_3'];
 const rooms = {};
 const lobbyChat = [];
 
@@ -1099,7 +1099,7 @@ function resetTableToEmpty(room) {
 }
 
 // Khởi tạo cố định đúng 5 bàn tròn gỗ xưa
-for (let i = 1; i <= 5; i++) {
+for (let i = 1; i <= 3; i++) {
   rooms[`TABLE_${i}`] = createEmptyTable(i);
 }
 
@@ -2255,12 +2255,12 @@ io.on('connection', (socket) => {
     broadcastLobby();
   });
 
-  socket.on('lobby_move', ({ x, y }) => {
+  socket.on('lobby_move', ({ x, y, running }) => {
     const user = getUserBySocket(socket.id);
     if (!user || user.roomId) return;
-    user.x = Math.max(7, Math.min(93, Number(x) || 50));
+    user.x = Math.max(6, Math.min(94, Number(x) || 50));
     user.y = Math.max(18, Math.min(96, Number(y) || 85));
-    io.emit('lobby_player_moved', { id: user.sessionId, x: user.x, y: user.y });
+    io.emit('lobby_player_moved', { id: user.sessionId, x: user.x, y: user.y, running: Boolean(running) });
   });
 
   socket.on('room_emote', ({ emote }) => {
