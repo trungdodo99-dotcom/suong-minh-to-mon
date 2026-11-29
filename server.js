@@ -15,6 +15,46 @@ const io = new Server(server, {
 app.use(express.static(path.join(__dirname, 'public')));
 
 const USED_TARGETS_FILE = path.join(__dirname, 'used_targets.json');
+const ADMIN_STATS_FILE = path.join(__dirname, 'admin_stats.json');
+const ADMIN_PASSWORD = '1';
+
+function isAdminUser(name) {
+  return (name || '').trim().toLowerCase() === 'trungdq';
+}
+
+// ================= THỐNG KÊ QUẢN LÝ (ACC Trungdq) =================
+let adminStats = {
+  serverStartedAt: Date.now(),
+  totalLogins: 0,
+  totalRoomsCreated: 0,
+  loginLogs: [],
+  roomLogs: []
+};
+
+function loadAdminStats() {
+  try {
+    if (fs.existsSync(ADMIN_STATS_FILE)) {
+      const saved = JSON.parse(fs.readFileSync(ADMIN_STATS_FILE, 'utf8'));
+      adminStats.totalLogins = Number(saved.totalLogins) || 0;
+      adminStats.totalRoomsCreated = Number(saved.totalRoomsCreated) || 0;
+      adminStats.loginLogs = Array.isArray(saved.loginLogs) ? saved.loginLogs.slice(0, 200) : [];
+      adminStats.roomLogs = Array.isArray(saved.roomLogs) ? saved.roomLogs.slice(0, 200) : [];
+    }
+  } catch (e) {}
+}
+
+function saveAdminStats() {
+  try {
+    fs.writeFileSync(ADMIN_STATS_FILE, JSON.stringify({
+      totalLogins: adminStats.totalLogins,
+      totalRoomsCreated: adminStats.totalRoomsCreated,
+      loginLogs: adminStats.loginLogs.slice(0, 200),
+      roomLogs: adminStats.roomLogs.slice(0, 200)
+    }, null, 2), 'utf8');
+  } catch (e) {}
+}
+
+loadAdminStats();
 
 // ================= CẤU HÌNH 2 GEMINI API KEY =================
 // 1. API CŨ: Quản trò (Chọn chủ đề, bốc nhân vật không trùng & chấm/công bố kết quả)
@@ -55,8 +95,8 @@ async function ensureApiTested(force = false) {
   apiTestPromise = (async () => {
     try {
       await Promise.all([
-        callGeminiText(API_OPPONENT_KEY, 'Chỉ trả lời đúng 1 chữ OK.', 'ping', 0.1),
-        callGeminiText(API_GAMEMASTER_KEY, 'Chỉ trả lời đúng 1 chữ OK.', 'ping', 0.1)
+        callGeminiText(API_OPPONENT_KEY, 'Chỉ trả lời đúng 1 chữ OK.', 'ping', 0.1, 12000),
+        callGeminiText(API_GAMEMASTER_KEY, 'Chỉ trả lời đúng 1 chữ OK.', 'ping', 0.1, 12000)
       ]);
       apiStatus = { state: 'ready', message: '', lastChecked: Date.now() };
       broadcastApiStatus();
@@ -99,12 +139,25 @@ const GENERIC_ATTRIBUTE_WORDS = [
   'am nhac', 'dien anh', 'the thao', 'bong da', 'cong nghe', 'lich su', 'thoi trang', 'hai huoc', 'drama', 'scandal', 'noi tieng', 'mien bac', 'mien nam', 'mien trung', 'ha noi', 'sai gon', 'tp hcm'
 ];
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    const data = await res.json();
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function getAvailableGeminiModels(apiKey) {
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`, {
-      headers: { 'x-goog-api-key': apiKey }
-    });
-    const data = await res.json();
+    const data = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`,
+      { headers: { 'x-goog-api-key': apiKey } },
+      10000
+    );
     if (!data?.models) return [];
 
     const validModels = data.models
@@ -128,7 +181,7 @@ async function getAvailableGeminiModels(apiKey) {
   }
 }
 
-async function callGeminiText(apiKey, systemInstruction, userPrompt, temperature = 0.8) {
+async function callGeminiText(apiKey, systemInstruction, userPrompt, temperature = 0.8, timeoutMs = 15000) {
   const key = (apiKey || '').trim();
   if (!key) throw new Error('Thieu API Key');
 
@@ -155,7 +208,7 @@ async function callGeminiText(apiKey, systemInstruction, userPrompt, temperature
   for (const modelName of candidates) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${key}`;
-      const res = await fetch(url, {
+      const data = await fetchWithTimeout(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -168,9 +221,8 @@ async function callGeminiText(apiKey, systemInstruction, userPrompt, temperature
             temperature
           }
         })
-      });
+      }, timeoutMs);
 
-      const data = await res.json();
       if (data?.error) {
         lastErr = `[${modelName}] ${data.error.message}`;
         if (cachedModelsByKey[key] === modelName) delete cachedModelsByKey[key];
@@ -185,7 +237,8 @@ async function callGeminiText(apiKey, systemInstruction, userPrompt, temperature
         return text;
       }
     } catch (err) {
-      lastErr = err.message;
+      lastErr = err.name === 'AbortError' ? `[${modelName}] Timeout` : err.message;
+      if (cachedModelsByKey[key] === modelName) delete cachedModelsByKey[key];
     }
   }
 
@@ -227,7 +280,6 @@ function detectDirectNameQuestion(qText, targetSecret) {
   const cleanQ = (qText || '').trim();
   const qNorm = normalizeVN(cleanQ);
 
-  // 1. Khớp trực tiếp tên hoặc biệt danh của đáp án thật
   const targetNames = [targetSecret?.name, ...(targetSecret?.aliases || [])].filter(Boolean);
   for (const tn of targetNames) {
     const tnNorm = normalizeVN(tn);
@@ -236,7 +288,6 @@ function detectDirectNameQuestion(qText, targetSecret) {
     }
   }
 
-  // 2. Bắt mẫu câu hỏi đích danh tên riêng: "Có phải (là) [Tên Riêng] không / phải không / đúng không?"
   const pattern = /(?:có phải(?:\s+là)?|phải là|đáp án(?:\s+của bạn)?(?:\s+có phải)?\s+là|nhân vật(?:\s+này|\s+của bạn)?(?:\s+có phải)?\s+là|đối tượng(?:\s+này|\s+của bạn)?(?:\s+có phải)?\s+là|hãng(?:\s+xe)?(?:\s+này)?(?:\s+có phải)?\s+là|món(?:\s+ăn)?(?:\s+này)?(?:\s+có phải)?\s+là|người này(?:\s+có phải)?\s+là|tên(?:\s+của)?(?:\s+nhân vật này|\s+người này)?\s+là)\s+["'“”]?([^?,"'“”]{2,44}?)["'“”]?\s*(?:không|ko|k|phải không|đúng không|nhỉ|chứ|\?)+$/i;
   const m = cleanQ.match(pattern);
   if (m && m[1]) {
@@ -398,7 +449,7 @@ const TOPIC_CONFIGS = {
   }
 };
 
-// ================= KHO DỮ LIỆU SẴN (ƯU TIÊN BỐC HẾT RỒI MỚI GỌI AI NGOÀI) =================
+// ================= KHO DỮ LIỆU SẴN (55+ ANIME, 55+ MÓN ĂN VN & KHO CÁC CHỦ ĐỀ KHÁC) =================
 const FALLBACK_DECKS = {
   vn_showbiz: {
     topicName: 'Nghệ Sĩ & Nhân Vật Hot Showbiz Việt',
@@ -598,14 +649,24 @@ const FALLBACK_DECKS = {
   }
 };
 
+function getLocalDeckForTopic(topicPref) {
+  if (FALLBACK_DECKS[topicPref]) return FALLBACK_DECKS[topicPref];
+  const deckKeys = Object.keys(FALLBACK_DECKS);
+  if (topicPref === 'hot_drama') {
+    return FALLBACK_DECKS[Math.random() < 0.7 ? 'vn_showbiz' : 'global_star'];
+  }
+  const randomKey = deckKeys[Math.floor(Math.random() * deckKeys.length)];
+  return FALLBACK_DECKS[randomKey];
+}
+
 // ================= HÀM QUẢN TRÒ (DÙNG API CŨ) =================
 async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) {
   const cfg = TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.random;
   const blocked = getBlockedTargets(topicPref, roomUsed);
   const blockedNormSet = new Set(blocked.map(normalizeVN));
 
-  // ƯU TIÊN BỐC HẾT KHO SẴN TRONG FALLBACK_DECKS TRƯỚC; HẾT SẠCH (< 2 THẺ) MỚI GỌI AI TẠO MỚI BÊN NGOÀI
-  if (FALLBACK_DECKS[topicPref]) {
+  // 1. RIÊNG 2 CHỦ ĐỀ 55+ THẺ (anime, vn_food): Ưu tiên chọn kho có sẵn; chỉ gọi API khi bị rule trùng (< 2 thẻ mới)
+  if ((topicPref === 'anime' || topicPref === 'vn_food') && FALLBACK_DECKS[topicPref]) {
     const deck = FALLBACK_DECKS[topicPref];
     const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
     if (freshItems.length >= 2) {
@@ -615,11 +676,26 @@ async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) 
         topic: { name: deck.topicName, description: deck.topicDescription },
         p1Secret: shuffled[0],
         p2Secret: shuffled[1],
-        source: 'LOCAL_DECK_FIRST'
+        source: 'LOCAL_RICH_55'
+      };
+    }
+  } else if (Math.random() < 0.2) {
+    // 2. CÁC CHỦ ĐỀ CÒN LẠI: 20% lấy kho có sẵn (nếu còn >= 2 thẻ không trùng), 80% ưu tiên gọi API
+    const deck = getLocalDeckForTopic(topicPref);
+    const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
+    if (freshItems.length >= 2) {
+      const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
+      rememberUsedTargets(topicPref, [shuffled[0].name, shuffled[1].name]);
+      return {
+        topic: { name: deck.topicName, description: deck.topicDescription },
+        p1Secret: shuffled[0],
+        p2Secret: shuffled[1],
+        source: 'LOCAL_DECK_20PCT'
       };
     }
   }
 
+  // 3. GỌI GEMINI API (80% các chủ đề thường, hoặc khi 2 chủ đề 55+ đã hết thẻ chưa trùng)
   for (let attempt = 0; attempt < 2; attempt++) {
     const randomSubAngle = cfg.subAngles[Math.floor(Math.random() * cfg.subAngles.length)];
     const randomSeed = Math.floor(10000 + Math.random() * 90000);
@@ -657,7 +733,7 @@ ${avoidStr}
 Hãy tạo vòng chơi mới thật cuốn hút!`;
 
     try {
-      const raw = await callGeminiText(API_GAMEMASTER_KEY, systemPrompt, userPrompt, 1.0);
+      const raw = await callGeminiText(API_GAMEMASTER_KEY, systemPrompt, userPrompt, 1.0, 15000);
       const parsed = extractJSON(raw);
       if (
         parsed &&
@@ -699,16 +775,8 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
     }
   }
 
-  // Fallback cuối cùng nếu API lỗi khi kho đã cạn -> tự làm mới kho
-  const deckKeys = Object.keys(FALLBACK_DECKS);
-  let chosenDeck = FALLBACK_DECKS[topicPref];
-  if (!chosenDeck) {
-    const randomKey = topicPref === 'hot_drama'
-      ? (Math.random() < 0.7 ? 'vn_showbiz' : 'global_star')
-      : deckKeys[Math.floor(Math.random() * deckKeys.length)];
-    chosenDeck = FALLBACK_DECKS[randomKey];
-  }
-
+  // 4. FALLBACK KHI API BỊ LỖI
+  const chosenDeck = getLocalDeckForTopic(topicPref);
   let freshItems = chosenDeck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
   if (freshItems.length < 2) {
     usedTargetsByTopic[topicPref] = [];
@@ -722,7 +790,7 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
     topic: { name: chosenDeck.topicName, description: chosenDeck.topicDescription },
     p1Secret: shuffled[0],
     p2Secret: shuffled[1],
-    source: 'FALLBACK'
+    source: 'FALLBACK_ERROR'
   };
 }
 
@@ -752,7 +820,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
 Người chơi "${guesserName}" chốt đáp án: "${guessText}"`;
 
   try {
-    const raw = await callGeminiText(API_GAMEMASTER_KEY, sys, usr, 0.15);
+    const raw = await callGeminiText(API_GAMEMASTER_KEY, sys, usr, 0.15, 14000);
     const parsed = extractJSON(raw);
     if (parsed && typeof parsed.correct === 'boolean') {
       const ann = String(parsed.announcement || '').trim();
@@ -807,7 +875,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ: {"answer": "YES"|"NO"|"MAYBE"|"PROBABLY_NO"|"D
   const usr = `Đối thủ hỏi bạn: "${questionText}"`;
 
   try {
-    const raw = await callGeminiText(API_OPPONENT_KEY, sys, usr, 0.25);
+    const raw = await callGeminiText(API_OPPONENT_KEY, sys, usr, 0.25, 14000);
     const parsed = extractJSON(raw);
     if (parsed && VALID_ANSWERS.includes(parsed.answer)) {
       return {
@@ -886,7 +954,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ:
       const extraNote = attempt === 1
         ? '\nNHẮC LẠI NGHIÊM NGẶT: BẮT BUỘC trả về "action": "ask" với một câu hỏi về ĐẶC ĐIỂM / THUỘC TÍNH chung, TUYỆT ĐỐI KHÔNG nhắc tên đối tượng cụ thể nào!'
         : '';
-      const raw = await callGeminiText(API_OPPONENT_KEY, sys, usr + extraNote, 0.5);
+      const raw = await callGeminiText(API_OPPONENT_KEY, sys, usr + extraNote, 0.5, 14000);
       const parsed = extractJSON(raw);
 
       if (parsed && parsed.text) {
@@ -994,8 +1062,32 @@ function getLobbyState() {
   };
 }
 
+function getAdminPayload() {
+  const onlineCount = Object.values(sessions).filter(u => !u.disconnected).length;
+  const activeRoomsCount = Object.keys(rooms).length;
+  return {
+    serverStartedAt: adminStats.serverStartedAt,
+    totalLogins: adminStats.totalLogins,
+    totalRoomsCreated: adminStats.totalRoomsCreated,
+    onlineCount,
+    activeRoomsCount,
+    loginLogs: adminStats.loginLogs.slice(0, 100),
+    roomLogs: adminStats.roomLogs.slice(0, 100)
+  };
+}
+
+function broadcastAdminStats() {
+  const payload = getAdminPayload();
+  for (const u of Object.values(sessions)) {
+    if (!u.disconnected && u.socketId && isAdminUser(u.name)) {
+      io.to(u.socketId).emit('admin_stats_update', payload);
+    }
+  }
+}
+
 function broadcastLobby() {
   io.emit('lobby_update', getLobbyState());
+  broadcastAdminStats();
 }
 
 function serializeRoomForSession(room, viewerSessionId) {
@@ -1071,6 +1163,7 @@ function broadcastRoom(room) {
 
 function recordMatchResult(room, winnerSide, reason) {
   if (room.status === 'finished') return;
+  room.actionToken = (room.actionToken || 0) + 1;
   room.status = 'finished';
   room.winnerSide = winnerSide;
   room.winReason = reason;
@@ -1085,6 +1178,9 @@ function recordMatchResult(room, winnerSide, reason) {
 
 function resetRoomForRestart(room, noteText = '') {
   if (!room) return;
+  // Tăng roundToken & actionToken để hủy mọi phản hồi API cũ đang lag
+  room.roundToken = (room.roundToken || 0) + 1;
+  room.actionToken = (room.actionToken || 0) + 1;
   room.status = 'waiting';
   room.topic = { name: '', description: '' };
   room.winnerSide = null;
@@ -1110,6 +1206,10 @@ function resetRoomForRestart(room, noteText = '') {
 
 async function startMatchInRoom(room) {
   if (!room || !room.players.p1 || !room.players.p2) return;
+  room.roundToken = (room.roundToken || 0) + 1;
+  room.actionToken = (room.actionToken || 0) + 1;
+  const myRoundToken = room.roundToken;
+
   room.status = 'generating';
   room.winnerSide = null;
   room.winReason = '';
@@ -1130,7 +1230,8 @@ async function startMatchInRoom(room) {
 
   try {
     const round = await generateRoundWithGameMaster(room.topicPref, room.usedTargets);
-    if (!rooms[room.id]) return;
+    // Nếu trong lúc chờ API, phòng bị đóng hoặc đã bấm ván khác -> bỏ qua kết quả cũ
+    if (!rooms[room.id] || room.roundToken !== myRoundToken) return;
 
     room.topic = round.topic;
     room.players.p1.secret = round.p1Secret;
@@ -1141,11 +1242,12 @@ async function startMatchInRoom(room) {
     room.status = 'playing';
     room.turnSide = room.mode === 'pvai' ? 'p2' : 'p1';
     room.turnPhase = 'asking';
+    room.actionToken += 1;
   } catch (err) {
     console.error('Loi tao van moi:', err.message);
-    if (rooms[room.id]) room.status = 'waiting';
+    if (rooms[room.id] && room.roundToken === myRoundToken) room.status = 'waiting';
   } finally {
-    if (rooms[room.id]) {
+    if (rooms[room.id] && room.roundToken === myRoundToken) {
       broadcastRoom(room);
       broadcastLobby();
       // Trong chế độ 1vAI: AI tự động hỏi câu đầu tiên ngay khi ván bắt đầu
@@ -1158,14 +1260,24 @@ async function startMatchInRoom(room) {
 
 async function triggerAITurn(room) {
   if (!room || room.status !== 'playing' || room.mode !== 'pvai') return;
-  if (room.turnSide !== 'p2' || room.turnPhase !== 'asking') return;
+  if (room.turnSide !== 'p2' || room.turnPhase !== 'asking' || room.aiThinking || room.pendingQuestion) return;
+
+  const myRoundToken = room.roundToken;
+  room.actionToken = (room.actionToken || 0) + 1;
+  const myActionToken = room.actionToken;
 
   room.aiThinking = true;
   broadcastRoom(room);
 
   try {
     await new Promise(r => setTimeout(r, 900));
-    if (!rooms[room.id] || room.status !== 'playing' || room.turnSide !== 'p2') return;
+    if (
+      !rooms[room.id] ||
+      room.status !== 'playing' ||
+      room.roundToken !== myRoundToken ||
+      room.actionToken !== myActionToken ||
+      room.turnSide !== 'p2'
+    ) return;
 
     const aiHistory = room.qaHistory.filter(item => !item.isHint && !item.isSystem && item.bySide === 'p2');
     const decision = await aiOpponentThinkAndAct(
@@ -1175,7 +1287,14 @@ async function triggerAITurn(room) {
       room.players.p1.secret
     );
 
-    if (!rooms[room.id] || room.status !== 'playing' || room.turnSide !== 'p2') return;
+    // Chặn phản hồi API lag từ lượt cũ / ván cũ
+    if (
+      !rooms[room.id] ||
+      room.status !== 'playing' ||
+      room.roundToken !== myRoundToken ||
+      room.actionToken !== myActionToken ||
+      room.turnSide !== 'p2'
+    ) return;
     room.aiThinking = false;
 
     if (decision.action === 'guess') {
@@ -1190,7 +1309,12 @@ async function triggerAITurn(room) {
         room.topic.name
       );
 
-      if (!rooms[room.id] || room.status !== 'playing') return;
+      if (
+        !rooms[room.id] ||
+        room.status !== 'playing' ||
+        room.roundToken !== myRoundToken ||
+        room.actionToken !== myActionToken
+      ) return;
       room.judgingGuess = false;
 
       room.qaHistory.push({
@@ -1211,6 +1335,7 @@ async function triggerAITurn(room) {
       } else {
         room.turnSide = 'p1';
         room.turnPhase = 'asking';
+        room.actionToken += 1;
         broadcastRoom(room);
         return;
       }
@@ -1224,15 +1349,17 @@ async function triggerAITurn(room) {
         time: Date.now()
       };
       room.turnPhase = 'answering';
+      room.actionToken += 1;
       broadcastRoom(room);
     }
   } catch (err) {
     console.error('Loi luot AI:', err.message);
-    if (rooms[room.id]) {
+    if (rooms[room.id] && room.roundToken === myRoundToken && room.actionToken === myActionToken) {
       room.aiThinking = false;
       room.judgingGuess = false;
       room.turnSide = 'p1';
       room.turnPhase = 'asking';
+      room.actionToken += 1;
       broadcastRoom(room);
     }
   }
@@ -1257,6 +1384,9 @@ function removeSessionFromRoom(sessionId, reasonMsg = '') {
   else if (room.players.p2 && room.players.p2.sessionId === sessionId) leavingSide = 'p2';
 
   if (!leavingSide) return;
+
+  room.roundToken = (room.roundToken || 0) + 1;
+  room.actionToken = (room.actionToken || 0) + 1;
 
   if (room.mode === 'pvai') {
     Object.keys(room.spectators).forEach(specSessId => {
@@ -1317,11 +1447,20 @@ io.on('connection', (socket) => {
   socket.emit('api_status_update', apiStatus);
   ensureApiTested();
 
-  // 1. NHẬP TÊN VÀO SẢNH (CÓ SESSION ID ĐỂ TỰ NỐI LẠI KHI RỚT MẠNG)
-  socket.on('enter_lobby', ({ name, avatar, sessionId }, cb) => {
+  // 1. NHẬP TÊN VÀO SẢNH (CHỈ ACC Trungdq CẦN MẬT KHẨU LÀ "1")
+  socket.on('enter_lobby', ({ name, avatar, sessionId, adminPassword }, cb) => {
     const cleanName = (name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
     if (!cleanName || cleanName.length < 2) {
       return cb({ ok: false, msg: 'Tên hiển thị phải có ít nhất 2 ký tự!' });
+    }
+
+    const adminFlag = isAdminUser(cleanName);
+    if (adminFlag && String(adminPassword ?? '').trim() !== ADMIN_PASSWORD) {
+      return cb({
+        ok: false,
+        requireAdminPassword: true,
+        msg: 'Tài khoản quản lý cần nhập đúng mật khẩu!'
+      });
     }
 
     const sid = (sessionId || '').trim().slice(0, 64) || `S_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -1365,13 +1504,23 @@ io.on('connection', (socket) => {
       broadcastRoom(room);
     }
 
+    adminStats.totalLogins += 1;
+    adminStats.loginLogs.unshift({
+      name: u.name,
+      avatar: u.avatar,
+      time: Date.now()
+    });
+    if (adminStats.loginLogs.length > 200) adminStats.loginLogs.pop();
+    saveAdminStats();
+
     broadcastLobby();
     return cb({
       ok: true,
-      user: { sessionId: sid, name: u.name, avatar: u.avatar },
+      user: { sessionId: sid, name: u.name, avatar: u.avatar, isAdmin: adminFlag },
       lobby: getLobbyState(),
       lobbyChat,
-      room: resumedRoom
+      room: resumedRoom,
+      adminStats: adminFlag ? getAdminPayload() : null
     });
   });
 
@@ -1408,16 +1557,23 @@ io.on('connection', (socket) => {
       }
 
       broadcastLobby();
+      const adminFlag = isAdminUser(user.name);
       return cb && cb({
         ok: true,
-        user: { sessionId: sid, name: user.name, avatar: user.avatar },
+        user: { sessionId: sid, name: user.name, avatar: user.avatar, isAdmin: adminFlag },
         lobby: getLobbyState(),
         lobbyChat,
-        room: roomData
+        room: roomData,
+        adminStats: adminFlag ? getAdminPayload() : null
       });
     }
 
     const cleanName = (name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+    // Nếu là acc quản lý mà phiên cũ trên server đã hết hạn -> yêu cầu đăng nhập lại có mật khẩu
+    if (isAdminUser(cleanName)) {
+      return cb && cb({ ok: false });
+    }
+
     if (cleanName.length >= 2) {
       sessions[sid] = {
         sessionId: sid,
@@ -1432,10 +1588,11 @@ io.on('connection', (socket) => {
       broadcastLobby();
       return cb && cb({
         ok: true,
-        user: { sessionId: sid, name: cleanName, avatar: sessions[sid].avatar },
+        user: { sessionId: sid, name: cleanName, avatar: sessions[sid].avatar, isAdmin: false },
         lobby: getLobbyState(),
         lobbyChat,
-        room: null
+        room: null,
+        adminStats: null
       });
     }
 
@@ -1491,6 +1648,8 @@ io.on('connection', (socket) => {
       topicPref: validPref,
       status: 'waiting',
       hostSessionId: user.sessionId,
+      roundToken: 0,
+      actionToken: 0,
       players: {
         p1: {
           sessionId: user.sessionId,
@@ -1530,6 +1689,20 @@ io.on('connection', (socket) => {
 
     rooms[roomId] = newRoom;
     user.roomId = roomId;
+
+    adminStats.totalRoomsCreated += 1;
+    adminStats.roomLogs.unshift({
+      roomId,
+      roomName: title,
+      creator: user.name,
+      creatorAvatar: user.avatar,
+      mode: validMode,
+      difficulty: validDiff,
+      topicPref: validPref,
+      time: Date.now()
+    });
+    if (adminStats.roomLogs.length > 200) adminStats.roomLogs.pop();
+    saveAdminStats();
 
     cb({ ok: true, room: serializeRoomForSession(newRoom, user.sessionId) });
     broadcastLobby();
@@ -1665,7 +1838,7 @@ io.on('connection', (socket) => {
     broadcastRoom(room);
   });
 
-  // 8. ĐẶT CÂU HỎI YES/NO
+  // 8. ĐẶT CÂU HỎI YES/NO (CHỐNG TRẢ LỜI CHỒNG CHÉO KHI API LAG)
   socket.on('ask_question', async ({ text }, cb) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Không ở trong phòng!' });
@@ -1681,12 +1854,17 @@ io.on('connection', (socket) => {
     const qText = (text || '').trim().slice(0, 200);
     if (qText.length < 2) return cb && cb({ ok: false, msg: 'Hãy nhập câu hỏi rõ ràng hơn nhé!' });
 
+    const myRoundToken = room.roundToken;
+    room.actionToken = (room.actionToken || 0) + 1;
+    const myActionToken = room.actionToken;
+    const qId = Date.now();
+
     room.pendingQuestion = {
-      id: Date.now(),
+      id: qId,
       bySide: side,
       byName: room.players[side].name,
       text: qText,
-      time: Date.now()
+      time: qId
     };
     room.turnPhase = 'answering';
     if (cb) cb({ ok: true });
@@ -1698,11 +1876,19 @@ io.on('connection', (socket) => {
 
       try {
         const aiRes = await aiOpponentAnswer(room.players.p2.secret, room.topic, qText, room.difficulty);
-        if (!rooms[room.id] || room.status !== 'playing') return;
+        // Nếu đã qua lượt khác hoặc ván khác trong lúc API lag -> hủy kết quả muộn
+        if (
+          !rooms[room.id] ||
+          room.status !== 'playing' ||
+          room.roundToken !== myRoundToken ||
+          room.actionToken !== myActionToken ||
+          !room.pendingQuestion ||
+          room.pendingQuestion.id !== qId
+        ) return;
 
         room.aiThinking = false;
         room.qaHistory.push({
-          id: room.pendingQuestion.id,
+          id: qId,
           bySide: 'p1',
           byName: room.players.p1.name,
           question: qText,
@@ -1714,12 +1900,13 @@ io.on('connection', (socket) => {
         room.pendingQuestion = null;
         room.turnSide = 'p2';
         room.turnPhase = 'asking';
+        room.actionToken += 1;
         broadcastRoom(room);
         broadcastLobby();
 
         triggerAITurn(room);
       } catch (err) {
-        if (rooms[room.id]) {
+        if (rooms[room.id] && room.roundToken === myRoundToken && room.actionToken === myActionToken) {
           room.aiThinking = false;
           broadcastRoom(room);
         }
@@ -1727,7 +1914,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  // 9. TRẢ LỜI 5 MỨC (KHỚP TRỰC TIẾP THEO pendingQuestion.bySide)
+  // 9. TRẢ LỜI 5 MỨC
   socket.on('answer_question', ({ answer, note }, cb) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Không ở trong phòng!' });
@@ -1758,13 +1945,14 @@ io.on('connection', (socket) => {
     room.pendingQuestion = null;
     room.turnSide = mySide;
     room.turnPhase = 'asking';
+    room.actionToken = (room.actionToken || 0) + 1;
 
     if (cb) cb({ ok: true });
     broadcastRoom(room);
     broadcastLobby();
   });
 
-  // 10. CHỐT ĐOÁN ĐÁP ÁN (VÔ SỐ LẦN — QUẢN TRÒ AI CHẤM & CÔNG BỐ)
+  // 10. CHỐT ĐOÁN ĐÁP ÁN (VÔ SỐ LẦN — CHỐNG LỆCH LƯỢT KHI API LAG)
   socket.on('submit_guess', async ({ guessText }, cb) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Không ở trong phòng!' });
@@ -1783,6 +1971,10 @@ io.on('connection', (socket) => {
     const targetSide = side === 'p1' ? 'p2' : 'p1';
     const targetSecret = room.players[targetSide].secret;
 
+    const myRoundToken = room.roundToken;
+    room.actionToken = (room.actionToken || 0) + 1;
+    const myActionToken = room.actionToken;
+
     room.judgingGuess = true;
     if (cb) cb({ ok: true });
     broadcastRoom(room);
@@ -1796,7 +1988,12 @@ io.on('connection', (socket) => {
         room.topic.name
       );
 
-      if (!rooms[room.id] || room.status !== 'playing') return;
+      if (
+        !rooms[room.id] ||
+        room.status !== 'playing' ||
+        room.roundToken !== myRoundToken ||
+        room.actionToken !== myActionToken
+      ) return;
       room.judgingGuess = false;
 
       room.qaHistory.push({
@@ -1817,6 +2014,7 @@ io.on('connection', (socket) => {
 
       room.turnSide = targetSide;
       room.turnPhase = 'asking';
+      room.actionToken += 1;
       broadcastRoom(room);
       broadcastLobby();
 
@@ -1825,7 +2023,7 @@ io.on('connection', (socket) => {
       }
     } catch (err) {
       console.error('Loi cham dap an:', err.message);
-      if (rooms[room.id]) {
+      if (rooms[room.id] && room.roundToken === myRoundToken && room.actionToken === myActionToken) {
         room.judgingGuess = false;
         broadcastRoom(room);
       }
@@ -1868,13 +2066,11 @@ io.on('connection', (socket) => {
     const side = getPlayerSide(room, user);
     if (!side) return cb && cb({ ok: false, msg: 'Chỉ đấu thủ mới được yêu cầu chơi lại!' });
 
-    // Chế độ 1 vs AI -> reset ngay về màn chọn chủ đề/độ khó
     if (room.mode === 'pvai') {
       resetRoomForRestart(room, '🔄 Đã reset ván! Hãy chọn lại chủ đề / độ khó ở góc trên rồi bấm Bắt Đầu.');
       return cb && cb({ ok: true, restarted: true });
     }
 
-    // Nếu đối thủ đã gửi yêu cầu trước đó mà mình cũng bấm Chơi lại -> đồng ý luôn
     if (room.restartRequest && room.restartRequest.bySide !== side) {
       resetRoomForRestart(room, '🔄 Cả 2 bên đã đồng ý chơi lại từ đầu! Chủ phòng hãy chọn lại chủ đề ở góc trên rồi bấm Bắt Đầu.');
       return cb && cb({ ok: true, restarted: true });
@@ -1900,7 +2096,6 @@ io.on('connection', (socket) => {
     const side = getPlayerSide(room, user);
     if (!side) return cb && cb({ ok: false, msg: 'Bạn không phải đấu thủ!' });
 
-    // Người gửi tự hủy yêu cầu
     if (room.restartRequest.bySide === side) {
       if (!accept) {
         room.restartRequest = null;
@@ -1909,7 +2104,6 @@ io.on('connection', (socket) => {
       return cb && cb({ ok: true });
     }
 
-    // Người còn lại bấm OK hoặc Từ chối
     if (accept) {
       resetRoomForRestart(room, '🔄 Cả 2 bên đã đồng ý chơi lại từ đầu! Chủ phòng hãy chọn lại chủ đề ở góc trên rồi bấm Bắt Đầu.');
     } else {
@@ -1924,6 +2118,15 @@ io.on('connection', (socket) => {
       broadcastRoom(room);
     }
     return cb && cb({ ok: true });
+  });
+
+  // 11C. QUẢN LÝ LẤY THỐNG KÊ (CHỈ ACC Trungdq)
+  socket.on('admin_get_stats', (_, cb) => {
+    const user = getUserBySocket(socket.id);
+    if (!user || !isAdminUser(user.name)) {
+      return cb && cb({ ok: false, msg: 'Không có quyền quản lý!' });
+    }
+    return cb && cb({ ok: true, stats: getAdminPayload() });
   });
 
   // 12. CHỦ ĐỘNG RỜI PHÒNG (XÓA GHẾ NGAY)
@@ -1969,5 +2172,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v8 - Full) đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v9 - Full) đang chạy tại: http://localhost:${PORT}`);
 });
