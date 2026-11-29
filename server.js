@@ -1741,7 +1741,7 @@ io.on('connection', (socket) => {
     return cb && cb({ ok: false });
   });
 
-  // 3. CHAT SẢNH CHUNG
+  // 3. CHAT SẢNH CHUNG + HIỆN BONG BÓNG CHAT TRÊN ĐẦU NHÂN VẬT
   socket.on('lobby_chat', ({ text }) => {
     const user = getUserBySocket(socket.id);
     if (!user) return;
@@ -1757,6 +1757,35 @@ io.on('connection', (socket) => {
     });
     if (lobbyChat.length > 60) lobbyChat.shift();
     io.emit('lobby_chat_update', lobbyChat);
+    io.emit('lobby_speech', {
+      sessionId: user.sessionId,
+      name: user.name,
+      text: clean.slice(0, 100),
+      time: Date.now()
+    });
+
+    // Nếu đang ngồi trong bàn thì cũng hiện bong bóng thoại trên đầu cho đối thủ thấy
+    if (user.roomId && rooms[user.roomId]) {
+      const room = rooms[user.roomId];
+      const side = getPlayerSide(room, user);
+      if (side) {
+        const recipients = new Set();
+        if (room.players.p1 && !room.players.p1.isAI) recipients.add(room.players.p1.sessionId);
+        if (room.players.p2 && !room.players.p2.isAI) recipients.add(room.players.p2.sessionId);
+        Object.keys(room.spectators).forEach(s => recipients.add(s));
+        for (const sessId of recipients) {
+          const u = sessions[sessId];
+          if (u && u.socketId && !u.disconnected) {
+            io.to(u.socketId).emit('room_speech_event', {
+              bySide: side,
+              byName: user.name,
+              text: clean.slice(0, 100),
+              time: Date.now()
+            });
+          }
+        }
+      }
+    }
   });
 
   // 4. NGỒI VÀO 1 TRONG 5 BÀN TRÒN CỐ ĐỊNH (VÀO BÀN RỒI MỚI CHỌN CHẾ ĐỘ AI / 1v1 & CHỦ ĐỀ)
@@ -2263,15 +2292,15 @@ io.on('connection', (socket) => {
     io.emit('lobby_player_moved', { id: user.sessionId, x: user.x, y: user.y, running: Boolean(running) });
   });
 
-  socket.on('room_emote', ({ emote }) => {
+  socket.on('room_speech', ({ text }) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return;
     const room = rooms[user.roomId];
     if (!room) return;
     const side = getPlayerSide(room, user);
     if (!side) return;
-    const allowed = ['wave', 'fuck', 'heart', 'think', 'laugh'];
-    if (!allowed.includes(emote)) return;
+    const clean = (text || '').trim().slice(0, 120);
+    if (!clean) return;
 
     const recipientSessions = new Set();
     if (room.players.p1 && !room.players.p1.isAI) recipientSessions.add(room.players.p1.sessionId);
@@ -2281,10 +2310,10 @@ io.on('connection', (socket) => {
     for (const sessId of recipientSessions) {
       const u = sessions[sessId];
       if (u && u.socketId && !u.disconnected) {
-        io.to(u.socketId).emit('room_emote_event', {
+        io.to(u.socketId).emit('room_speech_event', {
           bySide: side,
           byName: user.name,
-          emote,
+          text: clean,
           time: Date.now()
         });
       }
