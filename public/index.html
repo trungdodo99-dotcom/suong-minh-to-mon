@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Là ải là ai? — Đấu Trí Đoán Nhân Vật Yes/No</title>
+  <title>Là ải là ai? — Căn Hầm Đấu Trí 2.5D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="/socket.io/socket.io.js"></script>
   <style>
     :root {
-      --bg-deep: #05131a;
-      --glass: rgba(11, 34, 44, 0.76);
-      --glass-strong: rgba(7, 24, 32, 0.92);
-      --border: rgba(94, 234, 212, 0.22);
+      --bg-deep: #0e0a08;
+      --glass: rgba(24, 17, 13, 0.82);
+      --glass-strong: rgba(16, 11, 8, 0.94);
+      --border: rgba(251, 191, 36, 0.28);
+      --amber-glow: #fbbf24;
       --accent: #2dd4bf;
       --accent-2: #0ea5e9;
-      --gold: #fbbf24;
+      --gold: #f59e0b;
       --danger: #f87171;
       --success: #4ade80;
-      --text: #ecfeff;
-      --muted: #94a3b8;
+      --text: #fef3c7;
+      --muted: #a8a29e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,25 +31,25 @@
       overflow-x: hidden;
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(45, 212, 191, 0.22), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.18), transparent 44%),
-        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.15), transparent 48%),
-        linear-gradient(150deg, #041016 0%, #09222d 55%, #05161f 100%);
+        radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(234, 88, 12, 0.14), transparent 45%),
+        linear-gradient(160deg, #120c09 0%, #1c130e 55%, #0c0806 100%);
       color: var(--text);
     }
 
     .glass {
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
       max-width: 100%;
     }
 
     .hidden { display: none !important; }
 
+    /* ================= BUTTONS & INPUTS ================= */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -62,7 +63,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
-      color: var(--text);
+      color: #fff;
       text-align: center;
       line-height: 1.3;
       max-width: 100%;
@@ -70,77 +71,27 @@
       word-break: break-word;
     }
     .btn:active { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, #14b8a6, #0284c7);
-      box-shadow: 0 4px 16px rgba(20, 184, 166, 0.32);
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: rgba(253, 224, 71, 0.45);
+      box-shadow: 0 5px 18px rgba(217, 119, 6, 0.36);
     }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
 
-    /* MỤC CHƠI VỚI AI VIỀN TỎA SÁNG */
-    .ai-hero-wrap {
-      position: relative;
-      padding: 3px;
-      border-radius: 18px;
-      background: linear-gradient(120deg, #2dd4bf, #38bdf8, #a855f7, #f59e0b, #2dd4bf);
-      background-size: 260% 260%;
-      animation: aiGradientBorder 4s ease infinite, aiOuterGlow 2.4s ease-in-out infinite;
-      margin-bottom: 12px;
-      max-width: 100%;
+    .btn-teal {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      border-color: rgba(94, 234, 212, 0.4);
+      box-shadow: 0 5px 18px rgba(13, 148, 136, 0.35);
     }
-    @keyframes aiGradientBorder {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes aiOuterGlow {
-      0%, 100% { box-shadow: 0 0 14px rgba(45, 212, 191, 0.45), 0 0 28px rgba(139, 92, 246, 0.35); }
-      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.78), 0 0 46px rgba(168, 85, 247, 0.58); }
-    }
-    .ai-hero-inner {
-      background: linear-gradient(135deg, rgba(16, 26, 48, 0.94), rgba(11, 41, 52, 0.94));
-      border-radius: 15px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-    .btn-ai-hero {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #7c3aed 0%, #2563eb 50%, #06b6d4 100%);
-      box-shadow: 0 6px 24px rgba(99, 102, 241, 0.45);
-      border: 1px solid rgba(165, 243, 252, 0.45);
-    }
-    .btn-ai-hero:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
-    .api-loading-blink {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fde047;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px dashed rgba(251, 191, 36, 0.55);
-      animation: apiBlink 1s ease-in-out infinite;
-      word-break: break-word;
-    }
-    @keyframes apiBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.28; }
-    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.1); }
 
     .btn-gold {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
     }
+
     .btn-hint {
       background: rgba(251, 191, 36, 0.2);
       border: 1px solid rgba(251, 191, 36, 0.55);
@@ -149,17 +100,18 @@
       font-size: 11.5px;
       border-radius: 999px;
     }
-    .btn-hint:hover:not(:disabled) { background: rgba(251, 191, 36, 0.32); }
+
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(251, 191, 36, 0.24);
+      color: #fef3c7;
     }
-    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(251, 191, 36, 0.16); }
 
     .ans-btn-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
     .btn-ans-YES { background: linear-gradient(135deg, #16a34a, #10b981); }
     .btn-ans-NO { background: linear-gradient(135deg, #dc2626, #e11d48); }
-    .btn-ans-MAYBE { background: linear-gradient(135deg, #d97706, #eab308); color: #0b141a; }
+    .btn-ans-MAYBE { background: linear-gradient(135deg, #d97706, #eab308); color: #1c130e; }
     .btn-ans-PROBABLY_NO { background: linear-gradient(135deg, #ea580c, #f97316); }
     .btn-ans-DONT_KNOW { background: linear-gradient(135deg, #475569, #64748b); }
 
@@ -167,402 +119,1066 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(5, 18, 24, 0.78);
-      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(12, 8, 6, 0.82);
+      color: #fef3c7;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
       transition: border-color 0.2s;
     }
-    input:focus, select:focus { border-color: var(--accent); }
-    select option { background: #0a202b; color: #fff; }
+    input:focus, select:focus { border-color: var(--amber-glow); }
+    select option { background: #1c130e; color: #fef3c7; }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       max-width: 100%;
       overflow-wrap: anywhere;
-      word-break: break-word;
     }
-    .pill-wait { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
+    .pill-wait { background: rgba(251, 191, 36, 0.22); color: #fcd34d; }
     .pill-play { background: rgba(74, 222, 128, 0.2); color: #86efac; }
-    .pill-ai { background: rgba(167, 139, 250, 0.22); color: #ddd6fe; }
-    .pill-pvp { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+    .pill-ai { background: rgba(167, 139, 250, 0.24); color: #ddd6fe; }
+    .pill-pvp { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
     .pill-done { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .pill-hard { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-    .pill-easy { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .pill-admin { background: rgba(251, 191, 36, 0.25); border: 1px solid rgba(251, 191, 36, 0.55); color: #fde047; }
+    .pill-hard { background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
+    .pill-easy { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .pill-admin { background: rgba(251, 191, 36, 0.26); border: 1px solid rgba(251, 191, 36, 0.6); color: #fde047; }
 
-    /* AUTH SCREEN */
+    /* ================= ĐÈN DẦU CHÁY TRÊN TƯỜNG ================= */
+    .oil-lamp {
+      position: absolute;
+      width: 48px;
+      height: 76px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .lamp-halo {
+      position: absolute;
+      left: 50%;
+      top: 32%;
+      width: 145px;
+      height: 145px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(234, 88, 12, 0.14) 45%, transparent 72%);
+      animation: lampGlow 2.4s ease-in-out infinite;
+    }
+    .lamp-flame {
+      transform-origin: 24px 39px;
+      animation: flameFlicker 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes lampGlow {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+      50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+    }
+    @keyframes flameFlicker {
+      0% { transform: scale(1, 1) rotate(-3deg); }
+      50% { transform: scale(0.94, 1.09) rotate(2deg); }
+      100% { transform: scale(1.04, 0.96) rotate(-2deg); }
+    }
+
+    /* ================= HOẠT ẢNH NHÂN VẬT & ĐỘNG TÁC ================= */
+    .char-svg { display: block; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+    .char-idle { transform-origin: 70px 130px; animation: charBreathe 2.8s ease-in-out infinite; }
+    @keyframes charBreathe {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    .char-arm-left { transform-origin: 48px 86px; transition: transform 0.25s ease; }
+    .char-arm-right { transform-origin: 92px 86px; transition: transform 0.25s ease; }
+
+    .emote-wave .char-arm-right { animation: animWave 0.45s ease-in-out infinite alternate; }
+    @keyframes animWave {
+      0% { transform: rotate(-118deg); }
+      100% { transform: rotate(-152deg); }
+    }
+    .emote-fuck .char-arm-right { transform: rotate(-142deg) translate(2px, -4px); }
+    .emote-heart .char-arm-left { transform: rotate(128deg); }
+    .emote-heart .char-arm-right { transform: rotate(-128deg); }
+    .emote-think .char-arm-right { transform: rotate(-105deg) translate(-8px, -2px); }
+    .emote-laugh .char-idle { animation: animLaugh 0.22s ease-in-out infinite alternate; }
+    @keyframes animLaugh {
+      0% { transform: translateY(0) rotate(-2deg); }
+      100% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    .floating-emote-burst {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 10, 7, 0.94);
+      border: 1.5px solid var(--amber-glow);
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 20;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      animation: burstPop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes burstPop {
+      0% { transform: translate(-50%, 10px) scale(0.5); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+
+    /* ================= 1. MÀN HÌNH ĐĂNG NHẬP VIP PRO ================= */
     #authScreen {
+      position: relative;
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.34) 0 2px, transparent 2px 34px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0 2px, transparent 2px 64px),
+        radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.2), transparent 60%),
+        linear-gradient(170deg, #19110c 0%, #100a07 100%);
+      overflow: hidden;
     }
-    .auth-card { width: 100%; max-width: 420px; padding: 24px; }
-    .brand-title {
-      font-size: 30px;
+
+    .vip-auth-shell {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 900px;
+      padding: 3px;
+      border-radius: 24px;
+      background: linear-gradient(130deg, #fbbf24, #d97706, #2dd4bf, #a855f7, #fbbf24);
+      background-size: 280% 280%;
+      animation: borderFlow 6s ease infinite;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 38px rgba(245, 158, 11, 0.25);
+    }
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .vip-auth-inner {
+      border-radius: 21px;
+      background: linear-gradient(155deg, rgba(24, 17, 13, 0.96), rgba(14, 10, 8, 0.98));
+      padding: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .vip-auth-inner { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
+    }
+
+    .vip-stage {
+      position: relative;
+      border-radius: 18px;
+      padding: 18px 14px;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(251, 191, 36, 0.2), rgba(15, 10, 8, 0.88) 70%),
+        linear-gradient(180deg, #251a13 0%, #120c09 100%);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .vip-brand { text-align: center; z-index: 2; }
+    .vip-brand h1 {
+      font-size: 28px;
       font-weight: 800;
-      text-align: center;
-      background: linear-gradient(90deg, #5eead4, #38bdf8, #fbbf24);
+      background: linear-gradient(90deg, #fef08a, #f59e0b, #5eead4);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      letter-spacing: 0.4px;
     }
-    .brand-sub { text-align: center; color: var(--muted); font-size: 13px; margin: 6px 0 20px; }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
-    .admin-pw-box {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      margin-bottom: 16px;
+    .vip-brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .preview-pedestal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0;
+      z-index: 2;
     }
-    .admin-pw-box label { color: #fde047; margin-bottom: 6px; display: block; font-size: 12.5px; font-weight: 700; }
-    .avatar-picker { display: flex; flex-wrap: wrap; gap: 7px; }
-    .avatar-opt {
-      width: 40px; height: 40px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.05);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; cursor: pointer;
+    .preview-nametag {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(15, 10, 7, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .avatar-opt.selected { border-color: var(--accent); background: rgba(45, 212, 191, 0.26); transform: scale(1.08); }
+    .pedestal-ring {
+      width: 150px;
+      height: 30px;
+      margin-top: -16px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(251, 191, 36, 0.36) 0%, rgba(120, 53, 15, 0.45) 55%, transparent 76%);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .vip-form-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .err-msg {
       color: #fca5a5;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 9px 12px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 8px 11px;
       border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      word-break: break-word;
+      font-size: 12.5px;
+    }
+    .admin-pw-box {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+    .admin-pw-box label { display: block; font-size: 12px; font-weight: 700; color: #fde047; margin-bottom: 5px; }
+
+    .wardrobe-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .w-tab {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d6d3d1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .w-tab.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(217, 119, 6, 0.22));
+      border-color: var(--amber-glow);
+      color: #fef08a;
     }
 
-    /* LOBBY SCREEN */
-    #lobbyScreen { width: 100%; max-width: 980px; margin: 0 auto; padding: 16px; min-height: 100dvh; overflow-x: hidden; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 16px; margin-bottom: 14px; }
-    .user-badge { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .user-badge > div:last-child { min-width: 0; }
-    .user-avatar {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: rgba(45, 212, 191, 0.18);
-      border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0;
-    }
-    .panel { padding: 18px; margin-bottom: 14px; overflow: hidden; }
-    .panel-title {
-      font-size: 15.5px; font-weight: 800; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    }
-    .create-box {
+    .wardrobe-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      max-height: 225px;
+      overflow-y: auto;
+      padding: 4px 2px;
     }
-    .create-box > div { min-width: 0; }
-    @media (max-width: 720px) { .create-box { grid-template-columns: minmax(0, 1fr); } }
-    .room-list { display: flex; flex-direction: column; gap: 10px; }
-    .room-item {
-      padding: 13px 15px; border-radius: 14px;
-      background: rgba(5, 19, 26, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      max-width: 100%;
-    }
-    .room-item-info { min-width: 0; flex: 1 1 200px; overflow-wrap: anywhere; word-break: break-word; }
-    .room-item-actions { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+    .wardrobe-grid::-webkit-scrollbar { width: 5px; }
+    .wardrobe-grid::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.35); border-radius: 999px; }
 
-    /* BẢNG QUẢN LÝ (CHỈ HIỆN VỚI ACC Trungdq) */
+    .w-item {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e7e5e4;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .w-item:hover { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.1); }
+    .w-item.selected {
+      border-color: var(--amber-glow);
+      background: rgba(245, 158, 11, 0.24);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.24);
+    }
+    .w-item-ico { font-size: 18px; line-height: 1; }
+
+    /* ================= 2. SẢNH HẦM CỔ 2.5D ================= */
+    #lobbyScreen {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lobby-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+    .user-badge { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .mini-char-box {
+      width: 44px;
+      height: 48px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(12, 8, 6, 0.9));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* BẢNG QUẢN LÝ (TRUNGDQ) */
     .admin-panel {
-      border-color: rgba(251, 191, 36, 0.55);
-      background: linear-gradient(145deg, rgba(35, 28, 12, 0.78), rgba(11, 34, 44, 0.84));
+      padding: 14px;
+      border-color: rgba(251, 191, 36, 0.6);
+      background: linear-gradient(145deg, rgba(44, 30, 12, 0.88), rgba(18, 13, 10, 0.92));
     }
-    .admin-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .admin-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     @media (max-width: 680px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .admin-kpi {
-      padding: 10px 12px; border-radius: 12px;
-      background: rgba(5, 19, 26, 0.72);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      min-width: 0;
-    }
-    .admin-kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; word-break: break-word; }
-    .admin-kpi-val { font-size: 20px; font-weight: 800; color: #fde047; }
-    .admin-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .admin-kpi { padding: 9px 11px; border-radius: 11px; background: rgba(10, 7, 5, 0.78); border: 1px solid rgba(251, 191, 36, 0.26); }
+    .admin-kpi-label { font-size: 11px; color: var(--muted); }
+    .admin-kpi-val { font-size: 19px; font-weight: 800; color: #fde047; margin-top: 2px; }
+    .admin-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
     .admin-tab {
-      flex: 1; padding: 8px 10px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.05);
-      color: #cbd5e1; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d6d3d1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .admin-tab.active { background: rgba(251, 191, 36, 0.22); border-color: var(--gold); color: #fde047; }
+    .admin-tab.active { background: rgba(245, 158, 11, 0.24); border-color: var(--amber-glow); color: #fef08a; }
     .admin-log-list {
-      max-height: 230px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 8px; border-radius: 12px; background: rgba(4, 14, 20, 0.72);
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px;
+      border-radius: 11px;
+      background: rgba(8, 6, 4, 0.75);
     }
     .admin-log-row {
-      padding: 8px 10px; border-radius: 10px;
+      padding: 7px 9px;
+      border-radius: 9px;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 12.5px; line-height: 1.4;
-      display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      word-break: break-word; overflow-wrap: anywhere;
+      border: 1px solid rgba(251, 191, 36, 0.14);
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px;
+      overflow-wrap: anywhere;
     }
     .admin-time { font-size: 11px; color: var(--accent); font-weight: 600; flex-shrink: 0; }
 
-    /* ROOM SCREEN */
+    .hall-config-bar {
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.95fr);
+      gap: 8px;
+    }
+    @media (max-width: 720px) { .hall-config-bar { grid-template-columns: minmax(0, 1fr); } }
+
+    /* KHUNG CĂN HẦM 2.5D */
+    .crypt-hall {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(180, 83, 9, 0.55);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.85), 0 18px 46px rgba(0, 0, 0, 0.65);
+      background: #130c08;
+    }
+    .crypt-wall {
+      position: relative;
+      height: 138px;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.42) 0 2px, transparent 2px 30px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.34) 0 2px, transparent 2px 58px),
+        linear-gradient(180deg, #1d140f 0%, #2c1e16 58%, #160f0b 100%);
+      border-bottom: 5px solid #451a03;
+    }
+    .crypt-arch {
+      position: absolute;
+      bottom: 0;
+      width: 130px;
+      height: 92px;
+      border-radius: 70px 70px 0 0;
+      border: 4px solid rgba(120, 53, 15, 0.52);
+      border-bottom: none;
+      background: radial-gradient(circle at 50% 80%, rgba(251, 191, 36, 0.1), rgba(8, 5, 4, 0.82));
+    }
+    .hall-banner-sign {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(15, 10, 7, 0.9);
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .crypt-floor {
+      position: relative;
+      min-height: 440px;
+      padding: 18px 16px 88px;
+      cursor: pointer;
+      background:
+        repeating-linear-gradient(125deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 46px),
+        repeating-linear-gradient(55deg, rgba(0,0,0,0.28) 0 2px, transparent 2px 46px),
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 60%),
+        linear-gradient(180deg, #1e1510 0%, #140e0a 55%, #0c0806 100%);
+    }
+    .hall-tip {
+      text-align: center;
+      font-size: 11.5px;
+      color: #d6d3d1;
+      margin-bottom: 18px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .tables-arena {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 24px 18px;
+      align-items: end;
+    }
+
+    .wood-table-slot {
+      position: relative;
+      padding-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .wood-table-slot:hover { transform: translateY(-4px); }
+
+    .floating-table-name {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 10, 7, 0.94);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 800;
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+      animation: floatSign 3s ease-in-out infinite;
+    }
+    @keyframes floatSign {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -3px); }
+    }
+
+    .ai-table-glow {
+      width: 100%;
+      padding: 3px;
+      border-radius: 19px;
+      background: linear-gradient(120deg, #2dd4bf, #38bdf8, #a855f7, #f59e0b, #2dd4bf);
+      background-size: 260% 260%;
+      animation: borderFlow 4s ease infinite, aiOuterGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes aiOuterGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(45, 212, 191, 0.42), 0 0 28px rgba(139, 92, 246, 0.34); }
+      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.78), 0 0 46px rgba(168, 85, 247, 0.56); }
+    }
+
+    .table-scene-box {
+      width: 100%;
+      border-radius: 16px;
+      padding: 12px 10px 10px;
+      background: linear-gradient(180deg, rgba(36, 24, 17, 0.88), rgba(19, 13, 10, 0.94));
+      border: 1px solid rgba(217, 119, 6, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ai-table-glow .table-scene-box {
+      border: none;
+      background: linear-gradient(180deg, rgba(20, 26, 44, 0.95), rgba(14, 24, 32, 0.96));
+    }
+
+    .table-sitters-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 6px;
+      min-height: 82px;
+      margin-bottom: -14px;
+      position: relative;
+      z-index: 2;
+    }
+    .sitter-unit { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 48%; }
+    .sitter-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(12, 8, 6, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .empty-seat-sign {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1.5px dashed rgba(251, 191, 36, 0.35);
+      background: rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 10.5px;
+      color: #d6d3d1;
+      line-height: 1.25;
+    }
+
+    .wooden-table-25d {
+      position: relative;
+      z-index: 3;
+      width: 94%;
+      height: 34px;
+      border-radius: 10px 10px 6px 6px;
+      background:
+        repeating-linear-gradient(90deg, rgba(69,26,3,0.3) 0 2px, transparent 2px 26px),
+        linear-gradient(180deg, #92400e 0%, #78350f 58%, #451a03 100%);
+      border-top: 2px solid #d97706;
+      border-bottom: 6px solid #2e1005;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.65);
+    }
+    .table-candle-mini {
+      position: absolute;
+      left: 50%;
+      top: -9px;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 14px;
+      border-radius: 3px;
+      background: #fef3c7;
+      box-shadow: 0 -4px 12px 3px rgba(251, 191, 36, 0.65);
+    }
+    .table-candle-mini::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -8px;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 9px;
+      border-radius: 50% 50% 35% 35%;
+      background: radial-gradient(circle, #fef08a 30%, #f97316 100%);
+    }
+
+    .table-meta-bar { width: 100%; margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .api-loading-blink {
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde047;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      animation: apiBlink 1s ease-in-out infinite;
+    }
+    @keyframes apiBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+
+    .roaming-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+    .roaming-player {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.55s ease, top 0.55s ease;
+    }
+    .roaming-name {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(12, 8, 6, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      white-space: nowrap;
+      margin-bottom: 1px;
+    }
+    .roaming-player.is-me .roaming-name { border-color: var(--accent); color: #5eead4; }
+
+    /* ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT ================= */
     #roomScreen {
-      height: 100dvh; width: 100%; max-width: 960px; margin: 0 auto;
-      padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.34) 0 2px, transparent 2px 34px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0 2px, transparent 2px 62px),
+        radial-gradient(circle at 50% 24%, rgba(251, 191, 36, 0.2), transparent 55%),
+        linear-gradient(180deg, #1b120d 0%, #261912 42%, #140c08 100%);
+    }
+    .fp-table-surface {
+      position: absolute;
+      left: -6%;
+      right: -6%;
+      bottom: 0;
+      height: 56%;
+      z-index: 2;
+      background:
+        repeating-linear-gradient(90deg, rgba(46, 16, 5, 0.35) 0 3px, transparent 3px 42px),
+        linear-gradient(180deg, #78350f 0%, #5c280b 25%, #3a1807 100%);
+      border-top: 6px solid #b45309;
+      border-radius: 50% 50% 0 0 / 28px 28px 0 0;
+      box-shadow: inset 0 18px 34px rgba(0, 0, 0, 0.48), 0 -10px 30px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .fp-stage {
+      position: relative;
+      z-index: 5;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
     }
     .room-header {
-      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 10px 14px; border-radius: 14px; min-width: 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      min-width: 0;
     }
     .room-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-    .room-header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; max-width: 50%; }
+    .room-header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; max-width: 52%; }
 
-    .room-info-strip {
-      flex-shrink: 0; display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; width: 100%;
+    .fp-opponent-zone {
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 28px;
+      min-height: 148px;
+      padding-top: 8px;
+      position: relative;
+      z-index: 4;
     }
-    .info-card {
-      padding: 10px 13px; border-radius: 14px;
-      background: rgba(9, 28, 37, 0.84);
-      border: 1px solid rgba(94, 234, 212, 0.25);
-      min-width: 0; overflow: hidden;
+    .fp-char-card { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .fp-nametag {
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+      background: rgba(15, 10, 7, 0.92);
+      border: 1.5px solid var(--amber-glow);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .info-card.secret-card {
-      background: linear-gradient(135deg, rgba(13, 148, 136, 0.2), rgba(7, 26, 36, 0.88));
-      border-color: rgba(45, 212, 191, 0.45);
+    .fp-nametag.is-ai-tag { border-color: #38bdf8; color: #bae6fd; }
+
+    .floating-battle-hub {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      z-index: 6;
+      background: rgba(16, 12, 10, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      border-radius: 18px;
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.65), 0 0 24px rgba(245, 158, 11, 0.14);
+      overflow: hidden;
     }
-    .info-mini-label {
-      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
-      color: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-    }
-    .info-main-text { font-size: 15.5px; font-weight: 800; color: #fff; margin-top: 2px; overflow-wrap: anywhere; word-break: break-word; }
-    .info-sub-text { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.38; overflow-wrap: anywhere; word-break: break-word; }
-    .fact-list { margin-top: 5px; padding-left: 15px; font-size: 11.5px; color: #cffafe; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word; }
+    .floating-battle-hub.minimized { flex: 0 0 auto; }
+    .floating-battle-hub.minimized .chat-messages,
+    .floating-battle-hub.minimized .room-info-strip { display: none !important; }
+
+    .room-info-strip { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; padding: 8px 8px 0; }
+    .info-card { padding: 7px 10px; border-radius: 12px; background: rgba(29, 21, 16, 0.86); border: 1px solid rgba(251, 191, 36, 0.25); min-width: 0; overflow: hidden; }
+    .info-card.secret-card { background: linear-gradient(135deg, rgba(13, 148, 136, 0.22), rgba(20, 15, 12, 0.9)); border-color: rgba(45, 212, 191, 0.45); }
+    .info-mini-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--amber-glow); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .info-card.secret-card .info-mini-label { color: var(--accent); }
+    .info-main-text { font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; overflow-wrap: anywhere; word-break: break-word; }
+    .info-sub-text { font-size: 11.5px; color: #d6d3d1; margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; }
+    .fact-list { margin-top: 4px; padding-left: 14px; font-size: 11px; color: #cffafe; line-height: 1.38; }
     .secret-blurred { filter: blur(7px); user-select: none; }
     .mobile-only-hint { display: none; }
 
     .restart-bar {
-      flex-shrink: 0; padding: 8px 12px; border-radius: 12px;
-      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.55);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      font-size: 12.5px; color: #fef3c7; overflow-wrap: anywhere; word-break: break-word;
+      flex-shrink: 0;
+      margin: 0 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #fef3c7;
     }
 
-    .chat-shell { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; }
     .chat-subheader {
-      flex-shrink: 0; padding: 8px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(5, 19, 26, 0.65);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; min-width: 0;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.16);
+      background: rgba(10, 7, 5, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      min-width: 0;
     }
     .chat-subheader-players { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-subheader-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .chat-subheader-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
     .chat-messages {
-      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
-      padding: 14px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
     }
-    .chat-messages::-webkit-scrollbar { width: 6px; }
-    .chat-messages::-webkit-scrollbar-thumb { background: rgba(94, 234, 212, 0.25); border-radius: 999px; }
+    .chat-messages::-webkit-scrollbar { width: 5px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.3); border-radius: 999px; }
 
-    .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 86%; min-width: 0; }
+    .msg-row { display: flex; align-items: flex-end; gap: 7px; max-width: 88%; min-width: 0; }
     .msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
     .msg-row.other { align-self: flex-start; }
-    .msg-av {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
-      display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
-    }
-    .msg-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: calc(100% - 38px); }
+    .msg-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
     .msg-row.mine .msg-col { align-items: flex-end; }
     .msg-row.other .msg-col { align-items: flex-start; }
-    .msg-sender { font-size: 11px; color: var(--muted); padding: 0 6px; max-width: 100%; overflow-wrap: anywhere; }
+    .msg-sender { font-size: 10.5px; color: var(--muted); padding: 0 6px; }
     .msg-bubble {
-      padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45;
-      max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
-    .msg-row.mine .msg-bubble { background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff; border-bottom-right-radius: 5px; }
-    .msg-row.other .msg-bubble { background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: #f1f5f9; border-bottom-left-radius: 5px; }
-    .msg-bubble.guess-bubble { background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(234, 88, 12, 0.92)) !important; color: #fff !important; border: 1px solid rgba(253, 224, 71, 0.45); }
-    .msg-taunt { font-size: 11.5px; color: #c4b5fd; margin-top: 4px; font-style: italic; overflow-wrap: anywhere; }
+    .msg-row.mine .msg-bubble { background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-row.other .msg-bubble { background: rgba(41, 31, 24, 0.94); border: 1px solid rgba(251, 191, 36, 0.24); color: #fef3c7; border-bottom-left-radius: 4px; }
+    .msg-bubble.guess-bubble { background: linear-gradient(135deg, rgba(217, 119, 6, 0.94), rgba(234, 88, 12, 0.94)) !important; color: #fff !important; border: 1px solid rgba(253, 224, 71, 0.5); }
+    .msg-taunt { font-size: 11px; color: #c4b5fd; margin-top: 3px; font-style: italic; }
 
     .reply-chip {
-      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px;
-      padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;
-      border: 1px solid transparent; max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
-    .reply-YES { background: rgba(34, 197, 94, 0.2); border-color: rgba(74, 222, 128, 0.35); color: #86efac; }
-    .reply-NO { background: rgba(239, 68, 68, 0.2); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
-    .reply-MAYBE { background: rgba(234, 179, 8, 0.2); border-color: rgba(250, 204, 21, 0.35); color: #fde047; }
-    .reply-PROBABLY_NO { background: rgba(249, 115, 22, 0.22); border-color: rgba(251, 146, 60, 0.4); color: #fdba74; }
-    .reply-DONT_KNOW { background: rgba(148, 163, 184, 0.2); border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
+    .reply-YES { background: rgba(34, 197, 94, 0.22); border-color: rgba(74, 222, 128, 0.35); color: #86efac; }
+    .reply-NO { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
+    .reply-MAYBE { background: rgba(234, 179, 8, 0.22); border-color: rgba(250, 204, 21, 0.35); color: #fde047; }
+    .reply-PROBABLY_NO { background: rgba(249, 115, 22, 0.24); border-color: rgba(251, 146, 60, 0.4); color: #fdba74; }
+    .reply-DONT_KNOW { background: rgba(148, 163, 184, 0.22); border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
     .reply-note { font-weight: 500; color: #e2e8f0; }
 
     .judge-banner {
-      align-self: center; max-width: 94%; padding: 8px 14px; border-radius: 14px;
-      font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.45;
-      overflow-wrap: anywhere; word-break: break-word;
+      align-self: center;
+      max-width: 94%;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
     }
-    .judge-win { background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(16, 185, 129, 0.24)); border: 1px solid var(--gold); color: #fef3c7; }
-    .judge-miss { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.32); color: #fecaca; }
-    .judge-sys { background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(94, 234, 212, 0.25); color: #a5f3fc; }
-    .judge-hint { background: rgba(251, 191, 36, 0.14); border: 1px dashed rgba(251, 191, 36, 0.55); color: #fef08a; }
+    .judge-win { background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(16, 185, 129, 0.26)); border: 1px solid var(--amber-glow); color: #fef3c7; }
+    .judge-miss { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.36); color: #fecaca; }
+    .judge-sys { background: rgba(45, 212, 191, 0.14); border: 1px solid rgba(94, 234, 212, 0.28); color: #a5f3fc; }
+    .judge-hint { background: rgba(251, 191, 36, 0.16); border: 1px dashed rgba(251, 191, 36, 0.55); color: #fef08a; }
 
-    .chat-composer { flex-shrink: 0; padding: 10px 12px; border-top: 1px solid rgba(94, 234, 212, 0.22); background: var(--glass-strong); min-width: 0; }
-    .composer-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .emote-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: rgba(12, 8, 6, 0.72);
+      border-top: 1px solid rgba(251, 191, 36, 0.16);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .emote-bar::-webkit-scrollbar { display: none; }
+    .emote-btn {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.09);
+      color: #fef3c7;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .emote-btn:hover { background: rgba(251, 191, 36, 0.24); }
+
+    .chat-composer { flex-shrink: 0; padding: 8px 10px; border-top: 1px solid rgba(251, 191, 36, 0.2); background: var(--glass-strong); min-width: 0; }
+    .composer-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
     .composer-tab {
-      flex: 1; min-width: 0; padding: 7px 8px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05);
-      color: #cbd5e1; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
-      line-height: 1.25; white-space: normal; word-break: break-word;
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d6d3d1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .composer-tab.active-ask { background: rgba(20, 184, 166, 0.25); border-color: var(--accent); color: #5eead4; }
-    .composer-tab.active-guess { background: rgba(245, 158, 11, 0.25); border-color: var(--gold); color: #fde68a; }
+    .composer-tab.active-guess { background: rgba(245, 158, 11, 0.26); border-color: var(--amber-glow); color: #fde68a; }
 
-    .quick-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; max-width: 100%; }
+    .quick-strip { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 5px; scrollbar-width: none; }
     .quick-strip::-webkit-scrollbar { display: none; }
-    .chip {
-      flex-shrink: 0; padding: 5px 10px; border-radius: 999px; font-size: 11.5px;
-      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0; cursor: pointer;
-    }
-    .chip:hover { background: rgba(45, 212, 191, 0.22); border-color: var(--accent); }
-
-    .input-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+    .chip { flex-shrink: 0; padding: 4px 9px; border-radius: 999px; font-size: 11px; background: rgba(255,255,255,0.08); border: 1px solid rgba(251,191,36,0.22); color: #fef3c7; cursor: pointer; }
+    .input-row { display: flex; gap: 7px; align-items: center; min-width: 0; }
     .input-row input { flex: 1; min-width: 0; }
     .input-row .btn { flex-shrink: 0; }
 
-    /* TỐI ƯU ĐIỆN THOẠI & CHỐNG TRÀN CHỮ */
-    @media (max-width: 700px) {
-      #lobbyScreen { padding: 10px 8px; }
-      .topbar { padding: 10px 12px; margin-bottom: 10px; }
-      .panel { padding: 12px; margin-bottom: 10px; border-radius: 14px; }
-      .panel-title { font-size: 14.5px; margin-bottom: 10px; }
-      .room-item { padding: 11px 12px; }
-      .room-item-actions { width: 100%; }
-      .room-item-actions .btn { flex: 1; padding: 8px 10px; font-size: 12.5px; }
-
-      .ai-hero-inner { padding: 10px; }
-      .btn-ai-hero { font-size: 14.5px; padding: 12px 10px; }
-      .api-loading-blink { font-size: 12px; padding: 5px 8px; }
-
-      #roomScreen { padding: 4px 5px; gap: 4px; }
-      .room-header { padding: 5px 7px; border-radius: 10px; flex-wrap: wrap; }
-      .room-header-left { flex: 1 1 55%; }
-      .room-header-actions { max-width: 100%; }
-      .room-header-actions select { max-width: 120px; font-size: 11px !important; padding: 4px 6px !important; }
-      #roomTitle { font-size: 12.5px !important; }
-      #roomBadges .pill { padding: 1px 6px; font-size: 9.5px; }
-
-      .room-info-strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
-      .info-card { padding: 6px 8px; border-radius: 10px; cursor: pointer; }
-      .info-mini-label { font-size: 9.5px; letter-spacing: 0.2px; }
-      .info-main-text { font-size: 12.5px; line-height: 1.25; margin-top: 2px; }
-      .info-sub-text { font-size: 11px; line-height: 1.3; }
-      .mobile-only-hint { display: inline; font-size: 10px; opacity: 0.8; }
-      .topic-desc-mobile-hide { display: none; }
-
-      .restart-bar { padding: 6px 8px; font-size: 11.5px; }
-
-      .chat-shell { border-radius: 12px; }
-      .chat-subheader { padding: 5px 8px; font-size: 11px; flex-wrap: wrap; gap: 4px; }
-      .chat-subheader-players { flex: 1 1 140px; }
-      .chat-messages { padding: 10px 8px; gap: 9px; }
-      .msg-row { max-width: 94%; gap: 6px; }
-      .msg-av { width: 26px; height: 26px; font-size: 14px; }
-      .msg-col { max-width: calc(100% - 32px); }
-      .msg-bubble { padding: 8px 11px; font-size: 13.5px; }
-      .reply-chip { padding: 4px 8px; font-size: 11.5px; }
-      .judge-banner { padding: 6px 10px; font-size: 12px; max-width: 96%; }
-
-      .chat-composer { padding: 6px 8px; }
-      .composer-tabs { gap: 4px; margin-bottom: 5px; }
-      .composer-tab { padding: 5px 4px; font-size: 11.5px; border-radius: 8px; }
-      .quick-strip { padding-bottom: 4px; margin-bottom: 4px; gap: 5px; }
-      .chip { padding: 3px 8px; font-size: 11px; }
-      .input-row { gap: 6px; }
-      .input-row input { padding: 8px 10px; font-size: 13.5px; border-radius: 10px; }
-      .input-row .btn { padding: 8px 11px; font-size: 12.5px; border-radius: 10px; }
-
-      .ans-prompt-label { font-size: 11px !important; margin-bottom: 4px !important; word-break: break-word; }
-      .ans-note-wrap { margin-bottom: 5px !important; }
-      .ans-note-wrap input { padding: 6px 9px !important; font-size: 12px !important; }
-      .ans-btn-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-      .ans-btn-row .btn { padding: 7px 3px; font-size: 11px; border-radius: 9px; }
-      .guess-hint-line { font-size: 10.5px !important; margin-bottom: 4px !important; word-break: break-word; }
-
-      #chatBubble { width: 50px; height: 50px; right: 10px; bottom: 66px; }
+    #myEmoteToast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 10, 7, 0.92);
+      border: 1.5px solid var(--accent);
+      color: #99f6e4;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 950;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
-    /* BONG BÓNG "CHAT" KÉO THẢ */
+    /* ================= TỐI ƯU ĐIỆN THOẠI ================= */
+    @media (max-width: 700px) {
+      #lobbyScreen { padding: 6px; gap: 7px; }
+      .crypt-wall { height: 110px; }
+      .crypt-arch { width: 88px; height: 74px; }
+      .hall-banner-sign { font-size: 11.5px; padding: 4px 12px; top: 10px; }
+      .crypt-floor { padding: 12px 8px 66px; }
+      .tables-arena { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+
+      .fp-stage { padding: 4px 5px; gap: 4px; }
+      .room-header { padding: 5px 7px; flex-wrap: wrap; }
+      .room-header-actions { max-width: 100%; }
+      .room-header-actions select { max-width: 115px; font-size: 11px !important; padding: 4px 6px !important; }
+      #roomTitle { font-size: 12.5px !important; }
+      .fp-opponent-zone { min-height: 112px; padding-top: 2px; gap: 10px; }
+      .fp-nametag { font-size: 11px; padding: 2px 9px; }
+      .room-info-strip { padding: 6px 6px 0; gap: 5px; }
+      .info-card { padding: 5px 7px; }
+      .info-main-text { font-size: 12.5px; }
+      .info-sub-text { font-size: 10.5px; }
+      .mobile-only-hint { display: inline; font-size: 9.5px; }
+      .topic-desc-mobile-hide { display: none; }
+      .chat-subheader { padding: 4px 8px; font-size: 11px; flex-wrap: wrap; }
+      .chat-messages { padding: 8px; gap: 8px; }
+      .msg-row { max-width: 94%; }
+      .msg-bubble { padding: 7px 10px; font-size: 13px; }
+      .emote-btn { padding: 4px 8px; font-size: 11px; }
+      .chat-composer { padding: 6px 7px; }
+      .ans-btn-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .ans-btn-row .btn { padding: 7px 3px; font-size: 11px; }
+      .wardrobe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 180px; }
+      #chatBubble { width: 48px; height: 48px; right: 8px; bottom: 68px; }
+    }
+
+    /* ================= BONG BÓNG CHAT KÉO THẢ ================= */
     #chatBubble {
-      position: fixed; right: 18px; bottom: 84px; width: 58px; height: 58px; border-radius: 50%;
-      background: linear-gradient(135deg, #0d9488, #0284c7);
-      border: 2px solid rgba(94, 234, 212, 0.9);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: grab; z-index: 999; user-select: none; touch-action: none; color: #fff;
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d97706, #0d9488);
+      border: 2px solid rgba(253, 224, 71, 0.9);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      z-index: 999;
+      user-select: none;
+      touch-action: none;
+      color: #fff;
     }
     #chatBubble:active { cursor: grabbing; transform: scale(0.95); }
-    .bubble-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; margin-top: -1px; }
+    .bubble-label { font-size: 10.5px; font-weight: 800; margin-top: -1px; }
     .bubble-unread {
-      position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px;
-      border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; border: 2px solid #041016;
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0d0907;
     }
 
     #chatDrawer {
-      position: fixed; right: 12px; bottom: 78px;
-      width: min(360px, calc(100vw - 24px)); height: min(470px, calc(100dvh - 110px));
-      z-index: 1000; display: flex; flex-direction: column; overflow: hidden;
-      background: rgba(7, 25, 34, 0.96); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(94, 234, 212, 0.45); border-radius: 18px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      position: fixed;
+      right: 12px;
+      bottom: 78px;
+      width: min(350px, calc(100vw - 24px));
+      height: min(460px, calc(100dvh - 110px));
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: rgba(18, 13, 10, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
+      border-radius: 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
     }
     .drawer-head {
-      padding: 10px 12px; background: rgba(13, 148, 136, 0.22);
-      border-bottom: 1px solid rgba(94, 234, 212, 0.22);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 13.5px; font-weight: 800;
+      padding: 10px 12px;
+      background: rgba(217, 119, 6, 0.22);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
     }
     .drawer-tabs { display: flex; gap: 6px; padding: 8px 12px 0; }
     .drawer-tab {
-      flex: 1; padding: 7px 6px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
-      color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d6d3d1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .drawer-tab.active { background: rgba(45, 212, 191, 0.24); border-color: var(--accent); color: #5eead4; }
+    .drawer-tab.active { background: rgba(245, 158, 11, 0.25); border-color: var(--amber-glow); color: #fef08a; }
     .drawer-body { flex: 1; min-height: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
     .drawer-chat-list {
-      flex: 1; min-height: 0; overflow-y: auto; padding: 8px; border-radius: 12px;
-      background: rgba(4, 14, 20, 0.72); display: flex; flex-direction: column; gap: 7px;
-      font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(8, 6, 4, 0.76);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
     }
 
     .pulse { display: inline-block; animation: pulseAnim 1.2s infinite; }
-    @keyframes pulseAnim { 0%,100% { opacity: 1; } 50% { opacity: 0.42; } }
+    @keyframes pulseAnim { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     .typing-dots span {
-      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-      background: #94a3b8; margin: 0 2px; animation: bounceDot 1.2s infinite;
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fbbf24;
+      margin: 0 2px;
+      animation: bounceDot 1.2s infinite;
     }
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
@@ -574,233 +1190,292 @@
 </head>
 <body>
 
-  <!-- ================= MÀN HÌNH NHẬP TÊN VÀO LUÔN ================= -->
+  <!-- ================= 1. MÀN HÌNH ĐĂNG NHẬP VIP PRO + TẠO NHÂN VẬT ================= -->
   <div id="authScreen">
-    <div class="glass auth-card">
-      <div class="brand-title">🕵️‍♂️ LÀ ẢI LÀ AI?</div>
-      <div class="brand-sub">Nhập tên là vào chơi ngay • Không cần tạo tài khoản</div>
+    <div id="authLampLeft" class="oil-lamp" style="top: 24px; left: 6%;"></div>
+    <div id="authLampRight" class="oil-lamp" style="top: 24px; right: 6%;"></div>
 
-      <div id="authError" class="err-msg hidden"></div>
+    <div class="vip-auth-shell">
+      <div class="vip-auth-inner">
+        <div class="vip-stage">
+          <div class="vip-brand">
+            <h1>🕯️ LÀ ẢI LÀ AI?</h1>
+            <p>Căn Hầm Đấu Trí 2.5D • Tạo hình nhân vật của riêng bạn</p>
+          </div>
 
-      <div class="form-group">
-        <label>Tên hiển thị của bạn</label>
-        <input id="authName" type="text" placeholder="Ví dụ: Thám Tử Conan, Bé Na..." maxlength="24" autofocus />
+          <div class="preview-pedestal">
+            <div class="preview-nametag" id="previewNameTag">Người Lạ Bí Ẩn</div>
+            <div id="authCharPreview" style="width:168px; height:215px;"></div>
+            <div class="pedestal-ring"></div>
+          </div>
+
+          <div style="display:flex; gap:8px; width:100%; z-index:2;">
+            <button class="btn btn-ghost" style="flex:1; font-size:12px;" onclick="randomizeCharacter()">🎲 Phối Ngẫu Nhiên</button>
+            <button class="btn btn-ghost" style="flex:1; font-size:12px;" onclick="resetCharacterDefault()">🤍 Mặc Định</button>
+          </div>
+        </div>
+
+        <div class="vip-form-col">
+          <div id="authError" class="err-msg hidden"></div>
+
+          <div>
+            <label style="display:block; font-size:12.5px; font-weight:700; color:#fde68a; margin-bottom:5px;">
+              ✨ Tên hiển thị (sẽ lơ lửng trên đầu nhân vật)
+            </label>
+            <input id="authName" type="text" placeholder="Ví dụ: Thám Tử Conan, Bé Na..." maxlength="24" autofocus />
+          </div>
+
+          <!-- CHỈ HIỆN KHI GÕ TÊN QUẢN LÝ Trungdq -->
+          <div id="adminPasswordWrap" class="admin-pw-box hidden">
+            <label>🔐 Mật khẩu tài khoản quản lý</label>
+            <input id="adminPassword" type="password" placeholder="Nhập mật khẩu quản lý..." maxlength="32" />
+          </div>
+
+          <div>
+            <div style="font-size:12.5px; font-weight:700; color:#fde68a; margin-bottom:7px;">🧥 Tùy chỉnh ngoại hình nhân vật</div>
+            <div class="wardrobe-tabs">
+              <button class="w-tab active" id="wTab_hair" onclick="switchWardrobeTab('hair')">🎩 Tóc / Mũ</button>
+              <button class="w-tab" id="wTab_glasses" onclick="switchWardrobeTab('glasses')">🕶️ Kính</button>
+              <button class="w-tab" id="wTab_outfit" onclick="switchWardrobeTab('outfit')">👕 Quần Áo</button>
+              <button class="w-tab" id="wTab_shoes" onclick="switchWardrobeTab('shoes')">👟 Giày</button>
+            </div>
+          </div>
+
+          <div class="wardrobe-grid" id="wardrobeGrid"></div>
+
+          <button class="btn btn-primary" style="width:100%; padding:13px; font-size:15.5px; margin-top:auto;" onclick="enterLobby()">
+            🚪 Bước Vào Căn Hầm Cổ
+          </button>
+        </div>
       </div>
-
-      <!-- CHỈ HIỆN KHI NHẬP TÊN QUẢN LÝ Trungdq -->
-      <div id="adminPasswordWrap" class="admin-pw-box hidden">
-        <label>🔐 Mật khẩu tài khoản quản lý</label>
-        <input id="adminPassword" type="password" placeholder="Nhập mật khẩu quản lý..." maxlength="32" />
-      </div>
-
-      <div class="form-group">
-        <label>Chọn biểu tượng đại diện</label>
-        <div class="avatar-picker" id="avatarPicker"></div>
-      </div>
-
-      <button class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;" onclick="enterLobby()">
-        🚀 Vào Sảnh Ngay
-      </button>
     </div>
   </div>
 
-  <!-- ================= MÀN HÌNH SẢNH CHỜ ================= -->
+  <!-- ================= 2. SẢNH HẦM CỔ 2.5D ================= -->
   <div id="lobbyScreen" class="hidden">
-    <div class="glass topbar">
+    <div class="glass lobby-topbar">
       <div class="user-badge">
-        <div class="user-avatar" id="meAvatar">🕵️</div>
-        <div>
+        <div class="mini-char-box" id="meMiniChar"></div>
+        <div style="min-width:0;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span style="font-weight:800; font-size:15.5px; word-break:break-word;" id="meName">Người chơi</span>
+            <span style="font-weight:800; font-size:15px; color:#fef08a;" id="meName">Người chơi</span>
             <span id="adminBadge" class="pill pill-admin hidden">👑 Quản lý</span>
           </div>
-          <div style="font-size:12px; color:var(--accent);" id="onlineCountBadge">🟢 1 đang online</div>
+          <div style="font-size:11.5px; color:var(--accent);" id="onlineCountBadge">🟢 1 đang trong hầm</div>
         </div>
       </div>
-      <button class="btn btn-ghost" style="padding:8px 12px; font-size:12.5px;" onclick="logout()">Đổi tên</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="btnToggleAdmin" class="btn btn-gold hidden" style="padding:7px 11px; font-size:12px;" onclick="toggleAdminPanelVisibility()">👑 Theo dõi</button>
+        <button class="btn btn-ghost" style="padding:7px 11px; font-size:12px;" onclick="openEditCharacterModal()">🧥 Đổi đồ</button>
+        <button class="btn btn-ghost" style="padding:7px 11px; font-size:12px;" onclick="logout()">Đổi tên</button>
+      </div>
     </div>
 
-    <!-- ================= BẢNG THEO DÕI QUẢN LÝ (CHỈ HIỆN VỚI Trungdq) ================= -->
-    <div id="adminPanel" class="glass panel admin-panel hidden">
-      <div class="panel-title">
-        <span>👑 Bảng Theo Dõi Quản Lý</span>
+    <!-- BẢNG QUẢN LÝ (CHỈ HIỆN VỚI Trungdq) -->
+    <div id="adminPanel" class="glass admin-panel hidden">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span style="font-weight:800; color:#fde047; font-size:14.5px;">👑 Bảng Theo Dõi Quản Lý (Trungdq)</span>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-ghost" style="padding:5px 10px; font-size:11.5px;" onclick="refreshAdminStats()">🔄 Làm mới</button>
-          <button class="btn btn-ghost" style="padding:5px 10px; font-size:11.5px;" id="adminToggleBtn" onclick="toggleAdminCollapse()">Thu gọn</button>
+          <button class="btn btn-ghost" style="padding:5px 10px; font-size:11.5px;" onclick="toggleAdminPanelVisibility(false)">Ẩn</button>
         </div>
       </div>
+      <div class="admin-kpi-grid">
+        <div class="admin-kpi"><div class="admin-kpi-label">👤 Tổng lượt tạo acc</div><div class="admin-kpi-val" id="admTotalLogins">0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-label">🏠 Tổng phòng đã tạo</div><div class="admin-kpi-val" id="admTotalRooms">0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-label">🟢 Đang online</div><div class="admin-kpi-val" id="admOnlineCount">0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-label">🔥 Bàn đang mở</div><div class="admin-kpi-val" id="admActiveRooms">0</div></div>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" id="admTabLogins" onclick="switchAdminTab('logins')">👤 Lịch sử tạo tên</button>
+        <button class="admin-tab" id="admTabRooms" onclick="switchAdminTab('rooms')">🏠 Lịch sử tạo phòng</button>
+      </div>
+      <div class="admin-log-list" id="adminLogList"></div>
+    </div>
 
-      <div id="adminBody">
-        <div class="admin-kpi-grid">
-          <div class="admin-kpi">
-            <div class="admin-kpi-label">👤 Tổng lượt tạo tên</div>
-            <div class="admin-kpi-val" id="admTotalLogins">0</div>
-          </div>
-          <div class="admin-kpi">
-            <div class="admin-kpi-label">🏠 Tổng phòng đã tạo</div>
-            <div class="admin-kpi-val" id="admTotalRooms">0</div>
-          </div>
-          <div class="admin-kpi">
-            <div class="admin-kpi-label">🟢 Đang online</div>
-            <div class="admin-kpi-val" id="admOnlineCount">0</div>
-          </div>
-          <div class="admin-kpi">
-            <div class="admin-kpi-label">🔥 Phòng đang mở</div>
-            <div class="admin-kpi-val" id="admActiveRooms">0</div>
-          </div>
-        </div>
-
-        <div class="admin-tabs">
-          <button class="admin-tab active" id="admTabLogins" onclick="switchAdminTab('logins')">👤 Lịch sử tạo acc / tên</button>
-          <button class="admin-tab" id="admTabRooms" onclick="switchAdminTab('rooms')">🏠 Lịch sử tạo phòng</button>
-        </div>
-
-        <div class="admin-log-list" id="adminLogList"></div>
+    <div class="glass hall-config-bar">
+      <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">🎯 Chủ đề khi tạo bàn (Mặc định: Ngẫu nhiên)</label>
+        <select id="lobbyTopicPref">
+          <option value="random" selected>🎲 Ngẫu Nhiên Đủ Mọi Chủ Đề (Người &amp; Vật)</option>
+          <option value="hot_drama">🔥 Nghệ sĩ / Drama Hot VN &amp; Thế giới</option>
+          <option value="vn_showbiz">🇻🇳 Showbiz &amp; Drama Việt Nam</option>
+          <option value="global_star">🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
+          <option value="anime">🎌 Nhân Vật Anime / Manga (55+ thẻ)</option>
+          <option value="vn_food">🍜 Các Món Ăn Việt Nam (55+ thẻ)</option>
+          <option value="car_brands">🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
+          <option value="history">📜 Nhân Vật Lịch Sử</option>
+          <option value="anime_game">🎮 Siêu Anh Hùng &amp; Game</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">🤖 Độ khó bàn AI</label>
+        <select id="lobbyAiDifficulty">
+          <option value="easy">🟢 Dễ (Có gợi ý + hỏi nhanh)</option>
+          <option value="hard">🔴 Khó (Tắt toàn bộ gợi ý)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">🪵 Tên bàn gỗ (tùy chọn)</label>
+        <input id="lobbyRoomName" type="text" placeholder="Ví dụ: Bàn kèo showbiz..." maxlength="32" />
       </div>
     </div>
 
-    <div class="glass panel">
-      <div class="panel-title"><span>🎮 Tạo Phòng Đấu Mới</span></div>
-
-      <div class="create-box">
-        <div>
-          <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px;">Chủ đề (Mặc định: Ngẫu nhiên)</label>
-          <select id="lobbyTopicPref">
-            <option value="random" selected>🎲 Ngẫu Nhiên Đủ Mọi Chủ Đề (Người &amp; Vật)</option>
-            <option value="hot_drama">🔥 Ưu tiên Nghệ sĩ / Drama Hot VN &amp; Thế giới</option>
-            <option value="vn_showbiz">🇻🇳 Showbiz &amp; Drama Việt Nam</option>
-            <option value="global_star">🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
-            <option value="anime">🎌 Nhân Vật Anime / Manga </option>
-            <option value="vn_food">🍜 Các Món Ăn Việt Nam </option>
-            <option value="car_brands">🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
-            <option value="history">📜 Nhân Vật Lịch Sử</option>
-            <option value="anime_game">🎮 Siêu Anh Hùng &amp; Game</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px;">Độ khó khi đấu AI</label>
-          <select id="lobbyAiDifficulty">
-            <option value="easy">🟢 Dễ (Có gợi ý + câu hỏi nhanh)</option>
-            <option value="hard">🔴 Khó (Tắt toàn bộ gợi ý)</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px;">Tên phòng (tùy chọn)</label>
-          <input id="lobbyRoomName" type="text" placeholder="Ví dụ: Kèo showbiz..." maxlength="32" />
-        </div>
+    <div class="crypt-hall">
+      <div class="crypt-wall">
+        <div class="crypt-arch" style="left: 8%;"></div>
+        <div class="crypt-arch" style="left: 50%; transform: translateX(-50%);"></div>
+        <div class="crypt-arch" style="right: 8%;"></div>
+        <div id="hallLamp1" class="oil-lamp" style="top: 30px; left: 4%;"></div>
+        <div id="hallLamp2" class="oil-lamp" style="top: 30px; left: 32%;"></div>
+        <div id="hallLamp3" class="oil-lamp" style="top: 30px; right: 32%;"></div>
+        <div id="hallLamp4" class="oil-lamp" style="top: 30px; right: 4%;"></div>
+        <div class="hall-banner-sign">🕯️ CĂN HẦM ĐẤU TRÍ CỔ XƯA • <span id="roomCountLabel">0 bàn</span></div>
       </div>
 
-      <!-- 1. MỤC CHƠI VỚI AI VIỀN TỎA SÁNG — ĐẶT TRƯỚC -->
-      <div class="ai-hero-wrap">
-        <div class="ai-hero-inner">
-          <button id="btnPlayAI" class="btn btn-ai-hero" onclick="createRoom('pvai')" disabled>
-            🤖 Đấu Ngay Với AI Thám Tử (1vAI)
-          </button>
-          <div id="aiApiStatusLine" class="api-loading-blink">
-            ⏳ Đang load API vui lòng chờ...
-          </div>
-        </div>
+      <div class="crypt-floor" id="cryptFloor" onclick="handleFloorWalk(event)">
+        <div class="hall-tip">✨ Chạm vào bàn gỗ để ngồi vào đấu • Chạm khoảng trống sàn đá để đi dạo trong hầm</div>
+        <div class="tables-arena" id="tablesArena"></div>
+        <div class="roaming-layer" id="roamingLayer"></div>
       </div>
-
-      <!-- 2. MỤC CHƠI 2 NGƯỜI ONLINE -->
-      <button class="btn btn-ghost" style="width:100%; padding:11px; border-color:rgba(56,189,248,0.38); color:#bae6fd;" onclick="createRoom('pvp')">
-        ⚔️ Tạo Phòng Chơi 2 Người (Online)
-      </button>
-    </div>
-
-    <div class="glass panel">
-      <div class="panel-title">
-        <span>🏟️ Sảnh Phòng Chờ &amp; Cuộc Chiến</span>
-        <span style="font-size:12px; color:var(--muted);" id="roomCountLabel">0 phòng</span>
-      </div>
-      <div class="room-list" id="roomList"></div>
-    </div>
-
-    <div class="glass panel">
-      <div class="panel-title"><span>👥 Đang Online Trong Sảnh</span></div>
-      <div id="onlineUsersList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
     </div>
   </div>
 
-  <!-- ================= MÀN HÌNH PHÒNG ĐẤU ================= -->
+  <!-- ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT ================= -->
   <div id="roomScreen" class="hidden">
-    <div class="glass room-header">
-      <div class="room-header-left">
-        <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px; flex-shrink:0;" onclick="leaveRoom()">← Sảnh</button>
-        <div style="min-width:0; flex:1;">
-          <div style="font-weight:800; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="roomTitle">Phòng Đấu</div>
-          <div style="display:flex; gap:5px; margin-top:2px; flex-wrap:wrap;" id="roomBadges"></div>
+    <div id="fpLampLeft" class="oil-lamp" style="top: 56px; left: 3%;"></div>
+    <div id="fpLampRight" class="oil-lamp" style="top: 56px; right: 3%;"></div>
+    <div class="fp-table-surface"></div>
+
+    <div class="fp-stage">
+      <div class="glass room-header">
+        <div class="room-header-left">
+          <button class="btn btn-ghost" style="padding:5px 9px; font-size:11.5px; flex-shrink:0;" onclick="leaveRoom()">← Ra Hầm</button>
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:800; font-size:14px; color:#fef08a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="roomTitle">Bàn Đấu</div>
+            <div style="display:flex; gap:4px; margin-top:2px; flex-wrap:wrap;" id="roomBadges"></div>
+          </div>
         </div>
+        <div class="room-header-actions" id="roomHeaderActions"></div>
       </div>
-      <div class="room-header-actions" id="roomHeaderActions"></div>
-    </div>
 
-    <div class="room-info-strip" id="roomInfoStrip"></div>
-    <div id="restartBar" class="restart-bar hidden"></div>
+      <div class="fp-opponent-zone" id="fpOpponentZone"></div>
 
-    <div class="glass chat-shell">
-      <div class="chat-subheader" id="chatSubheader"></div>
-      <div class="chat-messages" id="chatMessages"></div>
-      <div class="chat-composer" id="chatComposer"></div>
+      <div class="floating-battle-hub" id="floatingBattleHub">
+        <div class="room-info-strip" id="roomInfoStrip"></div>
+        <div id="restartBar" class="restart-bar hidden"></div>
+        <div class="chat-subheader" id="chatSubheader"></div>
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="emote-bar" id="emoteBar">
+          <button class="emote-btn" onclick="sendEmote('wave')">👋 Chào</button>
+          <button class="emote-btn" onclick="sendEmote('fuck')">🖕 Fuck</button>
+          <button class="emote-btn" onclick="sendEmote('heart')">❤️ Trái tim</button>
+          <button class="emote-btn" onclick="sendEmote('think')">🤔 Suy nghĩ</button>
+          <button class="emote-btn" onclick="sendEmote('laugh')">😂 Cười khịa</button>
+          <button class="emote-btn" id="btnToggleHubSize" style="border-color:rgba(45,212,191,0.45); color:#99f6e4;" onclick="toggleHubMinimize()">👁️ Thu gọn bảng</button>
+        </div>
+
+        <div class="chat-composer" id="chatComposer"></div>
+      </div>
     </div>
   </div>
 
-  <!-- ================= BONG BÓNG "CHAT" KÉO THẢ ================= -->
+  <div id="myEmoteToast" class="hidden"></div>
+
+  <!-- ================= BONG BÓNG CHAT KÉO THẢ ================= -->
   <div id="chatBubble" class="hidden" title="Kéo để di chuyển • Bấm để mở Chat">
-    <span style="font-size:19px; line-height:1;">💬</span>
+    <span style="font-size:18px; line-height:1;">💬</span>
     <span class="bubble-label">Chat</span>
     <span class="bubble-unread hidden" id="bubbleUnreadBadge">0</span>
   </div>
 
   <div id="chatDrawer" class="hidden">
     <div class="drawer-head">
-      <span id="drawerTitle">💬 Chat Sảnh Online</span>
+      <span id="drawerTitle">💬 Chat Căn Hầm</span>
       <button class="btn btn-ghost" style="padding:4px 9px; font-size:12px;" onclick="toggleChatDrawer(false)">✕</button>
     </div>
-
     <div id="drawerTabs" class="drawer-tabs hidden">
-      <button class="drawer-tab active" id="dTabLobby" onclick="switchDrawerTab('lobby')">💬 Chat Sảnh</button>
+      <button class="drawer-tab active" id="dTabLobby" onclick="switchDrawerTab('lobby')">💬 Chat Hầm</button>
       <button class="drawer-tab" id="dTabSpec" onclick="switchDrawerTab('spectator')">👀 Khán Đài (<span id="drawerSpecCount">0</span>)</button>
     </div>
-
     <div class="drawer-body">
       <div id="drawerSpoilerWrap" class="hidden">
-        <button class="btn btn-gold" style="width:100%; padding:8px; font-size:12.5px;" id="toggleSpoilerBtn" onclick="toggleSpectatorSpoiler()">
-          👁️ Bật Soi Đáp Án Cả 2 Bên
-        </button>
+        <button class="btn btn-gold" style="width:100%; padding:8px; font-size:12px;" id="toggleSpoilerBtn" onclick="toggleSpectatorSpoiler()">👁️ Bật Soi Đáp Án</button>
       </div>
-      <div id="drawerSpecList" class="hidden" style="display:flex; flex-wrap:wrap; gap:5px; max-height:54px; overflow-y:auto;"></div>
+      <div id="drawerSpecList" class="hidden" style="display:flex; flex-wrap:wrap; gap:5px; max-height:50px; overflow-y:auto;"></div>
       <div class="drawer-chat-list" id="drawerChatList"></div>
       <div id="drawerChatInputRow" style="display:flex; gap:6px;">
-        <input id="drawerChatInput" type="text" placeholder="Nhập tin nhắn..." maxlength="200"
-               style="padding:9px 11px; font-size:13px;"
-               onkeydown="if(event.key==='Enter') sendDrawerChat()" />
-        <button class="btn btn-primary" style="padding:9px 13px;" onclick="sendDrawerChat()">Gửi</button>
+        <input id="drawerChatInput" type="text" placeholder="Nhập tin nhắn..." maxlength="200" style="padding:8px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendDrawerChat()" />
+        <button class="btn btn-primary" style="padding:8px 12px;" onclick="sendDrawerChat()">Gửi</button>
       </div>
     </div>
   </div>
 
   <script>
     const socket = io({ reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 4000 });
-    const SESSION_STORAGE_KEY = 'lala_session_v9';
+    const SESSION_STORAGE_KEY = 'lala_session_v10';
 
-    function getOrCreateSessionId() {
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || '{}');
-        if (saved.sessionId) return saved.sessionId;
-      } catch (e) {}
-      return 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-    }
+    const WARDROBE = {
+      hair: [
+        { id: 'none', name: 'Trắng tròn', ico: '⚪' },
+        { id: 'anime_spike', name: 'Tóc dựng Anime', ico: '⚡' },
+        { id: 'saiyan', name: 'Tóc Saiyan', ico: '🔥' },
+        { id: 'middle_part', name: 'Tóc 2 mái', ico: '💁' },
+        { id: 'ponytail', name: 'Đuôi ngựa', ico: '🎀' },
+        { id: 'bob', name: 'Tóc Bob hồng', ico: '🌸' },
+        { id: 'fedora', name: 'Mũ Thám Tử', ico: '🕵️' },
+        { id: 'crown', name: 'Vương Miện VIP', ico: '👑' },
+        { id: 'strawhat', name: 'Mũ Rơm Luffy', ico: '👒' },
+        { id: 'witch', name: 'Mũ Phù Thủy', ico: '🧙' },
+        { id: 'cap', name: 'Mũ Lưỡi Trai', ico: '🧢' },
+        { id: 'nonla', name: 'Nón Lá VN', ico: '🇻🇳' },
+        { id: 'cat_ears', name: 'Tai Mèo', ico: '🐱' }
+      ],
+      glasses: [
+        { id: 'none', name: 'Không kính', ico: '🚫' },
+        { id: 'conan', name: 'Kính Conan', ico: '👓' },
+        { id: 'shades', name: 'Kính Râm Ngầu', ico: '🕶️' },
+        { id: 'half', name: 'Kính Trí Thức', ico: '🧐' },
+        { id: 'monocle', name: 'Kính 1 Mắt Cổ', ico: '🎩' },
+        { id: 'cyber', name: 'Kính Cyberpunk', ico: '🤖' },
+        { id: 'heart', name: 'Kính Trái Tim', ico: '💖' },
+        { id: 'gojo', name: 'Bịt Mắt Gojo', ico: '🖤' },
+        { id: 'aviator', name: 'Kính Phi Công', ico: '🥽' }
+      ],
+      outfit: [
+        { id: 'none', name: 'Trắng mặc định', ico: '🤍' },
+        { id: 'hoodie', name: 'Hoodie Đen', ico: '🖤' },
+        { id: 'suit', name: 'Vest Điệp Viên', ico: '🤵' },
+        { id: 'detective', name: 'Áo Sherlock', ico: '🧥' },
+        { id: 'aodai', name: 'Áo Dài VN', ico: '🏮' },
+        { id: 'akatsuki', name: 'Áo Akatsuki', ico: '☁️' },
+        { id: 'knight', name: 'Giáp Hiệp Sĩ', ico: '🛡️' },
+        { id: 'streetwear', name: 'Bomber Street', ico: '🔥' },
+        { id: 'mage', name: 'Áo Pháp Sư', ico: '✨' },
+        { id: 'jersey', name: 'Áo Sao Vàng', ico: '⭐' }
+      ],
+      shoes: [
+        { id: 'none', name: 'Chân trần', ico: '🦶' },
+        { id: 'sneaker', name: 'Sneaker Đỏ', ico: '👟' },
+        { id: 'oxford', name: 'Giày Tây Da', ico: '👞' },
+        { id: 'boots', name: 'Boots Da Cổ', ico: '🥾' },
+        { id: 'toong', name: 'Dép Tổ Ong', ico: '🩴' },
+        { id: 'neon', name: 'Giày Neon', ico: '⚡' },
+        { id: 'geta', name: 'Guốc Gỗ Geta', ico: '🪵' },
+        { id: 'armor_boots', name: 'Giày Giáp Sắt', ico: '⚔️' },
+        { id: 'roller', name: 'Giày Patin', ico: '🛼' }
+      ]
+    };
 
-    function saveSessionLocal(userObj) {
-      try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj)); } catch (e) {}
-    }
+    const EMOTE_META = {
+      wave: { icon: '👋', label: '👋 Xin chào!' },
+      fuck: { icon: '🖕', label: '🖕 Khịa nhẹ!' },
+      heart: { icon: '❤️', label: '❤️ Bắn tim!' },
+      think: { icon: '🤔', label: '🤔 Đang suy luận...' },
+      laugh: { icon: '😂', label: '😂 Cười khịa!' }
+    };
 
-    function loadSessionLocal() {
-      try { return JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || 'null'); } catch (e) { return null; }
-    }
-
-    const AVATARS = ['🕵️', '🦊', '😎', '🧙‍♂️', '🐱', '🦁', '🐼', '👻', '🥷', '🧑‍🚀', '👑', '🔥'];
     const ANSWER_UI = {
       YES: { label: '✅ Có (Yes)', cls: 'reply-YES' },
       NO: { label: '❌ Không (No)', cls: 'reply-NO' },
@@ -808,71 +1483,287 @@
       PROBABLY_NO: { label: '🤨 Hình như không', cls: 'reply-PROBABLY_NO' },
       DONT_KNOW: { label: '🤷 Không biết', cls: 'reply-DONT_KNOW' }
     };
+
     const TOPIC_LABELS = {
-      random: 'Ngẫu nhiên',
-      hot_drama: 'Drama/Hot',
-      vn_showbiz: 'Showbiz VN',
-      global_star: 'Sao Quốc Tế',
-      anime: 'Anime/Manga',
-      vn_food: 'Món Ăn VN',
-      car_brands: 'Hãng Xe',
-      history: 'Lịch Sử',
-      anime_game: 'Siêu Anh Hùng/Game'
+      random: 'Ngẫu nhiên', hot_drama: 'Drama/Hot', vn_showbiz: 'Showbiz VN',
+      global_star: 'Sao Quốc Tế', anime: 'Anime/Manga', vn_food: 'Món Ăn VN',
+      car_brands: 'Hãng Xe', history: 'Lịch Sử', anime_game: 'Siêu Anh Hùng/Game'
     };
 
-    let selectedAvatar = '🕵️';
-    let me = null;
-    let currentRoom = null;
+    function oilLampSVG() {
+      return `
+        <div class="lamp-halo"></div>
+        <svg viewBox="0 0 48 76" width="48" height="76" style="position:relative; z-index:2;">
+          <rect x="20" y="6" width="8" height="8" rx="2" fill="#57534e" stroke="#a8a29e" stroke-width="1"/>
+          <path d="M12 16 Q24 10 36 16 L32 20 L16 20 Z" fill="#44403c" stroke="#f59e0b" stroke-width="1"/>
+          <path d="M15 20 Q10 35 16 48 L32 48 Q38 35 33 20 Z" fill="rgba(254, 243, 199, 0.22)" stroke="rgba(251, 191, 36, 0.7)" stroke-width="1.5"/>
+          <g class="lamp-flame">
+            <path d="M24 23 C28 30 30 36 24 41 C18 36 20 30 24 23 Z" fill="#f97316"/>
+            <path d="M24 28 C26.5 33 27 37 24 40 C21 37 21.5 33 24 28 Z" fill="#fef08a"/>
+          </g>
+          <rect x="13" y="48" width="22" height="10" rx="4" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
+          <path d="M17 58 L31 58 L27 68 L21 68 Z" fill="#451a03"/>
+        </svg>
+      `;
+    }
+    ['authLampLeft', 'authLampRight', 'hallLamp1', 'hallLamp2', 'hallLamp3', 'hallLamp4', 'fpLampLeft', 'fpLampRight'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = oilLampSVG();
+    });
+
+    function defaultCharacter() { return { hair: 'none', glasses: 'none', outfit: 'none', shoes: 'none' }; }
+
+    function renderCharacterSVG(charData, opts = {}) {
+      const c = Object.assign(defaultCharacter(), charData || {});
+      const seated = Boolean(opts.seated);
+      const emote = opts.emote || '';
+      const width = opts.width || 140;
+      const height = opts.height || (seated ? 132 : 185);
+      const viewBox = seated ? '0 0 140 132' : '0 0 140 190';
+
+      let outfitBody = '', outfitLegs = '';
+      if (c.outfit === 'hoodie') {
+        outfitBody = `<rect x="44" y="72" width="52" height="60" rx="22" fill="#18181b" stroke="#52525b" stroke-width="2"/><path d="M56 75 Q70 84 84 75" fill="none" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/><line x1="63" y1="80" x2="62" y2="96" stroke="#f4f4f5" stroke-width="2" stroke-linecap="round"/><line x1="77" y1="80" x2="78" y2="96" stroke="#f4f4f5" stroke-width="2" stroke-linecap="round"/><rect x="55" y="106" width="30" height="15" rx="6" fill="#27272a" stroke="#52525b" stroke-width="1.2"/>`;
+        outfitLegs = `<line x1="58" y1="128" x2="54" y2="164" stroke="#3f3f46" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="128" x2="86" y2="164" stroke="#3f3f46" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'suit') {
+        outfitBody = `<rect x="45" y="73" width="50" height="58" rx="18" fill="#111827" stroke="#374151" stroke-width="2"/><polygon points="61,73 79,73 70,104" fill="#f8fafc"/><polygon points="68,78 72,78 74,98 70,104 66,98" fill="#dc2626"/><circle cx="70" cy="112" r="2" fill="#9ca3af"/><circle cx="70" cy="121" r="2" fill="#9ca3af"/>`;
+        outfitLegs = `<line x1="58" y1="128" x2="54" y2="164" stroke="#111827" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="128" x2="86" y2="164" stroke="#111827" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'detective') {
+        outfitBody = `<path d="M46 74 L94 74 L100 135 L40 135 Z" fill="#92400e" stroke="#d97706" stroke-width="2"/><polygon points="56,74 70,96 84,74" fill="#451a03"/><rect x="42" y="108" width="56" height="7" rx="3" fill="#451a03"/><rect x="65" y="106" width="10" height="11" rx="2" fill="#fbbf24"/>`;
+        outfitLegs = `<line x1="58" y1="132" x2="54" y2="164" stroke="#57534e" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="132" x2="86" y2="164" stroke="#57534e" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'aodai') {
+        outfitBody = `<path d="M48 73 Q70 69 92 73 L96 146 Q70 154 44 146 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/><circle cx="70" cy="100" r="11" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 2"/><circle cx="70" cy="100" r="5" fill="#fde047"/>`;
+        outfitLegs = `<line x1="58" y1="142" x2="54" y2="165" stroke="#f8fafc" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="142" x2="86" y2="165" stroke="#f8fafc" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'akatsuki') {
+        outfitBody = `<path d="M44 68 L96 68 L104 144 L36 144 Z" fill="#09090b" stroke="#dc2626" stroke-width="2"/><line x1="70" y1="68" x2="70" y2="144" stroke="#ef4444" stroke-width="2"/><ellipse cx="55" cy="96" rx="7" ry="4" fill="#dc2626" stroke="#fff" stroke-width="1"/><ellipse cx="84" cy="120" rx="8" ry="4.5" fill="#dc2626" stroke="#fff" stroke-width="1"/>`;
+        outfitLegs = `<line x1="58" y1="140" x2="54" y2="164" stroke="#18181b" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="140" x2="86" y2="164" stroke="#18181b" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'knight') {
+        outfitBody = `<rect x="44" y="73" width="52" height="58" rx="14" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2.5"/><path d="M52 84 L88 84 L84 114 L70 124 L56 114 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/><line x1="70" y1="86" x2="70" y2="120" stroke="#f59e0b" stroke-width="3"/><line x1="58" y1="98" x2="82" y2="98" stroke="#f59e0b" stroke-width="3"/>`;
+        outfitLegs = `<line x1="58" y1="128" x2="54" y2="164" stroke="#64748b" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="128" x2="86" y2="164" stroke="#64748b" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'streetwear') {
+        outfitBody = `<rect x="44" y="73" width="52" height="58" rx="18" fill="#14532d" stroke="#22c55e" stroke-width="2"/><rect x="60" y="74" width="20" height="56" fill="#f8fafc"/><rect x="64" y="92" width="12" height="10" rx="2" fill="#f97316"/>`;
+        outfitLegs = `<line x1="58" y1="128" x2="54" y2="164" stroke="#1d4ed8" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="128" x2="86" y2="164" stroke="#1d4ed8" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'mage') {
+        outfitBody = `<path d="M46 72 L94 72 L102 145 L38 145 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/><rect x="43" y="106" width="54" height="7" fill="#fbbf24"/><text x="70" y="96" text-anchor="middle" font-size="14" fill="#fde047">✦</text>`;
+        outfitLegs = `<line x1="58" y1="140" x2="54" y2="164" stroke="#2e1065" stroke-width="15" stroke-linecap="round"/><line x1="82" y1="140" x2="86" y2="164" stroke="#2e1065" stroke-width="15" stroke-linecap="round"/>`;
+      } else if (c.outfit === 'jersey') {
+        outfitBody = `<rect x="45" y="73" width="50" height="56" rx="18" fill="#dc2626" stroke="#fde047" stroke-width="2"/><text x="70" y="108" text-anchor="middle" font-size="22" fill="#fde047">★</text>`;
+        outfitLegs = `<line x1="58" y1="126" x2="56" y2="146" stroke="#b91c1c" stroke-width="16" stroke-linecap="round"/><line x1="82" y1="126" x2="84" y2="146" stroke="#b91c1c" stroke-width="16" stroke-linecap="round"/>`;
+      }
+
+      let shoesSvg = '';
+      if (!seated) {
+        if (c.shoes === 'sneaker') shoesSvg = `<rect x="40" y="160" width="23" height="12" rx="6" fill="#ef4444" stroke="#fff" stroke-width="2"/><rect x="77" y="160" width="23" height="12" rx="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>`;
+        else if (c.shoes === 'oxford') shoesSvg = `<ellipse cx="52" cy="167" rx="12" ry="6" fill="#09090b" stroke="#52525b" stroke-width="1.5"/><ellipse cx="88" cy="167" rx="12" ry="6" fill="#09090b" stroke="#52525b" stroke-width="1.5"/>`;
+        else if (c.shoes === 'boots') shoesSvg = `<rect x="45" y="150" width="17" height="22" rx="6" fill="#78350f" stroke="#d97706" stroke-width="1.5"/><rect x="78" y="150" width="17" height="22" rx="6" fill="#78350f" stroke="#d97706" stroke-width="1.5"/>`;
+        else if (c.shoes === 'toong') shoesSvg = `<rect x="42" y="162" width="21" height="10" rx="5" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/><circle cx="49" cy="167" r="1.4" fill="#854d0e"/><circle cx="55" cy="167" r="1.4" fill="#854d0e"/><rect x="77" y="162" width="21" height="10" rx="5" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/><circle cx="84" cy="167" r="1.4" fill="#854d0e"/><circle cx="90" cy="167" r="1.4" fill="#854d0e"/>`;
+        else if (c.shoes === 'neon') shoesSvg = `<rect x="40" y="159" width="23" height="13" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/><rect x="77" y="159" width="23" height="13" rx="6" fill="#0f172a" stroke="#e879f9" stroke-width="2.5"/>`;
+        else if (c.shoes === 'geta') shoesSvg = `<rect x="42" y="163" width="20" height="6" rx="2" fill="#b45309"/><rect x="46" y="169" width="4" height="5" fill="#78350f"/><rect x="55" y="169" width="4" height="5" fill="#78350f"/><rect x="78" y="163" width="20" height="6" rx="2" fill="#b45309"/><rect x="82" y="169" width="4" height="5" fill="#78350f"/><rect x="91" y="169" width="4" height="5" fill="#78350f"/>`;
+        else if (c.shoes === 'armor_boots') shoesSvg = `<rect x="44" y="152" width="18" height="20" rx="5" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.8"/><rect x="78" y="152" width="18" height="20" rx="5" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.8"/>`;
+        else if (c.shoes === 'roller') shoesSvg = `<rect x="42" y="156" width="20" height="12" rx="5" fill="#ec4899"/><circle cx="46" cy="171" r="3.5" fill="#fde047"/><circle cx="57" cy="171" r="3.5" fill="#fde047"/><rect x="78" y="156" width="20" height="12" rx="5" fill="#ec4899"/><circle cx="83" cy="171" r="3.5" fill="#fde047"/><circle cx="94" cy="171" r="3.5" fill="#fde047"/>`;
+      }
+
+      let glassesSvg = '';
+      if (c.glasses === 'conan') glassesSvg = `<circle cx="59" cy="46" r="8" fill="rgba(186,230,253,0.35)" stroke="#0f172a" stroke-width="2.4"/><circle cx="81" cy="46" r="8" fill="rgba(186,230,253,0.35)" stroke="#0f172a" stroke-width="2.4"/><line x1="67" y1="46" x2="73" y2="46" stroke="#0f172a" stroke-width="2.4"/>`;
+      else if (c.glasses === 'shades') glassesSvg = `<rect x="48" y="39" width="19" height="13" rx="4" fill="#09090b" stroke="#fbbf24" stroke-width="1.5"/><rect x="73" y="39" width="19" height="13" rx="4" fill="#09090b" stroke="#fbbf24" stroke-width="1.5"/><line x1="67" y1="44" x2="73" y2="44" stroke="#fbbf24" stroke-width="2"/>`;
+      else if (c.glasses === 'half') glassesSvg = `<path d="M51 44 L67 44 L66 51 Q59 54 52 51 Z" fill="rgba(255,255,255,0.22)" stroke="#334155" stroke-width="2"/><path d="M73 44 L89 44 L88 51 Q81 54 74 51 Z" fill="rgba(255,255,255,0.22)" stroke="#334155" stroke-width="2"/><line x1="67" y1="45" x2="73" y2="45" stroke="#334155" stroke-width="2"/>`;
+      else if (c.glasses === 'monocle') glassesSvg = `<circle cx="81" cy="46" r="8.5" fill="rgba(254,240,138,0.25)" stroke="#f59e0b" stroke-width="2.4"/><path d="M89 48 Q95 62 88 76" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="2 2"/>`;
+      else if (c.glasses === 'cyber') glassesSvg = `<path d="M46 41 L94 41 L90 52 L50 52 Z" fill="rgba(6, 182, 212, 0.72)" stroke="#f472b6" stroke-width="2"/><line x1="54" y1="46" x2="86" y2="46" stroke="#ecfeff" stroke-width="2"/>`;
+      else if (c.glasses === 'heart') glassesSvg = `<path d="M59 53 C51 47 51 39 56 39 C58 39 59 41 59 41 C59 41 60 39 62 39 C67 39 67 47 59 53 Z" fill="rgba(236,72,153,0.72)" stroke="#fbcfe8" stroke-width="1.5"/><path d="M81 53 C73 47 73 39 78 39 C80 39 81 41 81 41 C81 41 82 39 84 39 C89 39 89 47 81 53 Z" fill="rgba(236,72,153,0.72)" stroke="#fbcfe8" stroke-width="1.5"/><line x1="66" y1="44" x2="74" y2="44" stroke="#fbcfe8" stroke-width="2"/>`;
+      else if (c.glasses === 'gojo') glassesSvg = `<rect x="44" y="37" width="52" height="16" rx="6" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>`;
+      else if (c.glasses === 'aviator') glassesSvg = `<rect x="45" y="38" width="50" height="14" rx="7" fill="none" stroke="#92400e" stroke-width="3"/><circle cx="58" cy="45" r="7" fill="rgba(251,191,36,0.45)" stroke="#d97706" stroke-width="2"/><circle cx="82" cy="45" r="7" fill="rgba(251,191,36,0.45)" stroke="#d97706" stroke-width="2"/>`;
+
+      let hairSvg = '';
+      if (c.hair === 'anime_spike') hairSvg = `<path d="M43 38 L38 18 L54 24 L62 8 L72 22 L84 9 L88 25 L103 19 L97 38 Q70 28 43 38 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>`;
+      else if (c.hair === 'saiyan') hairSvg = `<path d="M43 36 L34 14 L52 21 L60 2 L70 19 L82 3 L89 22 L106 15 L97 36 Q70 25 43 36 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>`;
+      else if (c.hair === 'middle_part') hairSvg = `<path d="M44 42 C43 18 65 14 70 26 C75 14 97 18 96 42 C91 31 78 29 70 35 C62 29 49 31 44 42 Z" fill="#5c3a21" stroke="#3b2313" stroke-width="1.6"/>`;
+      else if (c.hair === 'ponytail') hairSvg = `<path d="M92 28 Q114 26 110 56 Q100 50 94 38 Z" fill="#312e81"/><path d="M45 38 C46 16 94 16 95 38 Q70 28 45 38 Z" fill="#312e81" stroke="#1e1b4b" stroke-width="1.5"/><circle cx="95" cy="30" r="4" fill="#f43f5e"/>`;
+      else if (c.hair === 'bob') hairSvg = `<path d="M42 54 C39 18 101 18 98 54 L93 52 C92 31 48 31 47 52 Z" fill="#f472b6" stroke="#db2777" stroke-width="1.6"/>`;
+      else if (c.hair === 'fedora') hairSvg = `<ellipse cx="70" cy="27" rx="35" ry="7" fill="#451a03" stroke="#b45309" stroke-width="1.5"/><path d="M48 26 L54 8 Q70 13 86 8 L92 26 Z" fill="#78350f" stroke="#451a03" stroke-width="1.5"/><rect x="49" y="21" width="42" height="5" fill="#fbbf24"/>`;
+      else if (c.hair === 'crown') hairSvg = `<polygon points="48,26 52,7 62,18 70,4 78,18 88,7 92,26" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="70" cy="19" r="3.5" fill="#ef4444"/><circle cx="57" cy="21" r="2.5" fill="#38bdf8"/><circle cx="83" cy="21" r="2.5" fill="#38bdf8"/>`;
+      else if (c.hair === 'strawhat') hairSvg = `<ellipse cx="70" cy="26" rx="38" ry="8" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/><path d="M48 25 C49 9 91 9 92 25 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/><rect x="48" y="20" width="44" height="5" fill="#dc2626"/>`;
+      else if (c.hair === 'witch') hairSvg = `<ellipse cx="70" cy="27" rx="37" ry="7" fill="#3b0764" stroke="#a855f7" stroke-width="1.5"/><polygon points="50,26 70,-4 90,26" fill="#4c1d95" stroke="#a855f7" stroke-width="1.5"/><rect x="52" y="20" width="36" height="5" fill="#fbbf24"/>`;
+      else if (c.hair === 'cap') hairSvg = `<path d="M45 29 C46 11 94 11 95 29 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.6"/><rect x="86" y="23" width="22" height="6" rx="3" fill="#18181b"/>`;
+      else if (c.hair === 'nonla') hairSvg = `<polygon points="28,28 70,1 112,28" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/><line x1="42" y1="20" x2="98" y2="20" stroke="#eab308" stroke-width="1.3"/><line x1="53" y1="12" x2="87" y2="12" stroke="#eab308" stroke-width="1.3"/>`;
+      else if (c.hair === 'cat_ears') hairSvg = `<polygon points="46,28 44,6 62,21" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><polygon points="48,24 47,12 58,21" fill="#fda4af"/><polygon points="94,28 96,6 78,21" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><polygon points="92,24 93,12 82,21" fill="#fda4af"/>`;
+
+      const fuckHandExtra = emote === 'fuck'
+        ? `<g transform="translate(106, 118)"><rect x="-7" y="-2" width="14" height="12" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.8"/><rect x="-2.6" y="-17" width="5.2" height="18" rx="2.6" fill="#fff" stroke="#94a3b8" stroke-width="1.8"/></g>`
+        : '';
+
+      const mouthSvg = emote === 'laugh'
+        ? `<path d="M62 56 Q70 65 78 56 Z" fill="#f43f5e" stroke="#1e293b" stroke-width="1.6"/>`
+        : emote === 'fuck'
+          ? `<path d="M63 59 Q70 55 77 59" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+          : `<path d="M63 56 Q70 62 77 56" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`;
+
+      return `
+        <svg class="char-svg ${emote ? 'emote-' + emote : ''}" viewBox="${viewBox}" width="${width}" height="${height}">
+          <g class="char-idle">
+            ${!seated ? `<ellipse cx="70" cy="176" rx="28" ry="7" fill="rgba(0,0,0,0.42)"/>` : ''}
+            <g class="char-arm-left">
+              <line x1="48" y1="86" x2="30" y2="118" stroke="#cbd5e1" stroke-width="16" stroke-linecap="round"/>
+              <line x1="48" y1="86" x2="30" y2="118" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+            </g>
+            <g class="char-arm-right">
+              <line x1="92" y1="86" x2="110" y2="118" stroke="#cbd5e1" stroke-width="16" stroke-linecap="round"/>
+              <line x1="92" y1="86" x2="110" y2="118" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+              ${fuckHandExtra}
+            </g>
+            ${!seated ? `
+              <line x1="58" y1="128" x2="54" y2="165" stroke="#cbd5e1" stroke-width="17" stroke-linecap="round"/>
+              <line x1="58" y1="128" x2="54" y2="165" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+              <line x1="82" y1="128" x2="86" y2="165" stroke="#cbd5e1" stroke-width="17" stroke-linecap="round"/>
+              <line x1="82" y1="128" x2="86" y2="165" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+              ${outfitLegs}${shoesSvg}
+            ` : ''}
+            <rect x="48" y="74" width="44" height="58" rx="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            ${outfitBody}
+            <circle cx="70" cy="46" r="25" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            <circle cx="54" cy="53" r="4" fill="rgba(251,113,133,0.34)"/>
+            <circle cx="86" cy="53" r="4" fill="rgba(251,113,133,0.34)"/>
+            <circle cx="60" cy="46" r="3.6" fill="#0f172a"/><circle cx="61.2" cy="44.8" r="1.2" fill="#fff"/>
+            <circle cx="80" cy="46" r="3.6" fill="#0f172a"/><circle cx="81.2" cy="44.8" r="1.2" fill="#fff"/>
+            ${mouthSvg}${glassesSvg}${hairSvg}
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderRobotSVG(opts = {}) {
+      const width = opts.width || 140, height = opts.height || 132;
+      const thinking = Boolean(opts.thinking), emote = opts.emote || '';
+      const eyeColor = emote === 'heart' ? '#f43f5e' : emote === 'fuck' ? '#f97316' : thinking ? '#fde047' : '#38bdf8';
+      const fuckHandExtra = emote === 'fuck'
+        ? `<g transform="translate(106, 118)"><rect x="-7" y="-2" width="14" height="12" rx="4" fill="#94a3b8" stroke="#38bdf8" stroke-width="1.6"/><rect x="-2.6" y="-17" width="5.2" height="18" rx="2.4" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.6"/></g>`
+        : '';
+
+      return `
+        <svg class="char-svg ${emote ? 'emote-' + emote : ''}" viewBox="0 0 140 132" width="${width}" height="${height}">
+          <g class="char-idle">
+            <g class="char-arm-left"><line x1="45" y1="88" x2="26" y2="118" stroke="#475569" stroke-width="14" stroke-linecap="round"/><circle cx="45" cy="88" r="7" fill="#38bdf8"/></g>
+            <g class="char-arm-right"><line x1="95" y1="88" x2="114" y2="118" stroke="#475569" stroke-width="14" stroke-linecap="round"/><circle cx="95" cy="88" r="7" fill="#38bdf8"/>${fuckHandExtra}</g>
+            <rect x="44" y="75" width="52" height="56" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.4"/>
+            <circle cx="70" cy="102" r="11" fill="#0f172a" stroke="${eyeColor}" stroke-width="2.4"/>
+            <circle cx="70" cy="102" r="5" fill="${eyeColor}"/>
+            <line x1="70" y1="22" x2="70" y2="8" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="70" cy="7" r="5" fill="${eyeColor}"/>
+            <rect x="40" y="22" width="60" height="46" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="2.4"/>
+            <rect x="48" y="33" width="44" height="22" rx="8" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
+            ${emote === 'heart'
+              ? `<text x="59" y="49" text-anchor="middle" font-size="14" fill="#f43f5e">♥</text><text x="81" y="49" text-anchor="middle" font-size="14" fill="#f43f5e">♥</text>`
+              : `<circle cx="60" cy="44" r="5" fill="${eyeColor}"/><circle cx="80" cy="44" r="5" fill="${eyeColor}"/>`}
+            <rect x="34" y="36" width="6" height="16" rx="3" fill="#64748b"/>
+            <rect x="100" y="36" width="6" height="16" rx="3" fill="#64748b"/>
+          </g>
+        </svg>
+      `;
+    }
+    function getOrCreateSessionId() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || '{}');
+        if (s.sessionId) return s.sessionId;
+      } catch (e) {}
+      return 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    }
+    function saveSessionLocal(obj) {
+      try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+    function loadSessionLocal() {
+      try { return JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || 'null'); } catch (e) { return null; }
+    }
+
+    let selectedCharacter = defaultCharacter();
+    let activeWardrobeTab = 'hair';
+    let isEditingCharInLobby = false;
+
+    let me = null, currentRoom = null;
+    let latestLobby = { rooms: [], onlineUsers: [] };
     let lobbyChatMessages = [];
     let currentApiStatus = { state: 'loading', message: 'Đang load API vui lòng chờ...' };
 
-    let adminStatsData = null;
-    let adminTab = 'logins';
-    let adminCollapsed = false;
+    let adminStatsData = null, adminTab = 'logins', adminPanelOpen = true;
+    let spectatorRevealSecrets = false, showFactsExpanded = false, showTopicDescMobile = false;
+    let activeComposerTab = 'ask', hubMinimized = false;
+    let activeRoomEmotes = { p1: null, p2: null }, emoteTimers = { p1: null, p2: null };
 
-    let spectatorRevealSecrets = false;
-    let showFactsExpanded = false;
-    let showTopicDescMobile = false;
-    let activeComposerTab = 'ask';
+    let drawerOpen = false, drawerTab = 'lobby', unreadChatCount = 0;
+    let lastLobbyChatLen = 0, lastSpecChatLen = 0;
+    let lastComposerRenderKey = '', lastFeedRenderKey = '';
 
-    let drawerOpen = false;
-    let drawerTab = 'lobby';
-    let unreadChatCount = 0;
-    let lastLobbyChatLen = 0;
-    let lastSpecChatLen = 0;
-
-    let lastComposerRenderKey = '';
-    let lastFeedRenderKey = '';
-
-    // Avatar picker
-    const pickerEl = document.getElementById('avatarPicker');
-    AVATARS.forEach(em => {
-      const btn = document.createElement('div');
-      btn.className = 'avatar-opt' + (em === selectedAvatar ? ' selected' : '');
-      btn.textContent = em;
-      btn.onclick = () => {
-        selectedAvatar = em;
-        document.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
-        btn.classList.add('selected');
-      };
-      pickerEl.appendChild(btn);
-    });
-
-    // CHỈ HIỆN Ô NHẬP MẬT KHẨU KHI GÕ ĐÚNG TÊN QUẢN LÝ Trungdq
     const authNameInput = document.getElementById('authName');
     const adminPwWrap = document.getElementById('adminPasswordWrap');
     const adminPwInput = document.getElementById('adminPassword');
 
+    function renderAuthPreview() {
+      document.getElementById('authCharPreview').innerHTML = renderCharacterSVG(selectedCharacter, { width: 168, height: 215 });
+      document.getElementById('previewNameTag').textContent = authNameInput.value.trim() || 'Người Lạ Bí Ẩn';
+    }
+
+    function renderWardrobeGrid() {
+      const items = WARDROBE[activeWardrobeTab] || [];
+      const curVal = selectedCharacter[activeWardrobeTab];
+      document.getElementById('wardrobeGrid').innerHTML = items.map(it => `
+        <button class="w-item ${curVal === it.id ? 'selected' : ''}" onclick="pickWardrobeItem('${activeWardrobeTab}', '${it.id}')">
+          <span class="w-item-ico">${it.ico}</span><span>${it.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function switchWardrobeTab(tab) {
+      activeWardrobeTab = tab;
+      ['hair', 'glasses', 'outfit', 'shoes'].forEach(t => {
+        document.getElementById('wTab_' + t).classList.toggle('active', t === tab);
+      });
+      renderWardrobeGrid();
+    }
+
+    function pickWardrobeItem(cat, id) {
+      selectedCharacter[cat] = id;
+      renderWardrobeGrid();
+      renderAuthPreview();
+    }
+
+    function randomizeCharacter() {
+      ['hair', 'glasses', 'outfit', 'shoes'].forEach(cat => {
+        const list = WARDROBE[cat];
+        selectedCharacter[cat] = list[Math.floor(Math.random() * list.length)].id;
+      });
+      renderWardrobeGrid();
+      renderAuthPreview();
+    }
+
+    function resetCharacterDefault() {
+      selectedCharacter = defaultCharacter();
+      renderWardrobeGrid();
+      renderAuthPreview();
+    }
+
+    function openEditCharacterModal() {
+      isEditingCharInLobby = true;
+      document.getElementById('lobbyScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      authNameInput.value = me?.name || '';
+      authNameInput.disabled = true;
+      adminPwWrap.classList.add('hidden');
+      renderWardrobeGrid();
+      renderAuthPreview();
+    }
+
     function updateAdminPasswordVisibility() {
+      if (isEditingCharInLobby) return;
       const isAdmName = authNameInput.value.trim().toLowerCase() === 'trungdq';
       adminPwWrap.classList.toggle('hidden', !isAdmName);
       if (!isAdmName) adminPwInput.value = '';
     }
 
-    authNameInput.addEventListener('input', updateAdminPasswordVisibility);
+    authNameInput.addEventListener('input', () => {
+      updateAdminPasswordVisibility();
+      renderAuthPreview();
+    });
     authNameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
-        if (authNameInput.value.trim().toLowerCase() === 'trungdq' && !adminPwInput.value) {
+        if (!isEditingCharInLobby && authNameInput.value.trim().toLowerCase() === 'trungdq' && !adminPwInput.value) {
           updateAdminPasswordVisibility();
           adminPwInput.focus();
         } else {
@@ -884,126 +1775,8 @@
       if (e.key === 'Enter') enterLobby();
     });
 
-    function formatVNTime(ts) {
-      if (!ts) return '--:--';
-      try {
-        return new Date(ts).toLocaleString('vi-VN', {
-          hour: '2-digit', minute: '2-digit', second: '2-digit',
-          day: '2-digit', month: '2-digit', year: 'numeric'
-        });
-      } catch (e) {
-        return new Date(ts).toLocaleTimeString();
-      }
-    }
-
-    function renderApiStatusUI() {
-      const btnAI = document.getElementById('btnPlayAI');
-      const statusLine = document.getElementById('aiApiStatusLine');
-      if (!btnAI || !statusLine) return;
-
-      if (currentApiStatus && currentApiStatus.state === 'ready') {
-        btnAI.disabled = false;
-        statusLine.classList.add('hidden');
-      } else {
-        btnAI.disabled = true;
-        statusLine.textContent = '⏳ ' + (currentApiStatus?.message || 'Đang load API vui lòng chờ...');
-        statusLine.classList.remove('hidden');
-      }
-    }
-
-    socket.on('api_status_update', (status) => {
-      if (status) {
-        currentApiStatus = status;
-        renderApiStatusUI();
-      }
-    });
-
-    // ================= QUẢN LÝ (TRUNGDQ) =================
-    socket.on('admin_stats_update', (stats) => {
-      if (me && me.isAdmin && stats) {
-        adminStatsData = stats;
-        renderAdminPanel();
-      }
-    });
-
-    function switchAdminTab(tab) {
-      adminTab = tab;
-      document.getElementById('admTabLogins').classList.toggle('active', tab === 'logins');
-      document.getElementById('admTabRooms').classList.toggle('active', tab === 'rooms');
-      renderAdminPanel();
-    }
-
-    function toggleAdminCollapse() {
-      adminCollapsed = !adminCollapsed;
-      document.getElementById('adminBody').classList.toggle('hidden', adminCollapsed);
-      document.getElementById('adminToggleBtn').textContent = adminCollapsed ? 'Mở rộng' : 'Thu gọn';
-    }
-
-    function refreshAdminStats() {
-      socket.emit('admin_get_stats', {}, (res) => {
-        if (res && res.ok && res.stats) {
-          adminStatsData = res.stats;
-          renderAdminPanel();
-        }
-      });
-    }
-
-    function renderAdminPanel() {
-      const panel = document.getElementById('adminPanel');
-      const badge = document.getElementById('adminBadge');
-      const isAdm = Boolean(me && me.isAdmin);
-      panel.classList.toggle('hidden', !isAdm);
-      badge.classList.toggle('hidden', !isAdm);
-      if (!isAdm || !adminStatsData) return;
-
-      document.getElementById('admTotalLogins').textContent = adminStatsData.totalLogins || 0;
-      document.getElementById('admTotalRooms').textContent = adminStatsData.totalRoomsCreated || 0;
-      document.getElementById('admOnlineCount').textContent = adminStatsData.onlineCount || 0;
-      document.getElementById('admActiveRooms').textContent = adminStatsData.activeRoomsCount || 0;
-
-      const listEl = document.getElementById('adminLogList');
-      if (adminTab === 'logins') {
-        const logs = adminStatsData.loginLogs || [];
-        if (!logs.length) {
-          listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px; font-size:12.5px;">Chưa có lượt tạo tên nào.</div>`;
-        } else {
-          listEl.innerHTML = logs.map((item, i) => `
-            <div class="admin-log-row">
-              <div>
-                <span style="color:var(--muted);">#${logs.length - i}</span>
-                <b> ${item.avatar || '🕵️'} ${escapeHtml(item.name)}</b>
-                <span style="color:var(--muted);">đã tạo tên vào sảnh</span>
-              </div>
-              <div class="admin-time">🕒 ${formatVNTime(item.time)}</div>
-            </div>
-          `).join('');
-        }
-      } else {
-        const logs = adminStatsData.roomLogs || [];
-        if (!logs.length) {
-          listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px; font-size:12.5px;">Chưa có phòng nào được tạo.</div>`;
-        } else {
-          listEl.innerHTML = logs.map((item, i) => {
-            const modeTxt = item.mode === 'pvai'
-              ? `🤖 1vAI (${item.difficulty === 'hard' ? 'Khó' : 'Dễ'})`
-              : '⚔️ 2 Người';
-            const topicTxt = TOPIC_LABELS[item.topicPref] || item.topicPref;
-            return `
-              <div class="admin-log-row">
-                <div>
-                  <span style="color:var(--muted);">#${logs.length - i}</span>
-                  <b> ${escapeHtml(item.roomName)}</b>
-                  <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">
-                    Tạo bởi: <b>${item.creatorAvatar || '🕵️'} ${escapeHtml(item.creator)}</b> • ${modeTxt} • 🎯 ${escapeHtml(topicTxt)}
-                  </div>
-                </div>
-                <div class="admin-time">🕒 ${formatVNTime(item.time)}</div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-    }
+    renderWardrobeGrid();
+    renderAuthPreview();
 
     function showAuthError(msg) {
       const el = document.getElementById('authError');
@@ -1013,18 +1786,21 @@
 
     function applyLoggedInUI(res) {
       me = res.user;
-      saveSessionLocal(me);
+      if (me.character) selectedCharacter = Object.assign(defaultCharacter(), me.character);
+      saveSessionLocal({ ...me, character: selectedCharacter });
       lobbyChatMessages = res.lobbyChat || lobbyChatMessages || [];
       lastLobbyChatLen = lobbyChatMessages.length;
       if (res.adminStats) adminStatsData = res.adminStats;
 
+      isEditingCharInLobby = false;
+      authNameInput.disabled = false;
       document.getElementById('authError').classList.add('hidden');
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('chatBubble').classList.remove('hidden');
-      document.getElementById('meAvatar').textContent = me.avatar || '🕵️';
       document.getElementById('meName').textContent = me.name;
+      document.getElementById('meMiniChar').innerHTML = renderCharacterSVG(selectedCharacter, { width: 38, height: 48 });
+
       renderLobby(res.lobby);
-      renderApiStatusUI();
       renderAdminPanel();
 
       if (res.room) {
@@ -1043,10 +1819,23 @@
     }
 
     function enterLobby() {
+      if (isEditingCharInLobby && me) {
+        me.character = { ...selectedCharacter };
+        saveSessionLocal(me);
+        socket.emit('update_character', { character: selectedCharacter });
+        document.getElementById('meMiniChar').innerHTML = renderCharacterSVG(selectedCharacter, { width: 38, height: 48 });
+        isEditingCharInLobby = false;
+        authNameInput.disabled = false;
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('lobbyScreen').classList.remove('hidden');
+        renderLobby(latestLobby);
+        return;
+      }
+
       const name = authNameInput.value.trim();
       const adminPassword = adminPwInput.value;
       const sessionId = getOrCreateSessionId();
-      socket.emit('enter_lobby', { name, avatar: selectedAvatar, sessionId, adminPassword }, (res) => {
+      socket.emit('enter_lobby', { name, avatar: '🕵️', character: selectedCharacter, sessionId, adminPassword }, (res) => {
         if (!res.ok) {
           if (res.requireAdminPassword) {
             adminPwWrap.classList.remove('hidden');
@@ -1061,22 +1850,24 @@
     function syncSessionWithServer() {
       const saved = me || loadSessionLocal();
       if (!saved || !saved.sessionId || !saved.name) return;
+      if (saved.character) selectedCharacter = Object.assign(defaultCharacter(), saved.character);
       socket.emit('resume_session', {
         sessionId: saved.sessionId,
         name: saved.name,
-        avatar: saved.avatar
+        avatar: '🕵️',
+        character: selectedCharacter
       }, (res) => {
         if (res && res.ok) {
           applyLoggedInUI(res);
         } else if (saved.name.toLowerCase() === 'trungdq') {
           authNameInput.value = saved.name;
           updateAdminPasswordVisibility();
+          renderAuthPreview();
         }
       });
     }
 
-    socket.on('connect', () => { syncSessionWithServer(); });
-
+    socket.on('connect', () => syncSessionWithServer());
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && (me || loadSessionLocal())) {
         if (socket.connected) syncSessionWithServer();
@@ -1089,18 +1880,100 @@
       location.reload();
     }
 
-    // ================= LOBBY & GLOBAL CHAT =================
-    socket.on('lobby_update', (lobby) => {
-      if (!me) return;
-      renderLobby(lobby);
+    socket.on('api_status_update', (status) => {
+      if (status) {
+        currentApiStatus = status;
+        if (me && !currentRoom) renderTablesArena();
+      }
     });
 
+    // ================= ADMIN PANEL =================
+    socket.on('admin_stats_update', (stats) => {
+      if (me && me.isAdmin && stats) {
+        adminStatsData = stats;
+        renderAdminPanel();
+      }
+    });
+    function toggleAdminPanelVisibility(force) {
+      adminPanelOpen = typeof force === 'boolean' ? force : !adminPanelOpen;
+      renderAdminPanel();
+    }
+    function switchAdminTab(tab) {
+      adminTab = tab;
+      document.getElementById('admTabLogins').classList.toggle('active', tab === 'logins');
+      document.getElementById('admTabRooms').classList.toggle('active', tab === 'rooms');
+      renderAdminPanel();
+    }
+    function refreshAdminStats() {
+      socket.emit('admin_get_stats', {}, (res) => {
+        if (res && res.ok && res.stats) {
+          adminStatsData = res.stats;
+          renderAdminPanel();
+        }
+      });
+    }
+    function formatVNTime(ts) {
+      if (!ts) return '--:--';
+      try {
+        return new Date(ts).toLocaleString('vi-VN', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+      } catch (e) { return ''; }
+    }
+    function renderAdminPanel() {
+      const isAdm = Boolean(me && me.isAdmin);
+      document.getElementById('adminBadge').classList.toggle('hidden', !isAdm);
+      document.getElementById('btnToggleAdmin').classList.toggle('hidden', !isAdm);
+      document.getElementById('adminPanel').classList.toggle('hidden', !isAdm || !adminPanelOpen);
+      if (!isAdm || !adminStatsData) return;
+
+      document.getElementById('admTotalLogins').textContent = adminStatsData.totalLogins || 0;
+      document.getElementById('admTotalRooms').textContent = adminStatsData.totalRoomsCreated || 0;
+      document.getElementById('admOnlineCount').textContent = adminStatsData.onlineCount || 0;
+      document.getElementById('admActiveRooms').textContent = adminStatsData.activeRoomsCount || 0;
+
+      const listEl = document.getElementById('adminLogList');
+      if (adminTab === 'logins') {
+        const logs = adminStatsData.loginLogs || [];
+        listEl.innerHTML = logs.length ? logs.map((item, i) => `
+          <div class="admin-log-row">
+            <div><span style="color:var(--muted);">#${logs.length - i}</span> <b>${escapeHtml(item.name)}</b> <span style="color:var(--muted);">vào căn hầm</span></div>
+            <div class="admin-time">🕒 ${formatVNTime(item.time)}</div>
+          </div>
+        `).join('') : `<div style="text-align:center; color:var(--muted); padding:14px;">Chưa có dữ liệu.</div>`;
+      } else {
+        const logs = adminStatsData.roomLogs || [];
+        listEl.innerHTML = logs.length ? logs.map((item, i) => `
+          <div class="admin-log-row">
+            <div>
+              <span style="color:var(--muted);">#${logs.length - i}</span> <b>${escapeHtml(item.roomName)}</b>
+              <div style="font-size:11px; color:#cbd5e1;">Bởi: <b>${escapeHtml(item.creator)}</b> • ${item.mode === 'pvai' ? '🤖 AI' : '⚔️ PvP'} • 🎯 ${escapeHtml(TOPIC_LABELS[item.topicPref] || item.topicPref)}</div>
+            </div>
+            <div class="admin-time">🕒 ${formatVNTime(item.time)}</div>
+          </div>
+        `).join('') : `<div style="text-align:center; color:var(--muted); padding:14px;">Chưa có phòng nào.</div>`;
+      }
+    }
+
+    // ================= SẢNH HẦM CỔ 2.5D =================
+    socket.on('lobby_update', (lobby) => {
+      if (!lobby) return;
+      latestLobby = lobby;
+      if (me) renderLobby(lobby);
+    });
+    socket.on('lobby_player_moved', ({ id, x, y }) => {
+      const u = (latestLobby.onlineUsers || []).find(item => item.id === id);
+      if (u) {
+        u.x = x; u.y = y;
+        const el = document.getElementById('roam_' + id);
+        if (el) { el.style.left = x + '%'; el.style.top = y + '%'; }
+      }
+    });
     socket.on('lobby_chat_update', (msgs) => {
       const arr = Array.isArray(msgs) ? msgs : [];
-      if (me && arr.length > lastLobbyChatLen) {
-        if (!drawerOpen || drawerTab !== 'lobby') {
-          unreadChatCount += (arr.length - lastLobbyChatLen);
-        }
+      if (me && arr.length > lastLobbyChatLen && (!drawerOpen || drawerTab !== 'lobby')) {
+        unreadChatCount += (arr.length - lastLobbyChatLen);
       }
       lobbyChatMessages = arr;
       lastLobbyChatLen = arr.length;
@@ -1109,52 +1982,129 @@
 
     function renderLobby(lobby) {
       if (!lobby) return;
-      document.getElementById('onlineCountBadge').textContent = `🟢 ${lobby.onlineUsers.length} đang online`;
-      document.getElementById('roomCountLabel').textContent = `${lobby.rooms.length} phòng`;
-
-      const roomListEl = document.getElementById('roomList');
-      if (lobby.rooms.length === 0) {
-        roomListEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:22px 10px; font-size:13.5px;">Chưa có phòng nào đang mở. Hãy đấu ngay với AI Thám Tử hoặc tạo phòng 2 người!</div>`;
-      } else {
-        roomListEl.innerHTML = lobby.rooms.map(r => {
-          const modePill = r.mode === 'pvai'
-            ? `<span class="pill pill-ai">🤖 1vAI</span> <span class="pill ${r.difficulty === 'hard' ? 'pill-hard' : 'pill-easy'}">${r.difficulty === 'hard' ? '🔴 Khó' : '🟢 Dễ'}</span>`
-            : `<span class="pill pill-pvp">⚔️ 2 Người</span>`;
-          let statusPill = `<span class="pill pill-wait">⏳ Đang chờ</span>`;
-          if (r.status === 'playing' || r.status === 'generating') statusPill = `<span class="pill pill-play">🔥 Đang chiến</span>`;
-          else if (r.status === 'finished') statusPill = `<span class="pill pill-done">🏁 Đã xong</span>`;
-
-          const p1Label = r.p1 ? `${r.p1.avatar} ${escapeHtml(r.p1.name)}` : 'Trống';
-          const p2Label = r.p2 ? `${r.p2.avatar} ${escapeHtml(r.p2.name)}` : 'Chờ đối thủ...';
-          const topicLine = r.topicName ? `<div style="font-size:12px; color:var(--accent); margin-top:3px;">🎯 ${escapeHtml(r.topicName)}</div>` : '';
-          const canJoinFight = r.mode === 'pvp' && !r.p2 && (r.status === 'waiting' || r.status === 'finished');
-
-          return `
-            <div class="room-item">
-              <div class="room-item-info">
-                <div style="font-weight:700; font-size:14.5px; margin-bottom:4px;">${escapeHtml(r.name)}</div>
-                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;">
-                  ${modePill} ${statusPill}
-                  <span class="pill pill-done">👀 ${r.spectatorCount} xem</span>
-                </div>
-                <div style="font-size:12.5px; color:#cbd5e1;">${p1Label} <b>vs</b> ${p2Label}</div>
-                ${topicLine}
-              </div>
-              <div class="room-item-actions">
-                ${canJoinFight ? `<button class="btn btn-primary" onclick="joinRoom('${r.id}', false)">⚔️ Vào Đấu</button>` : ''}
-                <button class="btn btn-ghost" onclick="joinRoom('${r.id}', true)">👁️ Xem Chiến</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const onlineEl = document.getElementById('onlineUsersList');
-      onlineEl.innerHTML = lobby.onlineUsers.map(u => `
-        <span class="pill ${u.inRoom ? 'pill-play' : 'pill-done'}">${u.avatar} ${escapeHtml(u.name)}</span>
-      `).join('');
+      latestLobby = lobby;
+      document.getElementById('onlineCountBadge').textContent = `🟢 ${lobby.onlineUsers.length} đang trong hầm`;
+      document.getElementById('roomCountLabel').textContent = `${lobby.rooms.length} bàn đang mở`;
+      renderTablesArena();
+      renderRoamingPlayers();
     }
 
+    function renderTablesArena() {
+      const arena = document.getElementById('tablesArena');
+      if (!arena) return;
+      const apiReady = currentApiStatus && currentApiStatus.state === 'ready';
+
+      const aiTableHtml = `
+        <div class="wood-table-slot" onclick="event.stopPropagation(); ${apiReady ? "createRoom('pvai')" : ''}">
+          <div class="floating-table-name" style="border-color:#38bdf8; color:#bae6fd;">🤖 Bàn Đấu AI Thám Tử (1vAI)</div>
+          <div class="ai-table-glow">
+            <div class="table-scene-box">
+              <div class="table-sitters-row">
+                <div class="sitter-unit">
+                  <div class="sitter-name">${escapeHtml(me?.name || 'Bạn')}</div>
+                  ${renderCharacterSVG(selectedCharacter, { seated: true, width: 74, height: 70 })}
+                </div>
+                <div class="sitter-unit">
+                  <div class="sitter-name" style="border-color:#38bdf8; color:#bae6fd;">🤖 AI Thám Tử</div>
+                  ${renderRobotSVG({ width: 74, height: 70 })}
+                </div>
+              </div>
+              <div class="wooden-table-25d"><div class="table-candle-mini"></div></div>
+              <div class="table-meta-bar">
+                <button class="btn btn-teal" style="width:100%; padding:9px;" ${apiReady ? '' : 'disabled'} onclick="event.stopPropagation(); createRoom('pvai')">
+                  🤖 Ngồi Vào Đấu Với AI Ngay
+                </button>
+                ${apiReady ? '' : `<div class="api-loading-blink">⏳ ${escapeHtml(currentApiStatus?.message || 'Đang load API vui lòng chờ...')}</div>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const createPvpTableHtml = `
+        <div class="wood-table-slot" onclick="event.stopPropagation(); createRoom('pvp')">
+          <div class="floating-table-name">⚔️ Mở Bàn 2 Người (Online)</div>
+          <div class="table-scene-box">
+            <div class="table-sitters-row">
+              <div class="sitter-unit"><div class="empty-seat-sign">🪑<br/>Ghế Chủ</div></div>
+              <div class="sitter-unit"><div class="empty-seat-sign">🪑<br/>Đối Thủ</div></div>
+            </div>
+            <div class="wooden-table-25d"><div class="table-candle-mini"></div></div>
+            <div class="table-meta-bar">
+              <button class="btn btn-primary" style="width:100%; padding:9px;" onclick="event.stopPropagation(); createRoom('pvp')">⚔️ Tạo Bàn Gỗ 2 Người</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const activeTablesHtml = (latestLobby.rooms || []).map(r => {
+        const canJoinFight = r.mode === 'pvp' && !r.p2 && (r.status === 'waiting' || r.status === 'finished');
+        const statusPill = (r.status === 'playing' || r.status === 'generating')
+          ? `<span class="pill pill-play">🔥 Đang đấu</span>`
+          : r.status === 'finished' ? `<span class="pill pill-done">🏁 Đã xong</span>` : `<span class="pill pill-wait">⏳ Chờ người</span>`;
+
+        const p1Seat = r.p1
+          ? `<div class="sitter-unit"><div class="sitter-name">${escapeHtml(r.p1.name)}</div>${renderCharacterSVG(r.p1.character, { seated: true, width: 72, height: 68 })}</div>`
+          : `<div class="sitter-unit"><div class="empty-seat-sign">Trống</div></div>`;
+        const p2Seat = r.p2
+          ? `<div class="sitter-unit"><div class="sitter-name">${r.p2.isAI ? '🤖 ' : ''}${escapeHtml(r.p2.name)}</div>${r.p2.isAI ? renderRobotSVG({ width: 72, height: 68 }) : renderCharacterSVG(r.p2.character, { seated: true, width: 72, height: 68 })}</div>`
+          : `<div class="sitter-unit"><div class="empty-seat-sign">🪑<br/>Chờ vào</div></div>`;
+
+        return `
+          <div class="wood-table-slot" onclick="event.stopPropagation(); joinRoom('${r.id}', ${canJoinFight ? 'false' : 'true'})">
+            <div class="floating-table-name">🪵 ${escapeHtml(r.name)}</div>
+            <div class="table-scene-box">
+              <div class="table-sitters-row">${p1Seat}${p2Seat}</div>
+              <div class="wooden-table-25d"><div class="table-candle-mini"></div></div>
+              <div class="table-meta-bar">
+                <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:center;">
+                  ${statusPill}
+                  <span class="pill ${r.mode === 'pvai' ? 'pill-ai' : 'pill-pvp'}">${r.mode === 'pvai' ? '🤖 1vAI' : '⚔️ 1v1'}</span>
+                  <span class="pill pill-done">👀 ${r.spectatorCount}</span>
+                </div>
+                ${r.topicName ? `<div style="font-size:11px; color:var(--accent); text-align:center;">🎯 ${escapeHtml(r.topicName)}</div>` : ''}
+                <div style="display:flex; gap:6px; width:100%;">
+                  ${canJoinFight ? `<button class="btn btn-primary" style="flex:1; padding:7px; font-size:12px;" onclick="event.stopPropagation(); joinRoom('${r.id}', false)">⚔️ Ngồi Vào Đấu</button>` : ''}
+                  <button class="btn btn-ghost" style="flex:1; padding:7px; font-size:12px;" onclick="event.stopPropagation(); joinRoom('${r.id}', true)">👁️ Xem Bàn</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      arena.innerHTML = aiTableHtml + createPvpTableHtml + activeTablesHtml;
+    }
+
+    function renderRoamingPlayers() {
+      const layer = document.getElementById('roamingLayer');
+      if (!layer) return;
+      const roamers = (latestLobby.onlineUsers || []).filter(u => !u.inRoom);
+      layer.innerHTML = roamers.map((u, idx) => {
+        const isMe = me && u.id === me.sessionId;
+        const x = typeof u.x === 'number' ? u.x : (14 + ((idx * 19) % 72));
+        const y = typeof u.y === 'number' ? u.y : (84 + ((idx * 7) % 12));
+        return `
+          <div id="roam_${u.id}" class="roaming-player ${isMe ? 'is-me' : ''}" style="left:${x}%; top:${y}%;">
+            <div class="roaming-name">${escapeHtml(u.name)}</div>
+            ${renderCharacterSVG(u.character, { width: 52, height: 68 })}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleFloorWalk(e) {
+      if (!me || currentRoom) return;
+      const floor = document.getElementById('cryptFloor');
+      const rect = floor.getBoundingClientRect();
+      const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(22, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+      const myEl = document.getElementById('roam_' + me.sessionId);
+      if (myEl) { myEl.style.left = x + '%'; myEl.style.top = y + '%'; }
+      socket.emit('lobby_move', { x: Math.round(x), y: Math.round(y) });
+    }
+
+    // ================= ROOM NAVIGATION =================
     function createRoom(mode) {
       if (mode === 'pvai' && currentApiStatus.state !== 'ready') return;
       const topicPref = document.getElementById('lobbyTopicPref').value || 'random';
@@ -1179,6 +2129,8 @@
       showFactsExpanded = false;
       showTopicDescMobile = false;
       activeComposerTab = 'ask';
+      hubMinimized = false;
+      activeRoomEmotes = { p1: null, p2: null };
       drawerOpen = false;
       drawerTab = room.role === 'spectator' ? 'spectator' : 'lobby';
       lastSpecChatLen = (room.spectatorChat || []).length;
@@ -1188,6 +2140,7 @@
       document.getElementById('lobbyScreen').classList.add('hidden');
       document.getElementById('roomScreen').classList.remove('hidden');
       document.getElementById('chatDrawer').classList.add('hidden');
+      document.getElementById('floatingBattleHub').classList.remove('minimized');
       renderRoom(room);
     }
 
@@ -1199,17 +2152,15 @@
       document.getElementById('roomScreen').classList.add('hidden');
       document.getElementById('chatDrawer').classList.add('hidden');
       document.getElementById('lobbyScreen').classList.remove('hidden');
-      renderApiStatusUI();
+      renderLobby(latestLobby);
       renderAdminPanel();
       renderChatDrawer();
     }
 
     socket.on('room_update', (room) => {
       const newSpecLen = (room.spectatorChat || []).length;
-      if (newSpecLen > lastSpecChatLen) {
-        if (!drawerOpen || drawerTab !== 'spectator') {
-          unreadChatCount += (newSpecLen - lastSpecChatLen);
-        }
+      if (newSpecLen > lastSpecChatLen && (!drawerOpen || drawerTab !== 'spectator')) {
+        unreadChatCount += (newSpecLen - lastSpecChatLen);
       }
       lastSpecChatLen = newSpecLen;
       currentRoom = room;
@@ -1224,12 +2175,111 @@
       document.getElementById('roomScreen').classList.add('hidden');
       document.getElementById('chatDrawer').classList.add('hidden');
       document.getElementById('lobbyScreen').classList.remove('hidden');
-      renderApiStatusUI();
+      renderLobby(latestLobby);
       renderAdminPanel();
       renderChatDrawer();
     });
 
-    // ================= RENDER PHÒNG ĐẤU =================
+    // ================= ĐỘNG TÁC TƯƠNG TÁC =================
+    function showEmoteOnSide(side, emote) {
+      if (!EMOTE_META[emote]) return;
+      activeRoomEmotes[side] = emote;
+      if (emoteTimers[side]) clearTimeout(emoteTimers[side]);
+      if (currentRoom) renderFirstPersonOpponent(currentRoom);
+      emoteTimers[side] = setTimeout(() => {
+        activeRoomEmotes[side] = null;
+        if (currentRoom) renderFirstPersonOpponent(currentRoom);
+      }, 3200);
+    }
+
+    let toastTimer = null;
+    function showMyEmoteToast(text) {
+      const el = document.getElementById('myEmoteToast');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function sendEmote(emote) {
+      if (!currentRoom || !EMOTE_META[emote]) return;
+      if (currentRoom.role === 'spectator') {
+        return showMyEmoteToast('Chỉ 2 người ngồi tại bàn mới làm động tác được!');
+      }
+      socket.emit('room_emote', { emote });
+      showMyEmoteToast(`Bạn vừa làm động tác: ${EMOTE_META[emote].label}`);
+
+      if (currentRoom.mode === 'pvai') {
+        const aiReplyMap = {
+          wave: 'wave',
+          fuck: Math.random() < 0.5 ? 'fuck' : 'laugh',
+          heart: 'heart',
+          think: 'think',
+          laugh: 'laugh'
+        };
+        setTimeout(() => {
+          if (currentRoom && currentRoom.mode === 'pvai') {
+            showEmoteOnSide('p2', aiReplyMap[emote] || 'wave');
+          }
+        }, 700);
+      }
+    }
+
+    socket.on('room_emote_event', ({ bySide, byName, emote }) => {
+      if (!currentRoom || !EMOTE_META[emote]) return;
+      showEmoteOnSide(bySide, emote);
+      if (bySide !== currentRoom.role) {
+        showMyEmoteToast(`${byName}: ${EMOTE_META[emote].label}`);
+      }
+    });
+
+    function toggleHubMinimize() {
+      hubMinimized = !hubMinimized;
+      document.getElementById('floatingBattleHub').classList.toggle('minimized', hubMinimized);
+      document.getElementById('btnToggleHubSize').textContent = hubMinimized ? '📖 Mở bảng thi đấu' : '👁️ Thu gọn bảng';
+    }
+
+    // ================= RENDER PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT =================
+    function renderFirstPersonOpponent(room) {
+      const zone = document.getElementById('fpOpponentZone');
+      if (!zone) return;
+      const isMobile = window.innerWidth <= 700;
+      const charW = isMobile ? 112 : 142;
+      const charH = isMobile ? 105 : 132;
+
+      const buildUnit = (pl, side) => {
+        if (!pl) {
+          return `
+            <div class="fp-char-card">
+              <div class="fp-nametag" style="opacity:0.7;">⏳ Chờ đối thủ ngồi vào bàn...</div>
+              <div style="width:94px; height:94px; border-radius:50%; border:2px dashed rgba(251,191,36,0.4); display:flex; align-items:center; justify-content:center; color:#fcd34d; font-size:28px; margin-bottom:6px;">🪑</div>
+            </div>
+          `;
+        }
+        const emote = activeRoomEmotes[side] || '';
+        const burst = emote && EMOTE_META[emote]
+          ? `<div class="floating-emote-burst">${EMOTE_META[emote].label}</div>`
+          : '';
+        const svg = pl.isAI
+          ? renderRobotSVG({ width: charW, height: charH, thinking: room.aiThinking, emote })
+          : renderCharacterSVG(pl.character, { seated: true, width: charW, height: charH, emote });
+
+        return `
+          <div class="fp-char-card">
+            ${burst}
+            <div class="fp-nametag ${pl.isAI ? 'is-ai-tag' : ''}">
+              ${pl.isAI ? '🤖 ' : ''}${escapeHtml(pl.name)}${pl.disconnected ? ' (⚠️ mất mạng)' : ''}
+            </div>
+            ${svg}
+          </div>
+        `;
+      };
+
+      if (room.role === 'p1') zone.innerHTML = buildUnit(room.players.p2, 'p2');
+      else if (room.role === 'p2') zone.innerHTML = buildUnit(room.players.p1, 'p1');
+      else zone.innerHTML = buildUnit(room.players.p1, 'p1') + buildUnit(room.players.p2, 'p2');
+    }
+
     function renderRoom(room) {
       document.getElementById('roomTitle').textContent = room.name;
 
@@ -1240,7 +2290,7 @@
           ? `<span class="pill pill-hard">🔴 Khó</span>`
           : `<span class="pill pill-easy">🟢 Dễ</span>`);
       } else {
-        badges.push(`<span class="pill pill-pvp">⚔️ 2 Người</span>`);
+        badges.push(`<span class="pill pill-pvp">⚔️ 1v1</span>`);
       }
       badges.push(room.role === 'spectator'
         ? `<span class="pill pill-wait">👁️ Khán giả</span>`
@@ -1251,30 +2301,29 @@
       const isHost = Boolean(room.isHost) || (Boolean(room.hostId) && room.hostId === socket.id) || room.role === 'p1';
       if (isHost && (room.status === 'waiting' || room.status === 'finished')) {
         const diffSelect = room.mode === 'pvai' ? `
-          <select style="width:auto; padding:5px 7px; font-size:11.5px;" onchange="changeRoomDifficulty(this.value)">
+          <select style="width:auto; padding:4px 7px; font-size:11.5px;" onchange="changeRoomDifficulty(this.value)">
             <option value="easy" ${room.difficulty==='easy'?'selected':''}>🟢 Dễ</option>
             <option value="hard" ${room.difficulty==='hard'?'selected':''}>🔴 Khó</option>
           </select>
         ` : '';
         headerActions.innerHTML = `
           ${diffSelect}
-          <select style="width:auto; padding:5px 8px; font-size:11.5px;" onchange="changeRoomTopicPref(this.value)">
+          <select style="width:auto; padding:4px 7px; font-size:11.5px;" onchange="changeRoomTopicPref(this.value)">
             <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Ngẫu Nhiên</option>
             <option value="hot_drama" ${room.topicPref==='hot_drama'?'selected':''}>🔥 Drama/Hot</option>
             <option value="vn_showbiz" ${room.topicPref==='vn_showbiz'?'selected':''}>🇻🇳 Showbiz VN</option>
             <option value="global_star" ${room.topicPref==='global_star'?'selected':''}>🌍 Sao Quốc Tế</option>
-            <option value="anime" ${room.topicPref==='anime'?'selected':''}>🎌 Anime / Manga</option>
+            <option value="anime" ${room.topicPref==='anime'?'selected':''}>🎌 Anime</option>
             <option value="vn_food" ${room.topicPref==='vn_food'?'selected':''}>🍜 Món Ăn VN</option>
             <option value="car_brands" ${room.topicPref==='car_brands'?'selected':''}>🚗 Hãng Xe</option>
             <option value="history" ${room.topicPref==='history'?'selected':''}>📜 Lịch Sử</option>
-            <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng/Game</option>
+            <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng</option>
           </select>
         `;
       } else if (room.status === 'playing' && (room.role === 'p1' || room.role === 'p2')) {
         const waitingMyReq = room.restartRequest && room.restartRequest.bySide === room.role;
         headerActions.innerHTML = `
-          <button class="btn btn-ghost" style="padding:5px 9px; font-size:11.5px; border-color:rgba(251,191,36,0.5); color:#fde68a;"
-                  ${waitingMyReq ? 'disabled' : ''} onclick="requestRestart()">
+          <button class="btn btn-ghost" style="padding:5px 9px; font-size:11.5px;" ${waitingMyReq ? 'disabled' : ''} onclick="requestRestart()">
             ${waitingMyReq ? '⏳ Chờ OK...' : '🔄 Chơi lại'}
           </button>
         `;
@@ -1282,6 +2331,8 @@
         headerActions.innerHTML = '';
       }
 
+      document.getElementById('emoteBar').classList.toggle('hidden', room.role === 'spectator');
+      renderFirstPersonOpponent(room);
       renderInfoStrip(room);
       renderRestartBar(room);
       renderChatSubheader(room);
@@ -1292,90 +2343,57 @@
 
     function renderInfoStrip(room) {
       const strip = document.getElementById('roomInfoStrip');
-
       let topicHtml = '';
       if (room.status === 'generating') {
-        topicHtml = `
-          <div class="info-card">
-            <div class="info-mini-label">🎯 CHỦ ĐỀ</div>
-            <div class="info-main-text pulse">🎲 Đang bốc...</div>
-          </div>
-        `;
+        topicHtml = `<div class="info-card"><div class="info-mini-label">🎯 CHỦ ĐỀ</div><div class="info-main-text pulse">🎲 Đang bốc...</div></div>`;
       } else if (room.topic && room.topic.name) {
         topicHtml = `
           <div class="info-card" onclick="toggleTopicDescMobile()">
-            <div class="info-mini-label">
-              <span>🎯 CHỦ ĐỀ</span>
-              <span class="mobile-only-hint">${showTopicDescMobile ? '▲' : '▼'}</span>
-            </div>
+            <div class="info-mini-label"><span>🎯 CHỦ ĐỀ</span><span class="mobile-only-hint">${showTopicDescMobile ? '▲' : '▼'}</span></div>
             <div class="info-main-text">${escapeHtml(room.topic.name)}</div>
             <div class="info-sub-text ${showTopicDescMobile ? '' : 'topic-desc-mobile-hide'}">${escapeHtml(room.topic.description)}</div>
           </div>
         `;
       } else {
-        topicHtml = `
-          <div class="info-card">
-            <div class="info-mini-label">🎯 CHỦ ĐỀ</div>
-            <div class="info-main-text">Chờ bắt đầu</div>
-            <div class="info-sub-text topic-desc-mobile-hide">Chủ phòng có thể chọn lại chủ đề ở góc trên rồi bấm Bắt Đầu.</div>
-          </div>
-        `;
+        topicHtml = `<div class="info-card"><div class="info-mini-label">🎯 CHỦ ĐỀ</div><div class="info-main-text">Chờ bắt đầu</div></div>`;
       }
 
       let secretHtml = '';
       if (room.role === 'p1' || room.role === 'p2') {
         const myPl = room.players[room.role];
-        const oppSide = room.role === 'p1' ? 'p2' : 'p1';
-        const oppPl = room.players[oppSide];
-
+        const oppPl = room.players[room.role === 'p1' ? 'p2' : 'p1'];
         if (room.status === 'finished' && myPl?.secret && oppPl?.secret) {
           secretHtml = `
             <div class="info-card secret-card">
               <div class="info-mini-label">🔓 ĐÁP ÁN</div>
-              <div class="info-sub-text" style="margin-top:2px;">
-                Bạn: <b style="color:#fff;">${escapeHtml(myPl.secret.name)}</b><br/>
-                Địch: <b style="color:#fde047;">${escapeHtml(oppPl.secret.name)}</b>
-              </div>
+              <div class="info-sub-text">Bạn: <b style="color:#fff;">${escapeHtml(myPl.secret.name)}</b><br/>Địch: <b style="color:#fde047;">${escapeHtml(oppPl.secret.name)}</b></div>
             </div>
           `;
         } else if (myPl && myPl.secret) {
           const facts = (myPl.secret.facts || []).map(f => `<li>${escapeHtml(f)}</li>`).join('');
           secretHtml = `
             <div class="info-card secret-card" onclick="toggleFacts()">
-              <div class="info-mini-label">
-                <span>🔐 THẺ CỦA BẠN</span>
-                ${facts ? `<span style="font-size:10px; color:#5eead4;">${showFactsExpanded ? 'Ẩn ▲' : 'Thông tin ▼'}</span>` : ''}
-              </div>
+              <div class="info-mini-label"><span>🔐 THẺ CỦA BẠN</span>${facts ? `<span>${showFactsExpanded ? '▲' : '▼'}</span>` : ''}</div>
               <div class="info-main-text" style="color:#5eead4;">${escapeHtml(myPl.secret.name)}</div>
               ${showFactsExpanded && facts ? `<ul class="fact-list">${facts}</ul>` : ''}
             </div>
           `;
         } else {
-          secretHtml = `
-            <div class="info-card secret-card">
-              <div class="info-mini-label">🔐 THẺ BÍ MẬT</div>
-              <div class="info-sub-text">Chưa phát thẻ</div>
-            </div>
-          `;
+          secretHtml = `<div class="info-card secret-card"><div class="info-mini-label">🔐 THẺ BÍ MẬT</div><div class="info-sub-text">Chưa phát thẻ</div></div>`;
         }
       } else {
-        const p1 = room.players.p1;
-        const p2 = room.players.p2;
+        const p1 = room.players.p1, p2 = room.players.p2;
         const isBlur = room.status === 'playing' && !spectatorRevealSecrets;
         secretHtml = `
           <div class="info-card secret-card" onclick="toggleSpectatorSpoiler()">
-            <div class="info-mini-label">
-              <span>👁️ ĐÁP ÁN 2 BÊN</span>
-              ${room.status === 'playing' ? `<span style="font-size:10px; color:#fde047;">${spectatorRevealSecrets ? 'Ẩn' : 'Soi'}</span>` : ''}
-            </div>
-            <div class="info-sub-text ${isBlur ? 'secret-blurred' : ''}" style="margin-top:2px;">
-              ${p1 ? `${p1.avatar} <b style="color:#5eead4;">${escapeHtml(p1.secret?.name || '---')}</b>` : '---'}<br/>
-              ${p2 ? `${p2.avatar} <b style="color:#fde047;">${escapeHtml(p2.secret?.name || '---')}</b>` : '---'}
+            <div class="info-mini-label"><span>👁️ ĐÁP ÁN 2 BÊN</span>${room.status === 'playing' ? `<span>${spectatorRevealSecrets ? 'Ẩn' : 'Soi'}</span>` : ''}</div>
+            <div class="info-sub-text ${isBlur ? 'secret-blurred' : ''}">
+              ${p1 ? `<b style="color:#5eead4;">${escapeHtml(p1.secret?.name || '---')}</b>` : '---'} •
+              ${p2 ? `<b style="color:#fde047;">${escapeHtml(p2.secret?.name || '---')}</b>` : '---'}
             </div>
           </div>
         `;
       }
-
       strip.innerHTML = topicHtml + secretHtml;
     }
 
@@ -1387,19 +2405,18 @@
         bar.innerHTML = '';
         return;
       }
-
       bar.classList.remove('hidden');
       if (room.restartRequest.bySide === room.role) {
         bar.innerHTML = `
-          <span style="flex:1 1 180px; min-width:0;">⏳ Đã gửi yêu cầu chơi lại từ đầu, đang chờ đối thủ bấm OK...</span>
-          <button class="btn btn-ghost" style="padding:5px 10px; font-size:12px;" onclick="respondRestart(false)">Hủy</button>
+          <span>⏳ Đã gửi yêu cầu chơi lại, chờ đối thủ OK...</span>
+          <button class="btn btn-ghost" style="padding:4px 9px; font-size:11.5px;" onclick="respondRestart(false)">Hủy</button>
         `;
       } else {
         bar.innerHTML = `
-          <span style="flex:1 1 180px; min-width:0;">🔄 <b>${escapeHtml(room.restartRequest.byName)}</b> muốn chơi lại từ đầu (chọn lại chủ đề &amp; nhân vật)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-ans-YES" style="padding:5px 11px; font-size:12px;" onclick="respondRestart(true)">✅ OK chơi lại</button>
-            <button class="btn btn-ans-NO" style="padding:5px 11px; font-size:12px;" onclick="respondRestart(false)">❌ Từ chối</button>
+          <span>🔄 <b>${escapeHtml(room.restartRequest.byName)}</b> muốn chơi lại từ đầu</span>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-ans-YES" style="padding:4px 10px; font-size:11.5px;" onclick="respondRestart(true)">✅ OK</button>
+            <button class="btn btn-ans-NO" style="padding:4px 10px; font-size:11.5px;" onclick="respondRestart(false)">❌ Hủy</button>
           </div>
         `;
       }
@@ -1407,27 +2424,19 @@
 
     function renderChatSubheader(room) {
       const el = document.getElementById('chatSubheader');
-      const p1 = room.players.p1;
-      const p2 = room.players.p2;
-      const p1Disc = p1?.disconnected ? ' <span style="color:#fbbf24;">(⚠️ mất mạng)</span>' : '';
-      const p2Disc = p2?.disconnected ? ' <span style="color:#fbbf24;">(⚠️ mất mạng)</span>' : '';
-      const p1Txt = p1 ? `${p1.avatar} <b>${escapeHtml(p1.name)}</b>${p1Disc}` : 'Chờ P1...';
-      const p2Txt = p2 ? `${p2.avatar} <b>${escapeHtml(p2.name)}</b>${p2Disc}` : 'Chờ đối thủ...';
+      const p1 = room.players.p1, p2 = room.players.p2;
+      const p1Txt = p1 ? `<b>${escapeHtml(p1.name)}</b>` : 'Chờ P1...';
+      const p2Txt = p2 ? `<b>${escapeHtml(p2.name)}</b>` : 'Chờ đối thủ...';
 
       let turnBadge = `<span class="pill pill-done">${room.qaHistory.length} lượt</span>`;
       if (room.status === 'playing') {
         const turnPl = room.players[room.turnSide];
         const respSide = room.pendingQuestion ? (room.pendingQuestion.bySide === 'p1' ? 'p2' : 'p1') : (room.turnSide === 'p1' ? 'p2' : 'p1');
         const respPl = room.players[respSide];
-        if (room.judgingGuess) {
-          turnBadge = `<span class="pill pill-wait pulse">⚖️ Đang chấm...</span>`;
-        } else if (room.aiThinking) {
-          turnBadge = `<span class="pill pill-ai pulse">🤖 AI suy luận...</span>`;
-        } else if (room.turnPhase === 'asking') {
-          turnBadge = `<span class="pill pill-play">❓ Lượt ${escapeHtml(turnPl?.name || '')}</span>`;
-        } else {
-          turnBadge = `<span class="pill pill-wait">💬 Chờ ${escapeHtml(respPl?.name || '')}</span>`;
-        }
+        if (room.judgingGuess) turnBadge = `<span class="pill pill-wait pulse">⚖️ Đang chấm...</span>`;
+        else if (room.aiThinking) turnBadge = `<span class="pill pill-ai pulse">🤖 AI suy luận...</span>`;
+        else if (room.turnPhase === 'asking') turnBadge = `<span class="pill pill-play">❓ Lượt ${escapeHtml(turnPl?.name || '')}</span>`;
+        else turnBadge = `<span class="pill pill-wait">💬 Chờ ${escapeHtml(respPl?.name || '')}</span>`;
       } else if (room.status === 'finished') {
         turnBadge = `<span class="pill pill-wait">🏆 Kết thúc</span>`;
       }
@@ -1435,33 +2444,16 @@
       let hintBtnHtml = '';
       if (room.mode === 'pvai' && room.difficulty === 'easy' && room.role === 'p1' && room.status === 'playing' && room.maxHints > 0) {
         const left = room.maxHints - (room.hintsRevealed || 0);
-        hintBtnHtml = `
-          <button class="btn btn-hint" ${left <= 0 ? 'disabled' : ''} onclick="requestHint()" title="Mở thêm gợi ý về nhân vật của AI">
-            💡 Gợi ý (${room.hintsRevealed}/${room.maxHints})
-          </button>
-        `;
+        hintBtnHtml = `<button class="btn btn-hint" ${left <= 0 ? 'disabled' : ''} onclick="requestHint()">💡 Gợi ý (${room.hintsRevealed}/${room.maxHints})</button>`;
       }
-
-      el.innerHTML = `
-        <div class="chat-subheader-players">${p1Txt} <span style="color:var(--muted);">vs</span> ${p2Txt}</div>
-        <div class="chat-subheader-right">
-          ${hintBtnHtml}
-          ${turnBadge}
-        </div>
-      `;
+      el.innerHTML = `<div class="chat-subheader-players">${p1Txt} <span style="color:var(--muted);">vs</span> ${p2Txt}</div><div class="chat-subheader-right">${hintBtnHtml}${turnBadge}</div>`;
     }
 
     function renderChatMessages(room) {
       const feedKey = JSON.stringify({
-        st: room.status,
-        len: room.qaHistory.length,
-        pq: room.pendingQuestion?.id || null,
-        ai: room.aiThinking,
-        jg: room.judgingGuess,
-        win: room.winnerSide,
-        role: room.role,
-        diff: room.difficulty,
-        rn: room.restartNotice || ''
+        st: room.status, len: room.qaHistory.length, pq: room.pendingQuestion?.id || null,
+        ai: room.aiThinking, jg: room.judgingGuess, win: room.winnerSide,
+        role: room.role, diff: room.difficulty, rn: room.restartNotice || ''
       });
       if (feedKey === lastFeedRenderKey) return;
 
@@ -1471,131 +2463,75 @@
       lastFeedRenderKey = feedKey;
 
       const parts = [];
-
       if (room.status === 'waiting') {
         const waitBanner = room.restartNotice
           ? escapeHtml(room.restartNotice)
-          : '🏟️ Phòng chờ đã mở! Khi đủ 2 đấu thủ, chủ phòng chọn chủ đề ở góc trên rồi bấm <b>Bắt Đầu</b> để phát thẻ.';
+          : '🕯️ Bàn gỗ đã sẵn sàng! Chủ bàn chọn chủ đề ở góc trên rồi bấm <b>Bắt Đầu</b>.';
         parts.push(`<div class="judge-banner judge-sys">${waitBanner}</div>`);
       } else if (room.status === 'generating') {
-        parts.push(`<div class="judge-banner judge-sys pulse">🎲 Quản trò AI đang chọn chủ đề và bốc 2 nhân vật bí mật hoàn toàn mới...</div>`);
+        parts.push(`<div class="judge-banner judge-sys pulse">🎲 Quản trò AI đang bốc chủ đề và 2 thẻ bí mật...</div>`);
       } else if (room.topic?.name) {
         const diffNote = room.mode === 'pvai'
-          ? (room.difficulty === 'hard' ? ' • Chế độ 🔴 Khó (AI hỏi trước)' : ' • Chế độ 🟢 Dễ (AI hỏi trước • Có 💡 Gợi ý)')
+          ? (room.difficulty === 'hard' ? ' • 🔴 Khó (AI hỏi trước)' : ' • 🟢 Dễ (AI hỏi trước)')
           : '';
-        parts.push(`<div class="judge-banner judge-sys">🎬 Trận đấu bắt đầu! Chủ đề: <b>${escapeHtml(room.topic.name)}</b>${diffNote}</div>`);
+        parts.push(`<div class="judge-banner judge-sys">🎬 Bắt đầu! Chủ đề: <b>${escapeHtml(room.topic.name)}</b>${diffNote}</div>`);
       }
 
       let qCounter = 0;
       room.qaHistory.forEach((item) => {
         if (item.isHint) {
-          parts.push(`
-            <div class="judge-banner judge-hint">
-              💡 <b>Gợi ý #${item.hintIndex} về nhân vật của AI:</b> ${escapeHtml(item.text)}
-            </div>
-          `);
+          parts.push(`<div class="judge-banner judge-hint">💡 <b>Gợi ý #${item.hintIndex}:</b> ${escapeHtml(item.text)}</div>`);
           return;
         }
         if (item.isSystem) {
           parts.push(`<div class="judge-banner judge-sys">${escapeHtml(item.text)}</div>`);
           return;
         }
-
-        const isMine = (room.role === 'p1' || room.role === 'p2')
-          ? (item.bySide === room.role)
-          : (item.bySide === 'p1');
-        const pl = room.players[item.bySide];
-        const av = pl?.avatar || (item.bySide === 'p2' ? '🤖' : '🕵️');
-
+        const isMine = (room.role === 'p1' || room.role === 'p2') ? (item.bySide === room.role) : (item.bySide === 'p1');
         if (item.isGuess) {
           parts.push(`
-            <div class="msg-row ${isMine ? 'mine' : 'other'}">
-              <div class="msg-av">${av}</div>
-              <div class="msg-col">
-                <div class="msg-sender">🎯 ${escapeHtml(item.byName)} chốt đáp án</div>
-                <div class="msg-bubble guess-bubble">
-                  <b>Chốt đáp án: "${escapeHtml(item.question)}"</b>
-                  ${item.taunt ? `<div class="msg-taunt" style="color:#fef3c7;">💭 ${escapeHtml(item.taunt)}</div>` : ''}
-                </div>
-              </div>
-            </div>
-            <div class="judge-banner ${item.guessCorrect ? 'judge-win' : 'judge-miss'}">
-              ${escapeHtml(item.judgeAnnouncement || (item.guessCorrect ? '🎉 Chính xác!' : '❌ Chưa chính xác!'))}
-            </div>
+            <div class="msg-row ${isMine ? 'mine' : 'other'}"><div class="msg-col">
+              <div class="msg-sender">🎯 ${escapeHtml(item.byName)} chốt đáp án</div>
+              <div class="msg-bubble guess-bubble"><b>"${escapeHtml(item.question)}"</b>${item.taunt ? `<div class="msg-taunt" style="color:#fef3c7;">💭 ${escapeHtml(item.taunt)}</div>` : ''}</div>
+            </div></div>
+            <div class="judge-banner ${item.guessCorrect ? 'judge-win' : 'judge-miss'}">${escapeHtml(item.judgeAnnouncement || (item.guessCorrect ? '🎉 Chính xác!' : '❌ Chưa chính xác!'))}</div>
           `);
         } else {
           qCounter += 1;
           const ansMeta = ANSWER_UI[item.answer] || ANSWER_UI.MAYBE;
           parts.push(`
-            <div class="msg-row ${isMine ? 'mine' : 'other'}">
-              <div class="msg-av">${av}</div>
-              <div class="msg-col">
-                <div class="msg-sender">#${qCounter} • ${escapeHtml(item.byName)}</div>
-                <div class="msg-bubble">
-                  ${escapeHtml(item.question)}
-                  ${item.taunt ? `<div class="msg-taunt">💭 ${escapeHtml(item.taunt)}</div>` : ''}
-                </div>
-                <div class="reply-chip ${ansMeta.cls}">
-                  <span>${ansMeta.label}</span>
-                  ${item.answerNote ? `<span class="reply-note">— ${escapeHtml(item.answerNote)}</span>` : ''}
-                </div>
-              </div>
-            </div>
+            <div class="msg-row ${isMine ? 'mine' : 'other'}"><div class="msg-col">
+              <div class="msg-sender">#${qCounter} • ${escapeHtml(item.byName)}</div>
+              <div class="msg-bubble">${escapeHtml(item.question)}${item.taunt ? `<div class="msg-taunt">💭 ${escapeHtml(item.taunt)}</div>` : ''}</div>
+              <div class="reply-chip ${ansMeta.cls}"><span>${ansMeta.label}</span>${item.answerNote ? `<span class="reply-note">— ${escapeHtml(item.answerNote)}</span>` : ''}</div>
+            </div></div>
           `);
         }
       });
 
       if (room.pendingQuestion) {
         const pq = room.pendingQuestion;
-        const isMine = (room.role === 'p1' || room.role === 'p2')
-          ? (pq.bySide === room.role)
-          : (pq.bySide === 'p1');
-        const pl = room.players[pq.bySide];
-        const av = pl?.avatar || '🕵️';
-
+        const isMine = (room.role === 'p1' || room.role === 'p2') ? (pq.bySide === room.role) : (pq.bySide === 'p1');
         parts.push(`
-          <div class="msg-row ${isMine ? 'mine' : 'other'}">
-            <div class="msg-av">${av}</div>
-            <div class="msg-col">
-              <div class="msg-sender">${escapeHtml(pq.byName)} vừa hỏi...</div>
-              <div class="msg-bubble">
-                ${escapeHtml(pq.text)}
-                ${pq.taunt ? `<div class="msg-taunt">💭 ${escapeHtml(pq.taunt)}</div>` : ''}
-              </div>
-              <div class="reply-chip reply-DONT_KNOW pulse">⏳ Đang chờ trả lời...</div>
-            </div>
-          </div>
+          <div class="msg-row ${isMine ? 'mine' : 'other'}"><div class="msg-col">
+            <div class="msg-sender">${escapeHtml(pq.byName)} vừa hỏi...</div>
+            <div class="msg-bubble">${escapeHtml(pq.text)}${pq.taunt ? `<div class="msg-taunt">💭 ${escapeHtml(pq.taunt)}</div>` : ''}</div>
+            <div class="reply-chip reply-DONT_KNOW pulse">⏳ Đang chờ trả lời...</div>
+          </div></div>
         `);
       }
-
       if (room.aiThinking) {
-        parts.push(`
-          <div class="msg-row other">
-            <div class="msg-av">🤖</div>
-            <div class="msg-col">
-              <div class="msg-sender">AI Thám Tử đang suy nghĩ...</div>
-              <div class="msg-bubble"><span class="typing-dots"><span></span><span></span><span></span></span></div>
-            </div>
-          </div>
-        `);
+        parts.push(`<div class="msg-row other"><div class="msg-col"><div class="msg-sender">🤖 AI Thám Tử đang suy nghĩ...</div><div class="msg-bubble"><span class="typing-dots"><span></span><span></span><span></span></span></div></div></div>`);
       }
-
       if (room.judgingGuess) {
-        parts.push(`<div class="judge-banner judge-sys pulse">⚖️ Quản trò AI đang kiểm tra &amp; chấm đáp án...</div>`);
+        parts.push(`<div class="judge-banner judge-sys pulse">⚖️ Quản trò AI đang chấm đáp án...</div>`);
       }
-
       if (room.status === 'finished') {
         const winner = room.players[room.winnerSide];
-        parts.push(`
-          <div class="judge-banner judge-win" style="padding:10px 14px; font-size:13px;">
-            🏆 ${winner ? `${winner.avatar} ${escapeHtml(winner.name)} GIÀNH CHIẾN THẮNG!` : 'TRẬN ĐẤU KẾT THÚC!'}<br/>
-            <span style="font-weight:500; font-size:12px;">${escapeHtml(room.winReason || '')}</span>
-          </div>
-        `);
+        parts.push(`<div class="judge-banner judge-win" style="font-size:13px;">🏆 ${winner ? `${escapeHtml(winner.name)} GIÀNH CHIẾN THẮNG!` : 'KẾT THÚC!'}<br/><span style="font-weight:500; font-size:11.5px;">${escapeHtml(room.winReason || '')}</span></div>`);
       }
 
       box.innerHTML = parts.join('');
-
       if (wasNearBottom || room.qaHistory.length > prevLen || room.pendingQuestion || room.aiThinking || room.judgingGuess) {
         requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
       }
@@ -1603,20 +2539,11 @@
 
     function renderChatComposer(room) {
       const composerKey = JSON.stringify({
-        st: room.status,
-        role: room.role,
-        host: Boolean(room.isHost),
-        p1: Boolean(room.players.p1),
-        p2: Boolean(room.players.p2),
-        turn: room.turnSide,
-        phase: room.turnPhase,
-        pq: room.pendingQuestion?.id || null,
-        pqBy: room.pendingQuestion?.bySide || null,
-        ai: room.aiThinking,
-        jg: room.judgingGuess,
-        tab: activeComposerTab,
-        mode: room.mode,
-        diff: room.difficulty
+        st: room.status, role: room.role, host: Boolean(room.isHost),
+        p1: Boolean(room.players.p1), p2: Boolean(room.players.p2),
+        turn: room.turnSide, phase: room.turnPhase,
+        pq: room.pendingQuestion?.id || null, pqBy: room.pendingQuestion?.bySide || null,
+        ai: room.aiThinking, jg: room.judgingGuess, tab: activeComposerTab, mode: room.mode, diff: room.difficulty
       });
       if (composerKey === lastComposerRenderKey) return;
       lastComposerRenderKey = composerKey;
@@ -1626,53 +2553,27 @@
 
       if (room.status === 'waiting') {
         const ready = Boolean(room.players.p1 && room.players.p2);
-        el.innerHTML = `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12.5px; color:var(--muted); flex:1 1 160px; min-width:0;">
-              ${ready ? '🔥 Đã đủ 2 đấu thủ! Chọn chủ đề ở góc trên rồi bấm Bắt Đầu.' : '⏳ Đang chờ người chơi thứ 2...'}
-            </span>
-            ${isHost
-              ? `<button class="btn btn-primary" ${ready ? '' : 'disabled'} onclick="startMatch()">🚀 Bắt Đầu</button>`
-              : `<span class="pill pill-wait">Chờ chủ phòng chọn chủ đề &amp; bắt đầu</span>`}
-          </div>
-        `;
+        el.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;"><span style="font-size:12px; color:var(--muted);">${ready ? '🔥 Đã đủ 2 người ngồi bàn!' : '⏳ Chờ đối thủ ngồi vào ghế đối diện...'}</span>${isHost ? `<button class="btn btn-primary" ${ready ? '' : 'disabled'} onclick="startMatch()">🚀 Bắt Đầu</button>` : `<span class="pill pill-wait">Chờ chủ bàn bắt đầu</span>`}</div>`;
         return;
       }
-
       if (room.status === 'generating') {
-        el.innerHTML = `<div style="text-align:center; font-size:12.5px; color:var(--accent);" class="pulse">🎲 Quản trò AI đang phát thẻ...</div>`;
+        el.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--amber-glow);" class="pulse">🎲 Đang phát thẻ bí mật...</div>`;
         return;
       }
-
       if (room.status === 'finished') {
-        el.innerHTML = `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12.5px; color:#fde68a;">🏁 Ván đấu đã kết thúc!</span>
-            ${isHost && room.players.p1 && room.players.p2
-              ? `<button class="btn btn-gold" onclick="startMatch()">🔄 Chơi Ván Mới</button>`
-              : `<span style="font-size:12px; color:var(--muted);">Chờ chủ phòng mở ván mới...</span>`}
-          </div>
-        `;
+        el.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;"><span style="font-size:12px; color:#fde68a;">🏁 Ván đấu đã xong!</span>${isHost && room.players.p1 && room.players.p2 ? `<button class="btn btn-gold" onclick="startMatch()">🔄 Chơi Ván Mới</button>` : `<span style="font-size:11.5px; color:var(--muted);">Chờ chủ bàn mở ván mới...</span>`}</div>`;
         return;
       }
-
       if (room.role === 'spectator') {
-        el.innerHTML = `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12.5px; color:var(--muted);">👁️ Bạn đang xem trận đấu trực tiếp.</span>
-            <button class="btn btn-ghost" style="padding:6px 11px; font-size:12px;" onclick="openSpectatorTab()">💬 Mở Chat</button>
-          </div>
-        `;
+        el.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-size:12px; color:var(--muted);">👁️ Bạn đang đứng xem cạnh bàn gỗ.</span><button class="btn btn-ghost" style="padding:6px 10px; font-size:11.5px;" onclick="openSpectatorTab()">💬 Chat Khán Đài</button></div>`;
         return;
       }
-
       if (room.judgingGuess) {
-        el.innerHTML = `<div style="text-align:center; font-size:12.5px; color:var(--gold);" class="pulse">⚖️ Quản trò AI đang chấm đáp án...</div>`;
+        el.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--amber-glow);" class="pulse">⚖️ Quản trò AI đang chấm đáp án...</div>`;
         return;
       }
-
       if (room.aiThinking) {
-        el.innerHTML = `<div style="text-align:center; font-size:12.5px; color:#c4b5fd;" class="pulse">🤖 AI Thám Tử đang đặt câu hỏi...</div>`;
+        el.innerHTML = `<div style="text-align:center; font-size:12px; color:#c4b5fd;" class="pulse">🤖 Robot AI đang suy nghĩ câu hỏi...</div>`;
         return;
       }
 
@@ -1682,12 +2583,8 @@
 
       if (isMyAnswerTurn) {
         el.innerHTML = `
-          <div class="ans-prompt-label" style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;">
-            ⚡ Trả lời câu hỏi của ${escapeHtml(room.pendingQuestion.byName)}:
-          </div>
-          <div class="ans-note-wrap" style="margin-bottom:7px;">
-            <input id="answerNoteInput" type="text" placeholder="Ghi chú ngắn (không bắt buộc)..." maxlength="100" style="padding:8px 11px; font-size:13px;" />
-          </div>
+          <div style="font-size:11.5px; color:#fde047; font-weight:700; margin-bottom:5px;">⚡ Trả lời ${escapeHtml(room.pendingQuestion.byName)}:</div>
+          <div style="margin-bottom:6px;"><input id="answerNoteInput" type="text" placeholder="Ghi chú ngắn (tùy chọn)..." maxlength="100" style="padding:7px 10px; font-size:12.5px;" /></div>
           <div class="ans-btn-row">
             <button class="btn btn-ans-YES" onclick="sendAnswer('YES')">✅ Có</button>
             <button class="btn btn-ans-NO" onclick="sendAnswer('NO')">❌ Không</button>
@@ -1703,12 +2600,8 @@
         const showQuickChips = !(room.mode === 'pvai' && room.difficulty === 'hard');
         el.innerHTML = `
           <div class="composer-tabs">
-            <button class="composer-tab ${activeComposerTab === 'ask' ? 'active-ask' : ''}" onclick="setComposerTab('ask')">
-              ❓ Hỏi Yes / No
-            </button>
-            <button class="composer-tab ${activeComposerTab === 'guess' ? 'active-guess' : ''}" onclick="setComposerTab('guess')">
-              🎯 Chốt đáp án (∞)
-            </button>
+            <button class="composer-tab ${activeComposerTab === 'ask' ? 'active-ask' : ''}" onclick="setComposerTab('ask')">❓ Hỏi Yes / No</button>
+            <button class="composer-tab ${activeComposerTab === 'guess' ? 'active-guess' : ''}" onclick="setComposerTab('guess')">🎯 Chốt đáp án (∞)</button>
           </div>
           ${activeComposerTab === 'ask' ? `
             ${showQuickChips ? `
@@ -1716,23 +2609,17 @@
                 <span class="chip" onclick="fillQuestion('Đối tượng này có phải đến từ Việt Nam không?')">🇻🇳 Việt Nam?</span>
                 <span class="chip" onclick="fillQuestion('Nhân vật này có phải là nam giới không?')">👨 Là nam?</span>
                 <span class="chip" onclick="fillQuestion('Người này có nổi tiếng trong lĩnh vực âm nhạc không?')">🎵 Âm nhạc?</span>
-                <span class="chip" onclick="fillQuestion('Nhân vật này có từng có drama lớn gần đây không?')">🔥 Drama?</span>
                 <span class="chip" onclick="fillQuestion('Món này có phải là món nước không?')">🍜 Món nước?</span>
                 <span class="chip" onclick="fillQuestion('Đối tượng này có xuất xứ từ Châu Á không?')">🌏 Châu Á?</span>
               </div>
             ` : ''}
             <div class="input-row">
-              <input id="questionInput" type="text" placeholder="Nhập câu hỏi Yes/No..." maxlength="200"
-                     onkeydown="if(event.key==='Enter') sendQuestion()" />
-              <button class="btn btn-primary" onclick="sendQuestion()">Gửi</button>
+              <input id="questionInput" type="text" placeholder="Nhập câu hỏi Yes/No..." maxlength="200" onkeydown="if(event.key==='Enter') sendQuestion()" />
+              <button class="btn btn-teal" onclick="sendQuestion()">Gửi</button>
             </div>
           ` : `
-            <div class="guess-hint-line" style="font-size:11.5px; color:#fde68a; margin-bottom:6px;">
-              ⚖️ Quản trò AI chấm linh hoạt (cả tên thật, biệt danh, không dấu). Đoán vô số lần!
-            </div>
             <div class="input-row">
-              <input id="guessInput" type="text" placeholder="Nhập tên nhân vật/đối tượng..." maxlength="100"
-                     onkeydown="if(event.key==='Enter') sendGuess()" />
+              <input id="guessInput" type="text" placeholder="Nhập tên nhân vật/đối tượng..." maxlength="100" onkeydown="if(event.key==='Enter') sendGuess()" />
               <button class="btn btn-gold" onclick="sendGuess()">🎯 Chốt!</button>
             </div>
           `}
@@ -1740,13 +2627,11 @@
         return;
       }
 
-      const waitMsg = room.turnPhase === 'answering'
-        ? '⏳ Đang chờ đối thủ chọn câu trả lời...'
-        : '⏳ Đang tới lượt đối thủ đặt câu hỏi...';
-      el.innerHTML = `<div style="text-align:center; font-size:12.5px; color:var(--muted);" class="pulse">${waitMsg}</div>`;
+      const waitMsg = room.turnPhase === 'answering' ? '⏳ Chờ đối thủ trả lời...' : '⏳ Tới lượt đối thủ đặt câu hỏi...';
+      el.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--muted);" class="pulse">${waitMsg}</div>`;
     }
 
-    // ================= BONG BÓNG "CHAT" (SẢNH + KHÁN ĐÀI) =================
+    // ================= BONG BÓNG CHAT =================
     function renderChatDrawer() {
       const unreadBadge = document.getElementById('bubbleUnreadBadge');
       if (!drawerOpen && unreadChatCount > 0) {
@@ -1758,7 +2643,6 @@
 
       const inRoom = Boolean(currentRoom);
       if (!inRoom) drawerTab = 'lobby';
-
       document.getElementById('drawerTabs').classList.toggle('hidden', !inRoom);
       document.getElementById('dTabLobby').classList.toggle('active', drawerTab === 'lobby');
       document.getElementById('dTabSpec').classList.toggle('active', drawerTab === 'spectator');
@@ -1773,53 +2657,41 @@
       const chatInput = document.getElementById('drawerChatInput');
 
       if (drawerTab === 'lobby') {
-        document.getElementById('drawerTitle').textContent = '💬 Chat Sảnh Online';
+        document.getElementById('drawerTitle').textContent = '💬 Chat Căn Hầm';
         spoilerWrap.classList.add('hidden');
         specListEl.classList.add('hidden');
         inputRow.classList.remove('hidden');
-        chatInput.placeholder = 'Nhắn tin với mọi người đang online...';
-
-        if (!lobbyChatMessages.length) {
-          chatList.innerHTML = `<div style="color:var(--muted); text-align:center; margin-top:26px;">Chưa có tin nhắn nào. Chào mọi người đang online đi nào! 👋</div>`;
-        } else {
-          chatList.innerHTML = lobbyChatMessages.map(c => `
-            <div><b style="color:var(--accent);">${c.avatar} ${escapeHtml(c.name)}:</b> ${escapeHtml(c.text)}</div>
-          `).join('');
-          chatList.scrollTop = chatList.scrollHeight;
-        }
+        chatInput.placeholder = 'Nhắn tin trong căn hầm...';
+        chatList.innerHTML = lobbyChatMessages.length
+          ? lobbyChatMessages.map(c => `<div><b style="color:var(--amber-glow);">${escapeHtml(c.name)}:</b> ${escapeHtml(c.text)}</div>`).join('')
+          : `<div style="color:var(--muted); text-align:center; margin-top:24px;">Chào mọi người trong căn hầm đi nào! 🕯️</div>`;
+        chatList.scrollTop = chatList.scrollHeight;
       } else {
-        document.getElementById('drawerTitle').textContent = `👀 Khán Đài Phòng (${specCount})`;
+        document.getElementById('drawerTitle').textContent = `👀 Khán Đài (${specCount})`;
         specListEl.classList.remove('hidden');
-
         if (currentRoom && currentRoom.role === 'spectator' && currentRoom.status === 'playing') {
           spoilerWrap.classList.remove('hidden');
-          document.getElementById('toggleSpoilerBtn').textContent = spectatorRevealSecrets
-            ? '🙈 Ẩn Đáp Án Để Tự Đoán Cùng'
-            : '👁️ Bật Soi Đáp Án Cả 2 Bên';
+          document.getElementById('toggleSpoilerBtn').textContent = spectatorRevealSecrets ? '🙈 Ẩn Đáp Án' : '👁️ Bật Soi Đáp Án';
         } else {
           spoilerWrap.classList.add('hidden');
         }
 
         specListEl.innerHTML = specCount
-          ? currentRoom.spectators.map(s => `<span class="pill pill-done">${s.avatar} ${escapeHtml(s.name)}</span>`).join('')
-          : `<span style="font-size:11.5px; color:var(--muted);">Chưa có khán giả nào vào xem.</span>`;
+          ? currentRoom.spectators.map(s => `<span class="pill pill-done">${escapeHtml(s.name)}</span>`).join('')
+          : `<span style="font-size:11px; color:var(--muted);">Chưa có khán giả.</span>`;
 
         const isFightingPlayer = currentRoom && currentRoom.role !== 'spectator' && currentRoom.status === 'playing';
         if (isFightingPlayer) {
-          chatList.innerHTML = `<div style="color:var(--muted); text-align:center; margin-top:36px; line-height:1.5;">🔒 Chat khán đài tạm khóa với 2 đấu thủ trong lúc thi đấu để tránh lộ đáp án!<br/><span style="color:var(--accent);">Bạn vẫn có thể bấm sang tab "💬 Chat Sảnh" ở trên.</span></div>`;
+          chatList.innerHTML = `<div style="color:var(--muted); text-align:center; margin-top:30px;">🔒 Khán đài tạm khóa trong khi thi đấu!</div>`;
           inputRow.classList.add('hidden');
         } else {
           inputRow.classList.remove('hidden');
-          chatInput.placeholder = 'Cổ vũ trên khán đài phòng này...';
+          chatInput.placeholder = 'Cổ vũ trên khán đài...';
           const sChat = (currentRoom && currentRoom.spectatorChat) || [];
-          if (!sChat.length) {
-            chatList.innerHTML = `<div style="color:var(--muted); text-align:center; margin-top:24px;">Khán đài đang yên ắng... Cổ vũ đi nào!</div>`;
-          } else {
-            chatList.innerHTML = sChat.map(c => `
-              <div><b style="color:var(--gold);">${c.avatar} ${escapeHtml(c.name)}:</b> ${escapeHtml(c.text)}</div>
-            `).join('');
-            chatList.scrollTop = chatList.scrollHeight;
-          }
+          chatList.innerHTML = sChat.length
+            ? sChat.map(c => `<div><b style="color:var(--amber-glow);">${escapeHtml(c.name)}:</b> ${escapeHtml(c.text)}</div>`).join('')
+            : `<div style="color:var(--muted); text-align:center; margin-top:24px;">Khán đài đang yên ắng...</div>`;
+          chatList.scrollTop = chatList.scrollHeight;
         }
       }
     }
@@ -1827,15 +2699,10 @@
     function toggleChatDrawer(forceState) {
       drawerOpen = typeof forceState === 'boolean' ? forceState : !drawerOpen;
       document.getElementById('chatDrawer').classList.toggle('hidden', !drawerOpen);
-      if (drawerOpen) {
-        unreadChatCount = 0;
-        renderChatDrawer();
-      }
+      if (drawerOpen) { unreadChatCount = 0; renderChatDrawer(); }
     }
-
     function openSpectatorTab() { drawerTab = 'spectator'; toggleChatDrawer(true); }
     function switchDrawerTab(tab) { drawerTab = tab; unreadChatCount = 0; renderChatDrawer(); }
-
     function sendDrawerChat() {
       const inp = document.getElementById('drawerChatInput');
       const text = inp.value.trim();
@@ -1845,41 +2712,28 @@
       inp.value = '';
     }
 
-    // Kéo thả bong bóng "Chat"
     (function setupDraggableBubble() {
       const bubble = document.getElementById('chatBubble');
       let dragging = false, moved = false, startX = 0, startY = 0, initLeft = 0, initTop = 0;
-
-      const onDown = (clientX, clientY) => {
+      const onDown = (cx, cy) => {
         dragging = true; moved = false;
-        const rect = bubble.getBoundingClientRect();
-        initLeft = rect.left; initTop = rect.top;
-        startX = clientX; startY = clientY;
+        const r = bubble.getBoundingClientRect();
+        initLeft = r.left; initTop = r.top; startX = cx; startY = cy;
         bubble.style.right = 'auto'; bubble.style.bottom = 'auto';
         bubble.style.left = initLeft + 'px'; bubble.style.top = initTop + 'px';
       };
-
-      const onMove = (clientX, clientY) => {
+      const onMove = (cx, cy) => {
         if (!dragging) return;
-        const dx = clientX - startX, dy = clientY - startY;
+        const dx = cx - startX, dy = cy - startY;
         if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-        const maxLeft = window.innerWidth - bubble.offsetWidth - 8;
-        const maxTop = window.innerHeight - bubble.offsetHeight - 8;
-        bubble.style.left = Math.max(8, Math.min(maxLeft, initLeft + dx)) + 'px';
-        bubble.style.top = Math.max(8, Math.min(maxTop, initTop + dy)) + 'px';
+        bubble.style.left = Math.max(8, Math.min(window.innerWidth - bubble.offsetWidth - 8, initLeft + dx)) + 'px';
+        bubble.style.top = Math.max(8, Math.min(window.innerHeight - bubble.offsetHeight - 8, initTop + dy)) + 'px';
       };
-
-      const onUp = () => {
-        if (!dragging) return;
-        dragging = false;
-        if (!moved) toggleChatDrawer();
-      };
-
+      const onUp = () => { if (!dragging) return; dragging = false; if (!moved) toggleChatDrawer(); };
       bubble.addEventListener('mousedown', (e) => { e.preventDefault(); onDown(e.clientX, e.clientY); });
       window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onUp);
-
-      bubble.addEventListener('touchstart', (e) => { onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      bubble.addEventListener('touchstart', (e) => onDown(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
       window.addEventListener('touchmove', (e) => { if (dragging) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener('touchend', onUp);
     })();
@@ -1888,22 +2742,12 @@
     function changeRoomTopicPref(val) { socket.emit('update_topic_pref', { topicPref: val }); }
     function changeRoomDifficulty(val) { socket.emit('update_difficulty', { difficulty: val }); }
     function startMatch() { socket.emit('start_match', {}, (res) => { if (res && !res.ok) alert(res.msg); }); }
-
     function requestRestart() {
-      if (currentRoom && currentRoom.mode === 'pvai') {
-        if (!confirm('Chơi lại từ đầu để chọn lại chủ đề và nhân vật mới?')) return;
-      }
+      if (currentRoom && currentRoom.mode === 'pvai' && !confirm('Chơi lại từ đầu để chọn lại chủ đề mới?')) return;
       socket.emit('request_restart', {}, (res) => { if (res && !res.ok) alert(res.msg); });
     }
-
-    function respondRestart(accept) {
-      socket.emit('respond_restart', { accept }, (res) => { if (res && !res.ok) alert(res.msg); });
-    }
-
-    function requestHint() {
-      socket.emit('request_hint', {}, (res) => { if (res && !res.ok) alert(res.msg); });
-    }
-
+    function respondRestart(accept) { socket.emit('respond_restart', { accept }, (res) => { if (res && !res.ok) alert(res.msg); }); }
+    function requestHint() { socket.emit('request_hint', {}, (res) => { if (res && !res.ok) alert(res.msg); }); }
     function toggleTopicDescMobile() { showTopicDescMobile = !showTopicDescMobile; if (currentRoom) renderInfoStrip(currentRoom); }
     function toggleFacts() { showFactsExpanded = !showFactsExpanded; if (currentRoom) renderInfoStrip(currentRoom); }
     function toggleSpectatorSpoiler() {
@@ -1911,7 +2755,8 @@
       if (currentRoom) { renderInfoStrip(currentRoom); renderChatDrawer(); }
     }
     function setComposerTab(tab) {
-      activeComposerTab = tab; lastComposerRenderKey = '';
+      activeComposerTab = tab;
+      lastComposerRenderKey = '';
       if (currentRoom) renderChatComposer(currentRoom);
     }
     function fillQuestion(q) {
@@ -1938,13 +2783,8 @@
       inp.value = '';
       socket.emit('submit_guess', { guessText }, (res) => { if (res && !res.ok) alert(res.msg); });
     }
-
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
   </script>
 </body>
