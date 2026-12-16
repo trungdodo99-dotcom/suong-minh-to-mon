@@ -339,23 +339,23 @@ function saveUsedTargets() {
   } catch (e) {}
 }
 
-function getBlockedTargets(topicPref, roomUsed = []) {
-  const globalList = Array.isArray(usedTargetsByTopic[topicPref]) ? usedTargetsByTopic[topicPref] : [];
+function getBlockedTargets(topicKey, roomUsed = []) {
+  const globalList = Array.isArray(usedTargetsByTopic[topicKey]) ? usedTargetsByTopic[topicKey] : [];
   const allGlobal = Object.values(usedTargetsByTopic).flat().slice(-40);
   return [...new Set([...roomUsed, ...globalList, ...allGlobal])].slice(-100);
 }
 
-function rememberUsedTargets(topicPref, names = []) {
-  if (!Array.isArray(usedTargetsByTopic[topicPref])) {
-    usedTargetsByTopic[topicPref] = [];
+function rememberUsedTargets(topicKey, names = []) {
+  if (!Array.isArray(usedTargetsByTopic[topicKey])) {
+    usedTargetsByTopic[topicKey] = [];
   }
   for (const n of names) {
     if (!n) continue;
-    const exists = usedTargetsByTopic[topicPref].some(x => normalizeVN(x) === normalizeVN(n));
-    if (!exists) usedTargetsByTopic[topicPref].push(n);
+    const exists = usedTargetsByTopic[topicKey].some(x => normalizeVN(x) === normalizeVN(n));
+    if (!exists) usedTargetsByTopic[topicKey].push(n);
   }
-  if (usedTargetsByTopic[topicPref].length > 120) {
-    usedTargetsByTopic[topicPref] = usedTargetsByTopic[topicPref].slice(-120);
+  if (usedTargetsByTopic[topicKey].length > 120) {
+    usedTargetsByTopic[topicKey] = usedTargetsByTopic[topicKey].slice(-120);
   }
   saveUsedTargets();
 }
@@ -668,54 +668,74 @@ function getLocalDeckForTopic(topicPref) {
   const randomKey = deckKeys[Math.floor(Math.random() * deckKeys.length)];
   return FALLBACK_DECKS[randomKey];
 }
-
 // ================= HÀM QUẢN TRÒ (DÙNG API CŨ) =================
-async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = []) {
-  const cfg = TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.random;
-  const blocked = getBlockedTargets(topicPref, roomUsed);
+async function generateRoundWithGameMaster(topicPref = 'random', roomUsed = [], customTopic = '', customTopicNote = '') {
+  const cleanCustomTopic = String(customTopic || '').trim().slice(0, 80);
+  const cleanCustomNote = String(customTopicNote || '').trim().slice(0, 180);
+  const isCustom = topicPref === 'custom' && cleanCustomTopic.length >= 2;
+
+  const storageTopicKey = isCustom
+    ? `custom_${normalizeVN(cleanCustomTopic).slice(0, 40) || 'topic'}`
+    : topicPref;
+
+  const cfg = isCustom
+    ? {
+        guide: `BẮT BUỘC TUYỆT ĐỐI THEO CHỦ ĐỀ NGƯỜI CHƠI TỰ NHẬP: "${cleanCustomTopic}".${cleanCustomNote ? ` Phạm vi / ghi chú thêm: "${cleanCustomNote}".` : ''}`,
+        subAngles: [
+          `Chọn 2 đối tượng/nhân vật rất nổi tiếng, dễ nhận diện nhưng khác biệt rõ ràng thuộc chủ đề "${cleanCustomTopic}"`,
+          `Chọn 2 cái tên tiêu biểu, thú vị mà người Việt Nam quen thuộc trong chủ đề "${cleanCustomTopic}"`
+        ]
+      }
+    : (TOPIC_CONFIGS[topicPref] || TOPIC_CONFIGS.random);
+
+  const blocked = getBlockedTargets(storageTopicKey, roomUsed);
   const blockedNormSet = new Set(blocked.map(normalizeVN));
 
-  // 1. Riêng 2 chủ đề 55+ thẻ (anime, vn_food): Ưu tiên kho có sẵn, hết thẻ không trùng mới gọi API
-  if ((topicPref === 'anime' || topicPref === 'vn_food') && FALLBACK_DECKS[topicPref]) {
-    const deck = FALLBACK_DECKS[topicPref];
-    const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
-    if (freshItems.length >= 2) {
-      const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
-      rememberUsedTargets(topicPref, [shuffled[0].name, shuffled[1].name]);
-      return {
-        topic: { name: deck.topicName, description: deck.topicDescription },
-        p1Secret: shuffled[0],
-        p2Secret: shuffled[1],
-        source: 'LOCAL_RICH_55'
-      };
-    }
-  } else if (Math.random() < 0.2) {
-    // 2. Các chủ đề còn lại: 20% lấy kho sẵn (nếu còn >= 2 thẻ mới), 80% ưu tiên gọi API
-    const deck = getLocalDeckForTopic(topicPref);
-    const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
-    if (freshItems.length >= 2) {
-      const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
-      rememberUsedTargets(topicPref, [shuffled[0].name, shuffled[1].name]);
-      return {
-        topic: { name: deck.topicName, description: deck.topicDescription },
-        p1Secret: shuffled[0],
-        p2Secret: shuffled[1],
-        source: 'LOCAL_DECK_20PCT'
-      };
+  // Chỉ dùng kho thẻ có sẵn khi KHÔNG phải chủ đề tự tạo
+  if (!isCustom) {
+    // 1. Riêng 2 chủ đề 55+ thẻ (anime, vn_food): Ưu tiên kho có sẵn, hết thẻ không trùng mới gọi API
+    if ((topicPref === 'anime' || topicPref === 'vn_food') && FALLBACK_DECKS[topicPref]) {
+      const deck = FALLBACK_DECKS[topicPref];
+      const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
+      if (freshItems.length >= 2) {
+        const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
+        rememberUsedTargets(storageTopicKey, [shuffled[0].name, shuffled[1].name]);
+        return {
+          topic: { name: deck.topicName, description: deck.topicDescription },
+          p1Secret: shuffled[0],
+          p2Secret: shuffled[1],
+          source: 'LOCAL_RICH_55'
+        };
+      }
+    } else if (Math.random() < 0.2) {
+      // 2. Các chủ đề còn lại: 20% lấy kho sẵn (nếu còn >= 2 thẻ mới), 80% ưu tiên gọi API
+      const deck = getLocalDeckForTopic(topicPref);
+      const freshItems = deck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
+      if (freshItems.length >= 2) {
+        const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
+        rememberUsedTargets(storageTopicKey, [shuffled[0].name, shuffled[1].name]);
+        return {
+          topic: { name: deck.topicName, description: deck.topicDescription },
+          p1Secret: shuffled[0],
+          p2Secret: shuffled[1],
+          source: 'LOCAL_DECK_20PCT'
+        };
+      }
     }
   }
 
-  // 3. Gọi Gemini API (80% chủ đề thường hoặc khi 2 kho 55+ đã hết thẻ mới)
-  for (let attempt = 0; attempt < 2; attempt++) {
+  // 3. Gọi Gemini API (100% cho chủ đề tự tạo, 80% chủ đề thường hoặc khi 2 kho 55+ đã hết thẻ mới)
+  const maxAttempts = isCustom ? 3 : 2;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const randomSubAngle = cfg.subAngles[Math.floor(Math.random() * cfg.subAngles.length)];
     const randomSeed = Math.floor(10000 + Math.random() * 90000);
     const avoidStr = blocked.length > 0
       ? `DANH SÁCH CẤM (ĐÃ CHƠI RỒI — TUYỆT ĐỐI KHÔNG CHỌN LẠI BẤT KỲ TÊN NÀO DƯỚI ĐÂY): ${blocked.join(', ')}.`
       : '';
 
-    const systemPrompt = `Bạn là Quản Trò sáng tạo của game đoán nhân vật Yes/No tên là "Là ải là ai" bằng tiếng Việt.
+    const systemPrompt = `Bạn là Quản Trò sáng tạo của game đoán nhân vật/đối tượng Yes/No tên là "Là ải là ai" bằng tiếng Việt.
 Nhiệm vụ:
-1. Chọn 1 chủ đề hấp dẫn phù hợp với yêu cầu và góc khai thác bên dưới, viết mô tả rõ ràng (1-2 câu).
+1. Chọn 1 chủ đề hấp dẫn phù hợp tuyệt đối với yêu cầu bên dưới, viết mô tả rõ ràng (1-2 câu).${isCustom ? ` Với chủ đề người chơi tự tạo "${cleanCustomTopic}", giữ đúng tinh thần và tên gọi chủ đề đó.` : ''}
 2. Chọn ĐÚNG 2 nhân vật/đối tượng KHÁC NHAU nhưng CÙNG THUỘC CHỦ ĐỀ ĐÓ, đủ nổi tiếng để người Việt Nam biết và đặt câu hỏi Yes/No đoán ra được.
 3. ĐA DẠNG HÓA TỐI ĐA: Tránh lặp lại các cái tên đã nằm trong danh sách cấm. Hãy chọn 2 cái tên MỚI MẺ, bất ngờ nhưng vẫn cực kỳ quen thuộc!
 4. Mỗi đối tượng phải có đúng 3 gợi ý ("facts") đi từ mức độ chung chung đến cụ thể hơn, KHÔNG nhắc trực tiếp tên đối tượng trong "facts".
@@ -743,7 +763,7 @@ ${avoidStr}
 Hãy tạo vòng chơi mới thật cuốn hút!`;
 
     try {
-      const raw = await callGeminiText(API_GAMEMASTER_KEY, systemPrompt, userPrompt, 1.0, 15000);
+      const raw = await callGeminiText(API_GAMEMASTER_KEY, systemPrompt, userPrompt, isCustom ? 0.9 : 1.0, 16000);
       const parsed = extractJSON(raw);
       if (
         parsed &&
@@ -757,7 +777,7 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
         const isDuplicateWithSelf = n1 === n2;
         const isInBlacklist = blockedNormSet.has(n1) || blockedNormSet.has(n2);
 
-        if (!isDuplicateWithSelf && (!isInBlacklist || attempt === 1)) {
+        if (!isDuplicateWithSelf && (!isInBlacklist || attempt === maxAttempts - 1)) {
           const p1Secret = {
             name: String(parsed.p1Target.name).trim(),
             aliases: Array.isArray(parsed.p1Target.aliases) ? parsed.p1Target.aliases.map(String) : [],
@@ -768,7 +788,7 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
             aliases: Array.isArray(parsed.p2Target.aliases) ? parsed.p2Target.aliases.map(String) : [],
             facts: Array.isArray(parsed.p2Target.facts) ? parsed.p2Target.facts.slice(0, 3).map(String) : []
           };
-          rememberUsedTargets(topicPref, [p1Secret.name, p2Secret.name]);
+          rememberUsedTargets(storageTopicKey, [p1Secret.name, p2Secret.name]);
           return {
             topic: {
               name: String(parsed.topicName).trim(),
@@ -776,7 +796,7 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
             },
             p1Secret,
             p2Secret,
-            source: 'AI_GAMEMASTER'
+            source: isCustom ? 'AI_CUSTOM_TOPIC' : 'AI_GAMEMASTER'
           };
         }
       }
@@ -785,16 +805,21 @@ Hãy tạo vòng chơi mới thật cuốn hút!`;
     }
   }
 
-  // 4. Fallback khi API lỗi
+  // Nếu là chủ đề tự tạo mà API lỗi cả 3 lần thì báo lỗi để không bốc nhầm chủ đề khác
+  if (isCustom) {
+    throw new Error(`Không tạo được bộ thẻ cho chủ đề "${cleanCustomTopic}" do API đang bận.`);
+  }
+
+  // 4. Fallback khi API lỗi (chỉ áp dụng cho chủ đề mặc định)
   const chosenDeck = getLocalDeckForTopic(topicPref);
   let freshItems = chosenDeck.items.filter(it => !blockedNormSet.has(normalizeVN(it.name)));
   if (freshItems.length < 2) {
-    usedTargetsByTopic[topicPref] = [];
+    usedTargetsByTopic[storageTopicKey] = [];
     saveUsedTargets();
     freshItems = [...chosenDeck.items];
   }
   const shuffled = [...freshItems].sort(() => Math.random() - 0.5);
-  rememberUsedTargets(topicPref, [shuffled[0].name, shuffled[1].name]);
+  rememberUsedTargets(storageTopicKey, [shuffled[0].name, shuffled[1].name]);
 
   return {
     topic: { name: chosenDeck.topicName, description: chosenDeck.topicDescription },
@@ -940,10 +965,10 @@ Mô tả chủ đề: "${topic.description}"
 ${actionRule}
 
 CHIẾN THUẬT HỎI THÔNG TIN THÔNG MINH:
-1. Khi chọn "action": "ask", CHỈ hỏi đặc điểm phân loại:
-   - Nếu là người/nhân vật Anime: Giới tính, quốc tịch/thế giới, vai trò (nhân vật chính/phản diện/thầy giáo/ca sĩ/rapper...), năng lực/nghề nghiệp, ngoại hình (màu tóc, vũ khí, trang phục...), bộ truyện/tác phẩm...
-   - Nếu là món ăn Việt Nam: Món nước hay món khô -> Đặc sản miền Bắc/Trung/Nam -> Món ăn chính hay ăn vặt -> Nguyên liệu chính (bún/phở/cơm/bánh/thịt bò/thịt heo/hải sản) -> Có ăn kèm nước chấm đặc trưng (mắm tôm, nước mắm, tương ớt) hay ăn dịp Tết không...
-   - Nếu là hãng xe/thương hiệu: Khu vực xuất xứ -> Phân khúc (phổ thông/xe sang/siêu xe/xe điện) -> Đặc điểm logo/màu sắc/sản phẩm biểu tượng...
+1. Khi chọn "action": "ask", CHỈ hỏi đặc điểm phân loại phù hợp với chủ đề "${topic.name}":
+   - Nếu là người/nhân vật Anime/Game/Thể thao: Giới tính, quốc tịch/thế giới, vai trò (nhân vật chính/phản diện/thầy giáo/ca sĩ/rapper/vị trí thi đấu...), năng lực/nghề nghiệp, ngoại hình (màu tóc, vũ khí, trang phục...), tác phẩm/CLB...
+   - Nếu là món ăn/đồ uống: Món nước hay món khô -> Đặc sản miền nào -> Ăn chính hay ăn vặt -> Nguyên liệu chính -> Hương vị đặc trưng...
+   - Nếu là hãng xe/thương hiệu/đồ vật/động vật/quốc gia/phim ảnh: Khu vực xuất xứ -> Phân loại chính -> Kích thước/màu sắc/công dụng/đặc điểm biểu tượng...
    KHÔNG BAO GIỜ nhắc tên đích danh ứng viên trong câu hỏi Yes/No!
 2. Đọc kỹ lịch sử câu trả lời để hỏi thông tin MỚI HOÀN TOÀN, không lặp ý cũ.
 3. Khi chọn "action": "guess", "text" CHỈ chứa ĐÚNG TÊN nhân vật/đối tượng (Ví dụ: "Sơn Tùng M-TP", "Phở bò", "Gojo Satoru"), không viết thành câu hỏi.
@@ -1051,6 +1076,8 @@ function createEmptyTable(index) {
     mode: 'pvp', // Khi ngồi vào bàn trống, chủ bàn tự chọn Robot AI hoặc 1v1
     difficulty: 'easy',
     topicPref: 'random',
+    customTopic: '',
+    customTopicNote: '',
     status: 'waiting',
     hostSessionId: null,
     roundToken: 0,
@@ -1081,6 +1108,8 @@ function resetTableToEmpty(room) {
   room.mode = 'pvp';
   room.difficulty = 'easy';
   room.topicPref = 'random';
+  room.customTopic = '';
+  room.customTopicNote = '';
   room.status = 'waiting';
   room.hostSessionId = null;
   room.players = { p1: null, p2: null };
@@ -1146,6 +1175,7 @@ function getLobbyState() {
       mode: r.mode,
       difficulty: r.difficulty,
       topicPref: r.topicPref,
+      customTopic: r.customTopic || '',
       status: r.status,
       topicName: r.topic?.name || '',
       p1: r.players.p1 ? {
@@ -1247,6 +1277,8 @@ function serializeRoomForSession(room, viewerSessionId) {
     mode: room.mode,
     difficulty: room.difficulty,
     topicPref: room.topicPref,
+    customTopic: room.customTopic || '',
+    customTopicNote: room.customTopicNote || '',
     status: room.status,
     isHost: room.hostSessionId === viewerSessionId,
     role,
@@ -1360,6 +1392,7 @@ async function startMatchInRoom(room) {
     mode: room.mode,
     difficulty: room.difficulty,
     topicPref: room.topicPref,
+    customTopic: room.topicPref === 'custom' ? (room.customTopic || '') : '',
     time: Date.now()
   });
   if (adminStats.roomLogs.length > 200) adminStats.roomLogs.pop();
@@ -1369,7 +1402,12 @@ async function startMatchInRoom(room) {
   broadcastLobby();
 
   try {
-    const round = await generateRoundWithGameMaster(room.topicPref, room.usedTargets);
+    const round = await generateRoundWithGameMaster(
+      room.topicPref,
+      room.usedTargets,
+      room.customTopic,
+      room.customTopicNote
+    );
     if (!rooms[room.id] || room.roundToken !== myRoundToken) return;
 
     room.topic = round.topic;
@@ -1384,7 +1422,12 @@ async function startMatchInRoom(room) {
     room.actionToken += 1;
   } catch (err) {
     console.error('Loi tao van moi:', err.message);
-    if (rooms[room.id] && room.roundToken === myRoundToken) room.status = 'waiting';
+    if (rooms[room.id] && room.roundToken === myRoundToken) {
+      room.status = 'waiting';
+      if (room.topicPref === 'custom') {
+        room.restartNotice = `⚠️ ${err.message || 'API đang bận, chưa tạo được thẻ cho chủ đề riêng. Hãy thử bấm Bắt Đầu lại nhé!'}`;
+      }
+    }
   } finally {
     if (rooms[room.id] && room.roundToken === myRoundToken) {
       broadcastRoom(room);
@@ -1876,7 +1919,7 @@ io.on('connection', (socket) => {
     broadcastLobby();
   });
 
-  // 5. CHỦ BÀN CHỌN CHẾ ĐỘ (ĐẤU ROBOT AI HOẶC 1v1), CHỦ ĐỀ & ĐỘ KHÓ NGAY TRONG BÀN
+  // 5. CHỦ BÀN CHỌN CHẾ ĐỘ (ĐẤU ROBOT AI HOẶC 1v1), CHỦ ĐỀ (BAO GỒM TỰ TẠO) & ĐỘ KHÓ NGAY TRONG BÀN
   socket.on('update_room_mode', ({ mode }, cb) => {
     const user = getUserBySocket(socket.id);
     if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Bạn chưa ngồi vào bàn!' });
@@ -1918,16 +1961,37 @@ io.on('connection', (socket) => {
     broadcastLobby();
   });
 
-  socket.on('update_topic_pref', ({ topicPref }) => {
+  socket.on('update_topic_pref', ({ topicPref, customTopic, customTopicNote }, cb) => {
     const user = getUserBySocket(socket.id);
-    if (!user || !user.roomId) return;
+    if (!user || !user.roomId) return cb && cb({ ok: false, msg: 'Bạn chưa ngồi vào bàn!' });
     const room = rooms[user.roomId];
-    if (!room || room.hostSessionId !== user.sessionId) return;
+    if (!room || room.hostSessionId !== user.sessionId) {
+      return cb && cb({ ok: false, msg: 'Chỉ chủ bàn mới đổi chủ đề được!' });
+    }
+
+    if (topicPref === 'custom') {
+      const cleanTopic = String(customTopic || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+      const cleanNote = String(customTopicNote || '').trim().replace(/\s+/g, ' ').slice(0, 180);
+      if (cleanTopic.length < 2) {
+        return cb && cb({ ok: false, msg: 'Tên chủ đề phải có ít nhất 2 ký tự!' });
+      }
+      room.topicPref = 'custom';
+      room.customTopic = cleanTopic;
+      room.customTopicNote = cleanNote;
+      ensureApiTested();
+      broadcastRoom(room);
+      broadcastLobby();
+      return cb && cb({ ok: true });
+    }
+
     if (TOPIC_CONFIGS[topicPref]) {
       room.topicPref = topicPref;
       broadcastRoom(room);
       broadcastLobby();
+      return cb && cb({ ok: true });
     }
+
+    return cb && cb({ ok: false, msg: 'Chủ đề không hợp lệ!' });
   });
 
   socket.on('update_difficulty', ({ difficulty }) => {
@@ -1955,7 +2019,10 @@ io.on('connection', (socket) => {
     if (!room.players.p1 || !room.players.p2) {
       return cb && cb({ ok: false, msg: 'Cần đủ 2 người ngồi bàn (hoặc chọn Đấu Robot AI) mới bắt đầu được!' });
     }
-    if (room.mode === 'pvai' && apiStatus.state !== 'ready') {
+    if (room.topicPref === 'custom' && (!room.customTopic || room.customTopic.trim().length < 2)) {
+      return cb && cb({ ok: false, msg: 'Hãy nhập tên chủ đề riêng trước khi bắt đầu!' });
+    }
+    if ((room.mode === 'pvai' || room.topicPref === 'custom') && apiStatus.state !== 'ready') {
       ensureApiTested();
       return cb && cb({ ok: false, msg: 'Đang load API, vui lòng chờ xong rồi bấm lại nhé!' });
     }
@@ -2404,5 +2471,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v13 - 3 Round Tables, 3D Emotes & Speech Bubbles) đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🕵️‍♂️ Game "LÀ ẢI LÀ AI" (v14 - Custom AI Topic, 3 Round Tables, 3D Emotes) đang chạy tại: http://localhost:${PORT}`);
 });
