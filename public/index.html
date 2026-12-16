@@ -3082,6 +3082,7 @@
             <div class="topic-select-row">
               <select id="roomTopicSelect" onchange="handleTopicSelectChange(this.value)">
                 <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Chủ đề: Ngẫu Nhiên Mọi Chủ Đề</option>
+                <option value="custom" ${room.topicPref==='custom'?'selected':''}>${customOptionLabel}</option>
                 <option value="hot_drama" ${room.topicPref==='hot_drama'?'selected':''}>🔥 Nghệ sĩ / Drama Hot VN &amp; TG</option>
                 <option value="vn_showbiz" ${room.topicPref==='vn_showbiz'?'selected':''}>🇻🇳 Showbiz &amp; Drama Việt Nam</option>
                 <option value="global_star" ${room.topicPref==='global_star'?'selected':''}>🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
@@ -3090,7 +3091,7 @@
                 <option value="car_brands" ${room.topicPref==='car_brands'?'selected':''}>🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
                 <option value="history" ${room.topicPref==='history'?'selected':''}>📜 Nhân Vật Lịch Sử</option>
                 <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng &amp; Game</option>
-                <option value="custom" ${room.topicPref==='custom'?'selected':''}>${customOptionLabel}</option>
+                
               </select>
               <button class="btn btn-teal" style="padding:8px 11px; flex-shrink:0;" title="${isCustomTopic ? 'Sửa chủ đề riêng' : 'Tạo chủ đề riêng'}" onclick="openCustomTopicModal()">
                 ${isCustomTopic ? '✏️ Sửa' : '✨ Tạo'}
