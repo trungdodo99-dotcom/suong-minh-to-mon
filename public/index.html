@@ -115,7 +115,7 @@
     .btn-ans-PROBABLY_NO { background: linear-gradient(135deg, #ea580c, #f97316); }
     .btn-ans-DONT_KNOW { background: linear-gradient(135deg, #475569, #64748b); }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -129,7 +129,7 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    input:focus, select:focus { border-color: var(--amber); }
+    input:focus, select:focus, textarea:focus { border-color: var(--amber); }
     select option { background: #1c130e; color: #fef3c7; }
 
     .pill {
@@ -441,6 +441,7 @@
     .w-item:hover { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.1); }
     .w-item.selected { border-color: var(--amber); background: rgba(245, 158, 11, 0.24); color: #fef08a; box-shadow: 0 0 12px rgba(251, 191, 36, 0.24); }
     .w-item-ico { font-size: 18px; line-height: 1; }
+
     /* ================= 2. SẢNH HẦM CỔ 2.5D (3 BÀN TRÒN • MAP NGANG KÉO TAY) ================= */
     #lobbyScreen {
       width: 100%;
@@ -669,6 +670,99 @@
       margin-bottom: 18px;
     }
 
+    /* MODAL TẠO CHỦ ĐỀ RIÊNG CHO AI */
+    #customTopicModal {
+      position: fixed;
+      inset: 0;
+      z-index: 1250;
+      background: rgba(7, 4, 3, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeZoomIn 0.2s ease;
+    }
+    .custom-topic-box {
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(28, 19, 14, 0.98), rgba(13, 9, 7, 0.98));
+      border: 1.5px solid rgba(251, 191, 36, 0.62);
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.85), 0 0 32px rgba(45, 212, 191, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .custom-topic-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .custom-topic-head h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fef08a;
+    }
+    .custom-topic-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 5px;
+    }
+    .custom-topic-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .custom-topic-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.42);
+      color: #99f6e4;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .custom-topic-chip:hover {
+      background: rgba(45, 212, 191, 0.28);
+      transform: translateY(-1px);
+    }
+    .custom-topic-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .topic-select-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 0;
+    }
+    .topic-select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    .custom-topic-preview {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px dashed rgba(45, 212, 191, 0.55);
+      font-size: 11.5px;
+      color: #ccfbf1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* SÀN ĐÁ HẦM CỔ 2.5D RỘNG RÃI VỚI ĐÚNG 3 BÀN TRÒN */
     .crypt-floor {
       position: relative;
@@ -878,8 +972,7 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
     }
     .roaming-player.is-me .roaming-name { border-color: var(--accent); color: #5eead4; }
-
-    /* ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT 3D ================= */
+/* ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT 3D ================= */
     #roomScreen {
       position: relative;
       height: 100dvh;
@@ -1449,6 +1542,45 @@
     </div>
   </div>
 
+  <!-- ================= MODAL TẠO CHỦ ĐỀ RIÊNG ================= -->
+  <div id="customTopicModal" class="hidden" onclick="if(event.target.id==='customTopicModal') closeCustomTopicModal(true)">
+    <div class="custom-topic-box">
+      <div class="custom-topic-head">
+        <h3>✨ Tạo Chủ Đề Riêng Cho AI</h3>
+        <button class="btn btn-ghost" style="padding:4px 9px; font-size:12px;" onclick="closeCustomTopicModal(true)">✕</button>
+      </div>
+
+      <div id="customTopicError" class="err-msg hidden"></div>
+
+      <div>
+        <label class="custom-topic-label" for="customTopicInput">🎯 Tên chủ đề bạn muốn chơi</label>
+        <input id="customTopicInput" type="text" placeholder="Ví dụ: Cầu thủ bóng đá, Tướng Liên Minh, Đồ vật trong nhà..." maxlength="80" onkeydown="if(event.key==='Enter') saveCustomTopic()" />
+      </div>
+
+      <div>
+        <label class="custom-topic-label" for="customTopicNoteInput">📝 Ghi chú phạm vi cho AI (tùy chọn)</label>
+        <textarea id="customTopicNoteInput" rows="2" placeholder="Ví dụ: Chỉ chọn cầu thủ nổi tiếng đang thi đấu, hoặc chỉ chọn tướng đời đầu..." maxlength="180" style="resize:none;"></textarea>
+      </div>
+
+      <div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:5px;">💡 Gợi ý nhanh (bấm để điền):</div>
+        <div class="custom-topic-chips">
+          <span class="custom-topic-chip" onclick="fillCustomTopicPreset('Cầu thủ bóng đá nổi tiếng thế giới')">⚽ Cầu thủ bóng đá</span>
+          <span class="custom-topic-chip" onclick="fillCustomTopicPreset('Tướng trong Liên Minh Huyền Thoại')">⚔️ Tướng LMHT</span>
+          <span class="custom-topic-chip" onclick="fillCustomTopicPreset('Các loài động vật quen thuộc')">🐾 Động vật</span>
+          <span class="custom-topic-chip" onclick="fillCustomTopicPreset('Phim điện ảnh &amp; series nổi tiếng')">🎬 Phim nổi tiếng</span>
+          <span class="custom-topic-chip" onclick="fillCustomTopicPreset('Đồ uống &amp; trà sữa phổ biến ở Việt Nam')">🧋 Đồ uống VN</span>
+          <span class="custom-topic-chip" onclick="fillCustomTopicPreset('Các quốc gia trên thế giới')">🌍 Quốc gia</span>
+        </div>
+      </div>
+
+      <div class="custom-topic-actions">
+        <button class="btn btn-ghost" onclick="closeCustomTopicModal(true)">Hủy</button>
+        <button class="btn btn-teal" onclick="saveCustomTopic()">✅ Áp Dụng Chủ Đề</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= 3. PHÒNG ĐẤU GÓC NHÌN THỨ NHẤT 3D ================= -->
   <div id="roomScreen" class="hidden">
     <div class="fp3d-backdrop">
@@ -1551,7 +1683,7 @@
       </div>
     </div>
   </div>
-  <script>
+<script>
     const socket = io({ reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 4000 });
     const SESSION_STORAGE_KEY = 'lala_session_v13';
 
@@ -1633,7 +1765,8 @@
     const TOPIC_LABELS = {
       random: 'Ngẫu nhiên', hot_drama: 'Drama/Hot', vn_showbiz: 'Showbiz VN',
       global_star: 'Sao Quốc Tế', anime: 'Anime/Manga', vn_food: 'Món Ăn VN',
-      car_brands: 'Hãng Xe', history: 'Lịch Sử', anime_game: 'Siêu Anh Hùng/Game'
+      car_brands: 'Hãng Xe', history: 'Lịch Sử', anime_game: 'Siêu Anh Hùng/Game',
+      custom: 'Chủ đề tự tạo'
     };
 
     function oilLampSVG() {
@@ -2077,7 +2210,12 @@
     socket.on('api_status_update', (status) => {
       if (status) {
         currentApiStatus = status;
-        if (currentRoom) { lastSetupRenderKey = ''; renderTableSetup(currentRoom); }
+        if (currentRoom) {
+          lastSetupRenderKey = '';
+          lastComposerRenderKey = '';
+          renderTableSetup(currentRoom);
+          renderChatComposer(currentRoom);
+        }
       }
     });
 
@@ -2120,15 +2258,20 @@
         `).join('') : `<div style="text-align:center; color:var(--muted); padding:14px;">Chưa có dữ liệu.</div>`;
       } else {
         const logs = adminStatsData.roomLogs || [];
-        listEl.innerHTML = logs.length ? logs.map((item, i) => `
-          <div class="admin-log-row">
-            <div>
-              <span style="color:var(--muted);">#${logs.length - i}</span> <b>${escapeHtml(item.roomName)}</b>
-              <div style="font-size:11px; color:#cbd5e1;">Bởi: <b>${escapeHtml(item.creator)}</b> • ${item.mode === 'pvai' ? '🤖 AI' : '⚔️ PvP'} • 🎯 ${escapeHtml(TOPIC_LABELS[item.topicPref] || item.topicPref)}</div>
+        listEl.innerHTML = logs.length ? logs.map((item, i) => {
+          const topicLabel = item.topicPref === 'custom' && item.customTopic
+            ? `✨ ${item.customTopic}`
+            : (TOPIC_LABELS[item.topicPref] || item.topicPref);
+          return `
+            <div class="admin-log-row">
+              <div>
+                <span style="color:var(--muted);">#${logs.length - i}</span> <b>${escapeHtml(item.roomName)}</b>
+                <div style="font-size:11px; color:#cbd5e1;">Bởi: <b>${escapeHtml(item.creator)}</b> • ${item.mode === 'pvai' ? '🤖 AI' : '⚔️ PvP'} • 🎯 ${escapeHtml(topicLabel)}</div>
+              </div>
+              <div class="admin-time">🕒 ${formatVNTime(item.time)}</div>
             </div>
-            <div class="admin-time">🕒 ${formatVNTime(item.time)}</div>
-          </div>
-        `).join('') : `<div style="text-align:center; color:var(--muted); padding:14px;">Chưa có dữ liệu.</div>`;
+          `;
+        }).join('') : `<div style="text-align:center; color:var(--muted); padding:14px;">Chưa có dữ liệu.</div>`;
       }
     }
 
@@ -2398,7 +2541,7 @@
       }
       socket.emit('lobby_move', { x: Math.round(x), y: Math.round(y), running: false });
     }
-    // ================= NGỒI VÀO BÀN TRÒN =================
+// ================= NGỒI VÀO BÀN TRÒN =================
     function sitAtTable(tableId) {
       socket.emit('sit_table', { tableId }, (res) => {
         if (!res || !res.ok) return alert(res?.msg || 'Không thể ngồi vào bàn này!');
@@ -2430,6 +2573,7 @@
       lastFeedRenderKey = '';
       lastSetupRenderKey = '';
       clearGestureOverlays();
+      closeCustomTopicModal(false);
 
       document.getElementById('lobbyScreen').classList.add('hidden');
       const roomScreenEl = document.getElementById('roomScreen');
@@ -2447,6 +2591,7 @@
       drawerTab = 'lobby';
       drawerOpen = false;
       clearGestureOverlays();
+      closeCustomTopicModal(false);
       const roomScreenEl = document.getElementById('roomScreen');
       roomScreenEl.classList.add('hidden');
       roomScreenEl.classList.remove('ui-hidden');
@@ -2477,6 +2622,7 @@
       drawerTab = 'lobby';
       drawerOpen = false;
       clearGestureOverlays();
+      closeCustomTopicModal(false);
       const roomScreenEl = document.getElementById('roomScreen');
       roomScreenEl.classList.add('hidden');
       roomScreenEl.classList.remove('ui-hidden');
@@ -2727,6 +2873,81 @@
       }
     });
 
+    // ================= POPUP TẠO CHỦ ĐỀ RIÊNG =================
+    function openCustomTopicModal() {
+      const modal = document.getElementById('customTopicModal');
+      const inp = document.getElementById('customTopicInput');
+      const noteInp = document.getElementById('customTopicNoteInput');
+      const errEl = document.getElementById('customTopicError');
+      if (!modal || !inp || !noteInp) return;
+
+      if (errEl) errEl.classList.add('hidden');
+      inp.value = (currentRoom && currentRoom.customTopic) ? currentRoom.customTopic : '';
+      noteInp.value = (currentRoom && currentRoom.customTopicNote) ? currentRoom.customTopicNote : '';
+      modal.classList.remove('hidden');
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+
+    function closeCustomTopicModal(revertSelect = false) {
+      const modal = document.getElementById('customTopicModal');
+      if (modal) modal.classList.add('hidden');
+      if (revertSelect && currentRoom) {
+        const sel = document.getElementById('roomTopicSelect');
+        if (sel) sel.value = currentRoom.topicPref || 'random';
+      }
+    }
+
+    function fillCustomTopicPreset(text) {
+      const inp = document.getElementById('customTopicInput');
+      const errEl = document.getElementById('customTopicError');
+      if (errEl) errEl.classList.add('hidden');
+      if (inp) {
+        inp.value = text;
+        inp.focus();
+      }
+    }
+
+    function saveCustomTopic() {
+      const inp = document.getElementById('customTopicInput');
+      const noteInp = document.getElementById('customTopicNoteInput');
+      const errEl = document.getElementById('customTopicError');
+      const customTopic = (inp?.value || '').trim();
+      const customTopicNote = (noteInp?.value || '').trim();
+
+      if (customTopic.length < 2) {
+        if (errEl) {
+          errEl.textContent = 'Hãy nhập tên chủ đề ít nhất 2 ký tự nhé!';
+          errEl.classList.remove('hidden');
+        }
+        inp?.focus();
+        return;
+      }
+
+      socket.emit('update_topic_pref', {
+        topicPref: 'custom',
+        customTopic,
+        customTopicNote
+      }, (res) => {
+        if (res && !res.ok) {
+          if (errEl) {
+            errEl.textContent = res.msg || 'Không thể lưu chủ đề này!';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        closeCustomTopicModal(false);
+        showMyEmoteToast(`✨ Đã đặt chủ đề: ${customTopic}`);
+      });
+    }
+
+    function handleTopicSelectChange(val) {
+      if (val === 'custom') {
+        openCustomTopicModal();
+        return;
+      }
+      changeRoomTopicPref(val);
+    }
+
     // ================= RENDER ĐỐI THỦ NGỒI SÁT MẶT BÀN GÓC NHÌN 3D =================
     function renderFirstPersonOpponent(room) {
       const zone = document.getElementById('fp3dOpponentLayer');
@@ -2794,6 +3015,7 @@
       const apiReady = currentApiStatus && currentApiStatus.state === 'ready';
       const isHost = Boolean(room.isHost) || room.role === 'p1';
       const hasHumanP2 = Boolean(room.players.p2 && !room.players.p2.isAI);
+      const isCustomTopic = room.topicPref === 'custom' && Boolean(room.customTopic);
 
       const setupKey = JSON.stringify({
         show: showSetup,
@@ -2801,6 +3023,8 @@
         mode: room.mode,
         diff: room.difficulty,
         topic: room.topicPref,
+        customTopic: room.customTopic || '',
+        customTopicNote: room.customTopicNote || '',
         apiState: currentApiStatus?.state || '',
         apiMsg: currentApiStatus?.message || '',
         hasHumanP2
@@ -2813,18 +3037,27 @@
         return;
       }
 
+      const displayTopicTxt = isCustomTopic
+        ? `✨ ${room.customTopic}`
+        : (TOPIC_LABELS[room.topicPref] || room.topicPref);
+
       if (!isHost) {
         const modeTxt = room.mode === 'pvai' ? `🤖 Đấu Robot AI (${room.difficulty === 'hard' ? '🔴 Khó' : '🟢 Dễ'})` : '⚔️ Đấu 1 vs 1 Online';
-        const topicTxt = TOPIC_LABELS[room.topicPref] || room.topicPref;
         container.innerHTML = `
           <div class="table-setup-wrap" style="text-align:center; font-size:12px; color:#fde68a;">
-            ⚙️ Chủ bàn đang chọn: <b>${modeTxt}</b> • Chủ đề: <b>${escapeHtml(topicTxt)}</b>
+            ⚙️ Chủ bàn đang chọn: <b>${modeTxt}</b> • Chủ đề: <b>${escapeHtml(displayTopicTxt)}</b>
+            ${isCustomTopic && room.customTopicNote ? `<div style="font-size:11px; color:#99f6e4; margin-top:2px;">📝 ${escapeHtml(room.customTopicNote)}</div>` : ''}
           </div>
         `;
         return;
       }
 
       const isAI = room.mode === 'pvai';
+      const needsApi = isAI || isCustomTopic;
+      const customOptionLabel = isCustomTopic
+        ? `✨ Chủ đề riêng: ${escapeHtml(room.customTopic)}`
+        : '✨ Tạo chủ đề riêng...';
+
       container.innerHTML = `
         <div class="table-setup-wrap">
           <div class="mode-switch-grid">
@@ -2843,20 +3076,26 @@
             </button>
           </div>
 
-          ${isAI && !apiReady ? `<div class="api-loading-blink">⏳ ${escapeHtml(currentApiStatus?.message || 'Đang load API vui lòng chờ...')}</div>` : ''}
+          ${needsApi && !apiReady ? `<div class="api-loading-blink">⏳ ${escapeHtml(currentApiStatus?.message || 'Đang load API vui lòng chờ...')}</div>` : ''}
 
           <div class="setup-selects" style="${!isAI ? 'grid-template-columns:1fr;' : ''}">
-            <select onchange="changeRoomTopicPref(this.value)">
-              <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Chủ đề: Ngẫu Nhiên Mọi Chủ Đề</option>
-              <option value="hot_drama" ${room.topicPref==='hot_drama'?'selected':''}>🔥 Nghệ sĩ / Drama Hot VN &amp; TG</option>
-              <option value="vn_showbiz" ${room.topicPref==='vn_showbiz'?'selected':''}>🇻🇳 Showbiz &amp; Drama Việt Nam</option>
-              <option value="global_star" ${room.topicPref==='global_star'?'selected':''}>🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
-              <option value="anime" ${room.topicPref==='anime'?'selected':''}>🎌 Nhân Vật Anime / Manga (55+ thẻ)</option>
-              <option value="vn_food" ${room.topicPref==='vn_food'?'selected':''}>🍜 Các Món Ăn Việt Nam (55+ thẻ)</option>
-              <option value="car_brands" ${room.topicPref==='car_brands'?'selected':''}>🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
-              <option value="history" ${room.topicPref==='history'?'selected':''}>📜 Nhân Vật Lịch Sử</option>
-              <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng &amp; Game</option>
-            </select>
+            <div class="topic-select-row">
+              <select id="roomTopicSelect" onchange="handleTopicSelectChange(this.value)">
+                <option value="random" ${room.topicPref==='random'?'selected':''}>🎲 Chủ đề: Ngẫu Nhiên Mọi Chủ Đề</option>
+                <option value="hot_drama" ${room.topicPref==='hot_drama'?'selected':''}>🔥 Nghệ sĩ / Drama Hot VN &amp; TG</option>
+                <option value="vn_showbiz" ${room.topicPref==='vn_showbiz'?'selected':''}>🇻🇳 Showbiz &amp; Drama Việt Nam</option>
+                <option value="global_star" ${room.topicPref==='global_star'?'selected':''}>🌍 Sao Quốc Tế &amp; Tỷ Phú</option>
+                <option value="anime" ${room.topicPref==='anime'?'selected':''}>🎌 Nhân Vật Anime / Manga (55+ thẻ)</option>
+                <option value="vn_food" ${room.topicPref==='vn_food'?'selected':''}>🍜 Các Món Ăn Việt Nam (55+ thẻ)</option>
+                <option value="car_brands" ${room.topicPref==='car_brands'?'selected':''}>🚗 Các Hãng Xe Hơi Nổi Tiếng</option>
+                <option value="history" ${room.topicPref==='history'?'selected':''}>📜 Nhân Vật Lịch Sử</option>
+                <option value="anime_game" ${room.topicPref==='anime_game'?'selected':''}>🎮 Siêu Anh Hùng &amp; Game</option>
+                <option value="custom" ${room.topicPref==='custom'?'selected':''}>${customOptionLabel}</option>
+              </select>
+              <button class="btn btn-teal" style="padding:8px 11px; flex-shrink:0;" title="${isCustomTopic ? 'Sửa chủ đề riêng' : 'Tạo chủ đề riêng'}" onclick="openCustomTopicModal()">
+                ${isCustomTopic ? '✏️ Sửa' : '✨ Tạo'}
+              </button>
+            </div>
             ${isAI ? `
               <select onchange="changeRoomDifficulty(this.value)">
                 <option value="easy" ${room.difficulty==='easy'?'selected':''}>🟢 Độ khó AI: Dễ (Có gợi ý)</option>
@@ -2864,6 +3103,15 @@
               </select>
             ` : ''}
           </div>
+
+          ${isCustomTopic ? `
+            <div class="custom-topic-preview">
+              <div style="min-width:0;">
+                <b>✨ AI sẽ bốc theo chủ đề:</b> ${escapeHtml(room.customTopic)}
+                ${room.customTopicNote ? `<span style="color:#fde68a;"> (${escapeHtml(room.customTopicNote)})</span>` : ''}
+              </div>
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -3121,13 +3369,16 @@
 
     function renderChatComposer(room) {
       const apiReady = currentApiStatus && currentApiStatus.state === 'ready';
+      const isCustomTopic = room.topicPref === 'custom';
+      const needsApi = room.mode === 'pvai' || isCustomTopic;
       const composerKey = JSON.stringify({
         st: room.status, role: room.role, host: Boolean(room.isHost),
         p1: Boolean(room.players.p1), p2: Boolean(room.players.p2),
         turn: room.turnSide, phase: room.turnPhase,
         pq: room.pendingQuestion?.id || null, pqBy: room.pendingQuestion?.bySide || null,
         ai: room.aiThinking, jg: room.judgingGuess, tab: activeComposerTab,
-        mode: room.mode, diff: room.difficulty, apiReady
+        mode: room.mode, diff: room.difficulty, topic: room.topicPref,
+        customTopic: room.customTopic || '', apiReady
       });
       if (composerKey === lastComposerRenderKey) return;
       lastComposerRenderKey = composerKey;
@@ -3137,12 +3388,16 @@
 
       if (room.status === 'waiting') {
         const readySeats = Boolean(room.players.p1 && room.players.p2);
-        const canStart = readySeats && (room.mode !== 'pvai' || apiReady);
+        const missingCustomText = isCustomTopic && !room.customTopic;
+        const canStart = readySeats && !missingCustomText && (!needsApi || apiReady);
+        let statusMsg = '🔥 Sẵn sàng đấu trí!';
+        if (!readySeats) statusMsg = '⏳ Đang chờ đối thủ ngồi vào ghế...';
+        else if (missingCustomText) statusMsg = '✨ Hãy bấm Tạo để nhập chủ đề riêng...';
+        else if (needsApi && !apiReady) statusMsg = '⏳ Đang load API AI...';
+
         el.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12px; color:#f5f5f4;">
-              ${!readySeats ? '⏳ Đang chờ đối thủ ngồi vào ghế...' : (room.mode === 'pvai' && !apiReady ? '⏳ Đang load API AI...' : '🔥 Sẵn sàng đấu trí!')}
-            </span>
+            <span style="font-size:12px; color:#f5f5f4;">${statusMsg}</span>
             ${isHost
               ? `<button class="btn btn-primary" ${canStart ? '' : 'disabled'} onclick="startMatch()">🚀 Bắt Đầu Ngay</button>`
               : `<span class="pill pill-wait">Chờ chủ bàn bấm Bắt Đầu</span>`}
@@ -3158,7 +3413,8 @@
 
       if (room.status === 'finished') {
         const readySeats = Boolean(room.players.p1 && room.players.p2);
-        const canRestart = readySeats && (room.mode !== 'pvai' || apiReady);
+        const missingCustomText = isCustomTopic && !room.customTopic;
+        const canRestart = readySeats && !missingCustomText && (!needsApi || apiReady);
         el.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span style="font-size:12px; color:#fde68a;">🏁 Ván đấu đã xong! Có thể đổi chế độ/chủ đề ở trên.</span>
@@ -3356,7 +3612,9 @@
         if (res && !res.ok) alert(res.msg);
       });
     }
-    function changeRoomTopicPref(val) { socket.emit('update_topic_pref', { topicPref: val }); }
+    function changeRoomTopicPref(val) {
+      socket.emit('update_topic_pref', { topicPref: val });
+    }
     function changeRoomDifficulty(val) { socket.emit('update_difficulty', { difficulty: val }); }
     function startMatch() {
       socket.emit('start_match', {}, (res) => { if (res && !res.ok) alert(res.msg); });
